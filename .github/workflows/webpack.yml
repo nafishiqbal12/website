@@ -2,9 +2,9 @@ name: Node.js CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "blockwavelab-v2"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "blockwavelab-v2"]
 
 jobs:
   build:
@@ -32,5 +32,20 @@ jobs:
       - name: Run typecheck
         run: npm run typecheck
 
+      - name: Run tests
+        run: npm test
+
       - name: Build
         run: npm run build
+
+  functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Typecheck Edge Functions
+        run: deno check --node-modules-dir=none --no-lock supabase/functions/scan/index.ts supabase/functions/polar-webhook/index.ts supabase/functions/polar-checkout/index.ts
