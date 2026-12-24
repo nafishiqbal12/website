@@ -11,7 +11,7 @@ import {
 } from '../../../supabase/functions/_shared/scanner.ts';
 import { requestScan, type ScanOutcome } from './scanClient';
 
-type ScanPageProps = { onNavigate: (target: string) => void };
+type ScanPageProps = { search: string; onNavigate: (target: string) => void };
 
 const SEVERITY: Record<FindingSeverity, { label: string; tone: 'danger' | 'warning' | 'info' | 'success' }> = {
   high: { label: 'High', tone: 'danger' },
@@ -36,8 +36,8 @@ function describeController(controller: Controller | null) {
   return 'Contract';
 }
 
-export default function ScanPage({ onNavigate }: ScanPageProps) {
-  const [address, setAddress] = useState(() => new URLSearchParams(window.location.search).get('address') ?? '');
+export default function ScanPage({ search, onNavigate }: ScanPageProps) {
+  const [address, setAddress] = useState(() => new URLSearchParams(search).get('address') ?? '');
   const [inputError, setInputError] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);

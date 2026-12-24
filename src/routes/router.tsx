@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
-import Home from '../pages/V2Home';
+import Home from '../modules/home/HomePage';
 import BuildPage from '../pages/BuildPage';
 import AutomatePage from '../pages/AutomatePage';
 import OperatePage from '../pages/OperatePage';
@@ -108,11 +108,11 @@ export default function AppRouter() {
   }, []);
 
   const navigate = (target: string) => {
-    const resolvedPath = resolveNavigationTarget(target);
-    const nextRoute = getRouteFromPath(resolvedPath);
+    const [path, search = ''] = target.split('?');
+    const nextRoute = { ...getRouteFromPath(resolveNavigationTarget(path)), search };
 
     setRoute(nextRoute);
-    window.history.pushState({}, '', nextRoute.path);
+    window.history.pushState({}, '', search ? `${nextRoute.path}?${search}` : nextRoute.path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -322,7 +322,7 @@ export default function AppRouter() {
       case 'not-found':
         return <NotFound onNavigate={navigate} />;
       case 'scan':
-        return <ScanPage onNavigate={navigate} />;
+        return <ScanPage search={route.search ?? window.location.search} onNavigate={navigate} />;
       case 'login':
         return <LoginPage onNavigate={navigate} />;
       case 'signup':
@@ -370,6 +370,9 @@ export default function AppRouter() {
         return <Home onNavigate={navigate} />;
     }
   };
+
+  // The new home page has its own light header and footer.
+  if (route.page === 'home') return <Home onNavigate={navigate} />;
 
   const navPage = getNavPage(route.page);
 

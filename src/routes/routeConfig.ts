@@ -29,6 +29,8 @@ export type RouteState = {
   path: string;
   slug?: string;
   resourceId?: string;
+  /** The query string, without the question mark. */
+  search?: string;
 };
 
 export const PATH_BY_PAGE: Record<StaticPage, string> = {
