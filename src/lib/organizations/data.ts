@@ -773,6 +773,13 @@ function mapOngoingServiceRecord(row: OngoingServiceRecordRow): OngoingServiceRe
   return { id: row.id, organizationId: row.organization_id, projectId: row.project_id, projectServiceId: row.project_service_id, handoverRecordId: row.handover_record_id, documentationRecordId: row.documentation_record_id, stabilizationRecordId: row.stabilization_record_id, observationRecordId: row.observation_record_id, deploymentRecordId: row.deployment_record_id, implementationRecordId: row.implementation_record_id, deliveryActivationId: row.delivery_activation_id, entitlementId: row.entitlement_id, ongoingServiceReference: row.ongoing_service_reference, idempotencyKey: row.idempotency_key, serviceScopeSnapshot: row.service_scope_snapshot, billingMode: row.billing_mode, status: row.status, startedAt: row.started_at, pausedAt: row.paused_at, completedAt: row.completed_at, cancelledAt: row.cancelled_at, statusReason: row.status_reason, createdBy: row.created_by, createdAt: row.created_at, updatedAt: row.updated_at };
 }
 
+/** BlockWaveLab staff prepare proposals and payments. The database enforces this too. */
+export async function isPlatformStaff(): Promise<boolean> {
+  if (!supabase) return false;
+  const { data } = await supabase.rpc('is_platform_staff');
+  return data === true;
+}
+
 export async function listOrganizations(): Promise<{ organizations: Organization[]; error: Error | null }> {
   if (!supabase) return { organizations: [], error: configurationError() };
   const { data, error } = await supabase.from('organizations').select('*').order('created_at', { ascending: false });

@@ -31,6 +31,7 @@ import {
   acceptAgreement,
   acceptProposal,
   cancelPaymentObligation,
+  isPlatformStaff,
   issueProposal,
   listCatalogPillars,
   listCatalogServices,
@@ -100,6 +101,7 @@ type PlatformAppProps = {
 
 type PlatformData = {
   currentUserId: string;
+  isStaff: boolean;
   organizations: Organization[];
   selectedOrganization: Organization | null;
   memberships: OrganizationMembership[];
@@ -446,7 +448,7 @@ function CommercialPanel({ project, data }: { project: Project; data: PlatformDa
   useEffect(() => { void loadAgreement(); }, [loadAgreement]);
 
     const createAndIssue = async () => {
-    if (!canManage) return;
+    if (!data.isStaff) return;
     setSaving(true); setError(null); setMessage(null);
     const proposalResult = await createProposal({ organizationId: project.organizationId, projectId: project.id });
     if (proposalResult.error || !proposalResult.proposal) { setSaving(false); setError(proposalResult.error?.message ?? 'Proposal could not be created.'); return; }
@@ -479,7 +481,7 @@ function CommercialPanel({ project, data }: { project: Project; data: PlatformDa
   const createAgreementRecord = async () => {
     const proposal = proposals.find((item) => item.id === selectedProposalId);
     const version = versions[0];
-    if (!proposal || proposal.status !== 'ACCEPTED' || !version || !canManage) return;
+    if (!proposal || proposal.status !== 'ACCEPTED' || !version || !data.isStaff) return;
     setSaving(true); setError(null); setMessage(null);
     const agreementResult = await createAgreement({ organizationId: project.organizationId, projectId: project.id, proposalId: proposal.id, sourceProposalVersionId: version.id, termsSnapshot: { source: 'accepted_proposal_version', proposal_version_id: version.id }, contentChecksum: `terms-${crypto.randomUUID()}` });
     if (agreementResult.error || !agreementResult.agreement) { setSaving(false); setError(agreementResult.error?.message ?? 'Agreement could not be created.'); return; }
@@ -501,12 +503,11 @@ function CommercialPanel({ project, data }: { project: Project; data: PlatformDa
 
   const currentProposal = proposals.find((item) => item.id === selectedProposalId);
   const currentAgreement = agreements.find((item) => item.id === selectedAgreementId);
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Commercial foundation</p><h2 className="mt-2 text-xl font-semibold">Proposals and agreements</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Scope-based proposal snapshots use USD as the approved primary currency context without inventing prices. Acceptance does not create payment, entitlement, or delivery activation.</p></div><FileText className="text-cyan-300" size={24} /></div>{canManage ? <Button className="mt-5" onClick={createAndIssue} disabled={saving}>{saving ? 'Working…' : 'Create and issue proposal'} <Plus size={16} /></Button> : <p className="mt-5 text-sm text-slate-500">Only the organization owner can perform commercial acceptance actions.</p>}{error ? <div className="mt-4"><Alert title="Commercial action unavailable" tone="danger">{error}</Alert></div> : null}{message ? <div className="mt-4"><Alert title="Commercial state updated" tone="success">{message}</Alert></div> : null}<div className="mt-6 grid gap-5 lg:grid-cols-2"><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Proposal</h3><Badge tone={statusTone(currentProposal?.status ?? 'DRAFT')}>{currentProposal?.status ?? 'NONE'}</Badge></div>{proposals.length ? <select className={`${fieldClass} mt-4`} value={selectedProposalId} onChange={(event) => setSelectedProposalId(event.target.value)}>{proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.id.slice(0, 8)} · {proposal.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No proposals for this project.</p>}{versions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {versions[0].versionNumber} · immutable snapshot · {versions[0].currency}</p><p className="mt-2 text-xs text-slate-500">{items.length} service item(s); prices and taxes are not defined.</p>{canManage && currentProposal?.status === 'SENT' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentProposal} disabled={saving}><CheckCircle2 size={15} /> Accept version</Button> : null}</> : null}</div><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Agreement</h3><Badge tone={statusTone(currentAgreement?.status ?? 'DRAFT')}>{currentAgreement?.status ?? 'NONE'}</Badge></div>{agreements.length ? <select className={`${fieldClass} mt-4`} value={selectedAgreementId} onChange={(event) => setSelectedAgreementId(event.target.value)}>{agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.id.slice(0, 8)} · {agreement.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No agreement records for this project.</p>}{currentProposal?.status === 'ACCEPTED' && !agreements.some((item) => item.sourceProposalVersionId === currentProposal.currentVersionId) && canManage ? <Button className="mt-4" size="sm" variant="outline" onClick={createAgreementRecord} disabled={saving}>Create agreement version</Button> : null}{agreementVersions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {agreementVersions[0].versionNumber} · checksum recorded</p>{canManage && currentAgreement?.status !== 'ACTIVE' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentAgreement} disabled={saving}><CheckCircle2 size={15} /> Accept agreement</Button> : null}</> : null}</div></div></Card>;
+  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Commercial foundation</p><h2 className="mt-2 text-xl font-semibold">Proposals and agreements</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Scope-based proposal snapshots use USD as the approved primary currency context without inventing prices. Acceptance does not create payment, entitlement, or delivery activation.</p></div><FileText className="text-cyan-300" size={24} /></div>{data.isStaff ? <Button className="mt-5" onClick={createAndIssue} disabled={saving}>{saving ? 'Working…' : 'Create and issue proposal'} <Plus size={16} /></Button> : <p className="mt-5 text-sm text-slate-400">BlockWaveLab prepares your proposal. The organization owner can accept it here.</p>}{error ? <div className="mt-4"><Alert title="Commercial action unavailable" tone="danger">{error}</Alert></div> : null}{message ? <div className="mt-4"><Alert title="Commercial state updated" tone="success">{message}</Alert></div> : null}<div className="mt-6 grid gap-5 lg:grid-cols-2"><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Proposal</h3><Badge tone={statusTone(currentProposal?.status ?? 'DRAFT')}>{currentProposal?.status ?? 'NONE'}</Badge></div>{proposals.length ? <select className={`${fieldClass} mt-4`} value={selectedProposalId} onChange={(event) => setSelectedProposalId(event.target.value)}>{proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.id.slice(0, 8)} · {proposal.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No proposals for this project.</p>}{versions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {versions[0].versionNumber} · immutable snapshot · {versions[0].currency}</p><p className="mt-2 text-xs text-slate-500">{items.length} service item(s); prices and taxes are not defined.</p>{canManage && currentProposal?.status === 'SENT' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentProposal} disabled={saving}><CheckCircle2 size={15} /> Accept version</Button> : null}</> : null}</div><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Agreement</h3><Badge tone={statusTone(currentAgreement?.status ?? 'DRAFT')}>{currentAgreement?.status ?? 'NONE'}</Badge></div>{agreements.length ? <select className={`${fieldClass} mt-4`} value={selectedAgreementId} onChange={(event) => setSelectedAgreementId(event.target.value)}>{agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.id.slice(0, 8)} · {agreement.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No agreement records for this project.</p>}{currentProposal?.status === 'ACCEPTED' && !agreements.some((item) => item.sourceProposalVersionId === currentProposal.currentVersionId) && data.isStaff ? <Button className="mt-4" size="sm" variant="outline" onClick={createAgreementRecord} disabled={saving}>Create agreement version</Button> : null}{agreementVersions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {agreementVersions[0].versionNumber} · checksum recorded</p>{canManage && currentAgreement?.status !== 'ACTIVE' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentAgreement} disabled={saving}><CheckCircle2 size={15} /> Accept agreement</Button> : null}</> : null}</div></div></Card>;
 }
 
 function PaymentObligationPanel({ project, data }: { project: Project; data: PlatformData }) {
   const membership = data.memberships.find((item) => item.userId === data.currentUserId);
-  const canManage = membership?.role === 'OWNER';
   const canPay = membership?.status === 'ACTIVE';
   const [obligations, setObligations] = useState<PaymentObligation[]>([]);
   const [attempts, setAttempts] = useState<PaymentAttempt[]>([]);
@@ -528,7 +529,7 @@ function PaymentObligationPanel({ project, data }: { project: Project; data: Pla
   useEffect(() => { void load(); }, [load]);
 
   const cancel = async (obligation: PaymentObligation) => {
-    if (!canManage || obligation.status !== 'PENDING') return;
+    if (!data.isStaff || obligation.status !== 'PENDING') return;
     setCancellingId(obligation.id);
     const result = await cancelPaymentObligation(obligation.id);
     setCancellingId(null);
@@ -615,7 +616,7 @@ function PaymentObligationPanel({ project, data }: { project: Project; data: Pla
                   <Button onClick={() => startCheckout(obligation)} disabled={startingCheckoutId === obligation.id}>
                     {startingCheckoutId === obligation.id ? 'Opening checkout…' : 'Pay Now'}
                   </Button>
-                  {canManage ? <Button variant="ghost" onClick={() => cancel(obligation)} disabled={cancellingId === obligation.id}>
+                  {data.isStaff ? <Button variant="ghost" onClick={() => cancel(obligation)} disabled={cancellingId === obligation.id}>
                     {cancellingId === obligation.id ? 'Cancelling…' : 'Cancel payment'}
                   </Button> : null}
                 </div>
@@ -869,12 +870,14 @@ export default function PlatformApp({ route, onNavigate }: PlatformAppProps) {
   const [memberships, setMemberships] = useState<OrganizationMembership[]>([]);
   const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [isStaff, setIsStaff] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true); setLoadError(null);
-    const organizationResult = await listOrganizations();
+    const [organizationResult, staff] = await Promise.all([listOrganizations(), isPlatformStaff()]);
+    setIsStaff(staff);
     if (organizationResult.error) { setLoadError(organizationResult.error.message); setLoading(false); return; }
     setOrganizations(organizationResult.organizations);
     let requestedOrganizationId: string | null = null;
@@ -905,7 +908,7 @@ export default function PlatformApp({ route, onNavigate }: PlatformAppProps) {
 
   const selectedOrganization = organizations.find((item) => item.id === selectedOrganizationId) ?? null;
   const currentUserId = user?.id ?? '';
-  const data = useMemo<PlatformData>(() => ({ currentUserId, organizations, selectedOrganization, memberships, invitations, projects, refresh }), [currentUserId, organizations, selectedOrganization, memberships, invitations, projects, refresh]);
+  const data = useMemo<PlatformData>(() => ({ currentUserId, isStaff, organizations, selectedOrganization, memberships, invitations, projects, refresh }), [currentUserId, isStaff, organizations, selectedOrganization, memberships, invitations, projects, refresh]);
   latestPlatformData = data;
 
   useEffect(() => {

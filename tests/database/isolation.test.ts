@@ -16,6 +16,7 @@ const SUPABASE_STUB = `
 const ALICE = '00000000-0000-4000-8000-00000000000a';
 const BOB = '00000000-0000-4000-8000-00000000000b';
 const CAROL = '00000000-0000-4000-8000-00000000000c';
+const STAFF = '00000000-0000-4000-8000-00000000000d';
 
 const db = new PGlite();
 let aliceOrg = '';
@@ -36,7 +37,8 @@ beforeAll(async () => {
       throw new Error(`${file}: ${error.message}`);
     });
   }
-  await db.query(`insert into auth.users (id, email) values ($1, 'alice@example.test'), ($2, 'bob@example.test'), ($3, 'carol@example.test')`, [ALICE, BOB, CAROL]);
+  await db.query(`insert into auth.users (id, email) values ($1, 'alice@example.test'), ($2, 'bob@example.test'), ($3, 'carol@example.test'), ($4, 'staff@example.test')`, [ALICE, BOB, CAROL, STAFF]);
+  await db.query(`insert into private.platform_staff (user_id) values ($1)`, [STAFF]);
   aliceOrg = (await as<{ id: string }>('authenticated', ALICE, `select id from public.create_organization('Alice Labs')`)).rows[0].id;
   aliceProject = (await as<{ id: string }>('authenticated', ALICE, `select id from public.create_project($1, 'Vault', 'vault')`, [aliceOrg])).rows[0].id;
   await as('authenticated', BOB, `select id from public.create_organization('Bob Labs')`);
@@ -99,6 +101,61 @@ describe('tenant isolation', () => {
   it('has row-level security on every public table', async () => {
     const { rows } = await db.query(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`);
     expect(rows).toEqual([]);
+  });
+});
+
+describe('seller actions', () => {
+  // Accepting is the customer's own decision. Every other commercial action belongs to staff.
+  const CUSTOMER_DECISIONS = ['accept_agreement', 'accept_proposal'];
+
+  it('leaves only acceptance to the customer owner', async () => {
+    const { rows } = await db.query<{ name: string }>(`
+      select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prokind = 'f' and pg_get_functiondef(p.oid) like '%private.commercial_owner(%' order by 1`);
+    expect(rows.map((row) => row.name)).toEqual(CUSTOMER_DECISIONS);
+  });
+
+  it('has a permission check in every function that a client can call', async () => {
+    const { rows } = await db.query<{ name: string }>(`
+      select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prokind = 'f' and p.prosecdef and p.prorettype <> 'trigger'::regtype
+        and has_function_privilege('authenticated', p.oid, 'execute')
+        and pg_get_functiondef(p.oid) !~ 'private[.](commercial_owner|commercial_staff|has_organization_role|has_project_access|has_project_role|current_active_organization_role)[(]'
+      order by 1`);
+    // These three act only on the signed-in user.
+    expect(rows.map((row) => row.name)).toEqual(['accept_organization_invitation', 'create_organization', 'is_platform_staff']);
+    const anonymous = await db.query(`
+      select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prosecdef and p.prorettype <> 'trigger'::regtype and has_function_privilege('anon', p.oid, 'execute')`);
+    expect(anonymous.rows).toEqual([]);
+  });
+
+  it('stops a customer from setting a price, and lets the full sale run with staff', async () => {
+    const offering = (await db.query<{ id: string }>('select id from public.service_offerings limit 1')).rows[0].id;
+    const service = (await as<{ id: string }>('authenticated', ALICE, `select id from public.select_project_service($1, $2, '{}'::jsonb)`, [aliceProject, offering])).rows[0].id;
+    const newProposal = `select id from public.create_proposal($1, $2, now() + interval '9 days')`;
+    await expect(as('authenticated', ALICE, newProposal, [aliceOrg, aliceProject])).rejects.toThrow(/BlockWaveLab staff/);
+
+    const proposal = (await as<{ id: string }>('authenticated', STAFF, newProposal, [aliceOrg, aliceProject])).rows[0].id;
+    const version = (await as<{ id: string }>('authenticated', STAFF, `select id from public.create_proposal_version($1, '{}'::jsonb, '{}'::jsonb, $2, $3::jsonb, now() + interval '9 days')`, [proposal, 'c'.repeat(64), JSON.stringify([{ project_service_id: service, quantity: 1 }])])).rows[0].id;
+    await expect(as('authenticated', ALICE, 'select public.issue_proposal($1, 1)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    await as('authenticated', STAFF, 'select public.issue_proposal($1, 1)', [proposal]);
+    await expect(as('authenticated', STAFF, 'select public.accept_proposal($1, 1)', [proposal])).rejects.toThrow(/owner/);
+    await as('authenticated', ALICE, 'select public.accept_proposal($1, 1)', [proposal]);
+
+    const charge = (amount: number, key: string) => [`select id from public.create_payment_obligation(p_organization_id => $1, p_proposal_id => $2, p_proposal_version_id => $3, p_amount_minor => $4, p_payment_purpose => 'IMPLEMENTATION', p_schedule_type => 'UPFRONT', p_idempotency_key => $5, p_project_id => $6)`, [aliceOrg, proposal, version, amount, key, aliceProject]] as const;
+    await expect(as('authenticated', ALICE, ...charge(1, 'customer-price-1'))).rejects.toThrow(/BlockWaveLab staff/);
+    const obligation = (await as<{ id: string }>('authenticated', STAFF, ...charge(250_000, 'staff-price-01'))).rows[0].id;
+    await as('authenticated', ALICE, `select public.create_client_payment_attempt($1, 'attempt-key-01', '{}'::jsonb)`, [obligation]);
+    expect((await as('authenticated', ALICE, 'select amount_minor::int as amount from public.payment_attempts')).rows).toEqual([{ amount: 250_000 }]);
+    expect((await as('authenticated', BOB, 'select 1 from public.payment_obligations')).rows).toEqual([]);
+  });
+
+  it('hides the staff list and gives staff no admin power', async () => {
+    await expect(as('authenticated', ALICE, 'select * from private.platform_staff')).rejects.toThrow(/permission denied/);
+    await expect(as('authenticated', ALICE, 'insert into private.platform_staff (user_id) values ($1)', [ALICE])).rejects.toThrow(/permission denied/);
+    expect((await as('authenticated', ALICE, 'select public.is_platform_staff() as staff')).rows).toEqual([{ staff: false }]);
+    await expect(as('authenticated', STAFF, `select public.update_project($1, 'Changed', null, '{}'::jsonb)`, [aliceProject])).rejects.toThrow(/owner or admin/);
   });
 });
 

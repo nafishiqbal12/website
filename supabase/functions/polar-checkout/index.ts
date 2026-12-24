@@ -109,6 +109,7 @@ async function handler(request: Request): Promise<Response> {
     },
     body: JSON.stringify({
       products: [productId],
+      allow_discount_codes: false,
       success_url: successRedirect.toString(),
       return_url: returnUrl ?? null,
       external_customer_id: userData.user.id,
@@ -129,6 +130,12 @@ async function handler(request: Request): Promise<Response> {
   const checkoutUrl = getString(responseBody?.url);
   const checkoutId = getString(responseBody?.id);
   if (!checkoutUrl || !checkoutId) return jsonError(502, 'Polar returned an incomplete checkout session.');
+
+  // The customer must see the agreed price. Stop here, before anyone pays, if the Polar product has another one.
+  if (String(responseBody?.net_amount) !== String(obligation.amount_minor) || String(responseBody?.currency).toUpperCase() !== String(obligation.currency).toUpperCase()) {
+    console.error('Polar checkout price does not match the payment obligation.');
+    return jsonError(409, 'The checkout price does not match your agreement. Contact BlockWaveLab before you pay.');
+  }
 
   return Response.json({
     ok: true,
