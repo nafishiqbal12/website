@@ -1,24 +1,69 @@
 ---
-title: "Web3 Deployment Readiness for Growing Projects"
-description: "A practical checklist for reviewing cloud environments, delivery workflows, rollback readiness, and operational ownership before deployment."
-slug: "web3-deployment-readiness-for-growing-projects"
+title: "Is your Web3 project ready to deploy?"
+description: "Check these five areas before a production release: the target, the tests, the rollback, the keys and the first day."
 publishedAt: "2026-03-11"
-updatedAt: "2026-03-11"
+updatedAt: "2026-12-25"
 tags:
   - "BUILD"
-  - "Web3 infrastructure"
   - "Deployment"
+  - "Release process"
 author: "BlockWaveLab Team"
-readingTime: "8 min read"
 ---
 
-Deployment readiness is more than a successful build. A project should know which environment is being changed, how the release is validated, what happens if the rollout needs to stop, and who owns the next operational decision.
+A green build tells you that the code compiles. It does not tell you that the release is safe. In Web3 the difference matters more, because part of your system cannot be rolled back.
 
-## Readiness areas
+Go through these five areas before you deploy.
 
-- Confirm environment and access responsibilities
-- Validate CI/CD checks and release criteria
-- Document rollback and operational continuity paths
-- Define the first observation and stabilization checkpoints
+## 1. Know exactly what you are changing
 
-A structured readiness review gives teams a clearer path from implementation to production without treating deployment as the end of the work.
+Write one sentence that names the environment, the version and the change. If the team cannot agree on that sentence, stop there.
+
+Then compare production with the environment you tested. Look for differences in settings, network, contract addresses and data size. Many failed releases worked perfectly on a system that was not like production.
+
+A common mistake is a contract address or chain ID that still points to a test network. Print these values at startup, and check them by eye.
+
+## 2. Decide what "tested" means
+
+Agree on the checks before the release, not after a failure. A useful minimum is:
+
+- Automated tests pass on the exact commit you will deploy
+- The build comes from your pipeline, not from a laptop
+- One person who did not write the change has reviewed it
+- The main user action works on a staging copy, from start to finish
+
+For contracts, also run the deployment script against a fork of the real network. The script is code, and it can have bugs too.
+
+## 3. Separate what can go back from what cannot
+
+A website can return to its last version in minutes. A database change is harder. A contract deployment is permanent, and an upgrade is only reversible if you planned for it.
+
+Release in that order of risk. Make the permanent change first, on its own, and check it. Then release the parts that depend on it. If the website fails after that, you can roll it back without touching the contract.
+
+Write the rollback steps down and run them once on staging. A rollback that nobody has tried is only a hope.
+
+## 4. Check keys and access
+
+- Who can deploy? Remove people and tokens that no longer need it.
+- Is the deployer wallet still the contract owner? Plan the transfer to a multisig.
+- Are secrets in a secret store, and not in the repository or a chat?
+- Can a second person finish the release if the first one is offline?
+
+## 5. Plan the first day
+
+Choose a time when the right people are awake. Avoid the last hour before a weekend.
+
+Name one person who decides whether to continue or roll back. Agree on the signals that person will watch, such as the error rate, failed transactions and support messages. Set a limit for each signal in advance, because it is hard to be objective in the middle of a problem.
+
+After the release, write down what surprised you. Two lines are enough. They will improve the next release more than a long report that nobody reads.
+
+## A short version to copy
+
+```text
+Change:      what, where, which version
+Checks:      tests, review, staging run, fork run
+Rollback:    steps, tested on, who decides
+Access:      deployer, owner, backup person
+First day:   signals, limits, contact list
+```
+
+If your releases still depend on one person and one laptop, our [CI/CD service](/docs/services/build/cicd-hardening-release-workflow) starts with that problem.

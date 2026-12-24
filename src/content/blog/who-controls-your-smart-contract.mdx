@@ -1,0 +1,55 @@
+---
+title: "Who controls your smart contract?"
+description: "How to check the owner, the proxy and the special roles of a contract, and what to change before launch."
+publishedAt: "2026-12-25"
+tags:
+  - "BUILD"
+  - "Security"
+  - "Smart contracts"
+author: "BlockWaveLab Team"
+---
+
+An audit looks for bugs in the code. It may not tell your users who can change that code tomorrow. If one laptop holds the only key to your contract, a perfect audit does not help when that laptop is stolen.
+
+You can answer the control question yourself in a few minutes, because the data is public.
+
+## Start with the owner
+
+Many contracts have an `owner()` function. The owner can often pause the contract, change fees or mint tokens. What it can do depends on the code, so read each function that only the owner can call.
+
+Then look at what kind of account the owner is:
+
+- **One wallet.** A single key controls everything. This is the highest risk.
+- **A multisig.** Several people must sign, for example 2 of 3. This is much safer if the signers are different people on different devices.
+- **Another contract.** It may be a timelock or a governor. Follow the chain until you reach the people at the end of it.
+- **The zero address.** Nobody can use the owner functions. Other roles may still exist.
+
+## Check whether the code can change
+
+Many projects use a proxy. Users call one address, and that address runs code stored at a second address, the implementation. Whoever controls the upgrade can replace all the logic.
+
+Most modern proxies store the implementation address in a fixed place defined by a standard called EIP-1967. That makes it easy to detect. Some older and custom designs do not follow the standard, so "no proxy found" is not proof that the code is fixed.
+
+An upgradeable contract is not bad. You need a way to fix bugs. The question is who can press the button, and how much warning users get.
+
+## Look for other roles
+
+Some contracts do not have one owner. They give separate roles to separate accounts, such as a minter, a pauser and an administrator. The administrator matters most, because it can usually grant the other roles.
+
+List every account that holds a role. Remove the ones that belong to old deployment scripts and people who have left.
+
+## What to fix before launch
+
+1. Move ownership from the deployer wallet to a multisig.
+2. Use at least 2 signers, on separate devices. Do not keep two keys with one person.
+3. Put a timelock in front of upgrades, so that users can see a change before it takes effect.
+4. Keep emergency pause separate. It must be fast, so it needs fewer signatures and less power.
+5. Write down who holds each key, and what happens if one person is not available.
+
+Test the new setup on a test network first. A transfer to a wrong address can lock you out for good.
+
+## Keep watching after launch
+
+Control can change after you check it. An ownership transfer, a new admin or an upgrade is a normal event when you planned it and an emergency when you did not. Someone on your team should hear about each one within minutes.
+
+You can check any contract on Base with our [free contract scanner](/scan). It reads public data and never asks for a wallet. The [scanner guide](/docs/scanner) explains each finding.

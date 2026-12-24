@@ -88,6 +88,60 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950;
   }
 
+  /* Article text comes from MDX, so it is styled by element. */
+  .bw-article {
+    @apply text-[1.0625rem] leading-8 text-slate-300;
+  }
+
+  .bw-article > * + * {
+    @apply mt-5;
+  }
+
+  .bw-article p {
+    @apply text-slate-300;
+  }
+
+  .bw-article h2 {
+    @apply mt-12 text-2xl font-semibold leading-snug text-slate-50;
+  }
+
+  .bw-article h2 + * {
+    @apply mt-4;
+  }
+
+  .bw-article strong {
+    @apply font-semibold text-slate-100;
+  }
+
+  .bw-article ul,
+  .bw-article ol {
+    @apply space-y-2.5 pl-6 marker:text-cyan-300;
+  }
+
+  .bw-article ul {
+    @apply list-disc;
+  }
+
+  .bw-article ol {
+    @apply list-decimal;
+  }
+
+  .bw-article li {
+    @apply pl-1.5;
+  }
+
+  .bw-article a {
+    @apply underline decoration-cyan-300/40;
+  }
+
+  .bw-article pre {
+    @apply overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-5 text-sm leading-7 text-slate-200;
+  }
+
+  .bw-article :not(pre) > code {
+    @apply rounded bg-slate-800 px-1.5 py-0.5 text-[0.9em] text-slate-100;
+  }
+
   .bw-grid-noise {
     background-image:
       linear-gradient(to right, rgba(226, 232, 240, 0.06) 1px, transparent 1px),

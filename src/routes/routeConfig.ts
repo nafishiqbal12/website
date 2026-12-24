@@ -47,6 +47,14 @@ export const TAG_ROUTE_PREFIX = '/blog/tag/';
 export const BLOG_ROUTE_PREFIX = '/blog/';
 export const CASE_STUDIES_PREFIX = '/case-studies/';
 
+function decodePathPart(value: string) {
+  try {
+    return decodeURIComponent(value).trim();
+  } catch {
+    return value.trim();
+  }
+}
+
 export function normalizePath(pathname: string) {
   if (!pathname || pathname === '/') {
     return '/';
@@ -62,6 +70,7 @@ export function resolveNavigationTarget(target: string) {
 
   const aliasByTarget: Record<string, string> = {
     cases: '/case-studies',
+    blog: '/blog',
   };
 
   if (aliasByTarget[target]) {
@@ -113,9 +122,9 @@ export function getRouteFromPath(pathname: string): RouteState {
   }
 
   if (normalized.startsWith(TAG_ROUTE_PREFIX)) {
-    const tag = normalized.slice(TAG_ROUTE_PREFIX.length).trim();
+    const tag = decodePathPart(normalized.slice(TAG_ROUTE_PREFIX.length));
     if (tag) {
-      return { page: 'blog-tag', path: `${TAG_ROUTE_PREFIX}${tag}`, slug: tag };
+      return { page: 'blog-tag', path: `${TAG_ROUTE_PREFIX}${encodeURIComponent(tag)}`, slug: tag };
     }
   }
 

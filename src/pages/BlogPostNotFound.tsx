@@ -1,19 +1,15 @@
-import { ArrowRight } from 'lucide-react';
-import { Badge, Card, Container, Link } from '../components/ui';
+import { ArticleList } from '../components/blog/ArticleList';
 import { PageShell } from '../components/shells';
-import SEO from '../lib/seo/SEO';
+import { Container } from '../components/ui';
+import { getAllPosts } from '../lib/blog';
 
-export default function BlogPostNotFound({ slug, onNavigate }: { slug?: string; onNavigate: (target: string) => void }) {
+export default function BlogPostNotFound({ onNavigate }: { onNavigate: (target: string) => void }) {
   return (
     <PageShell>
-      <Container narrow>
-        <SEO title="Article not found | BlockWaveLab" description="The requested BlockWaveLab article could not be found." canonical="https://blockwavelab.com/blog" />
-        <Card className="text-center">
-          <Badge tone="warning">Article not found</Badge>
-          <h1 className="mt-5 text-3xl font-bold text-slate-50">We could not find that article.</h1>
-          <p className="mt-3 text-sm leading-7 text-slate-400">{slug ? `No editorial article matches “${slug}”.` : 'The requested article is unavailable.'}</p>
-          <Link href="/blog" onNavigate={onNavigate} targetPath="/blog" className="mt-6 inline-flex items-center gap-2">Return to the blog <ArrowRight size={16} /></Link>
-        </Card>
+      <Container>
+        <h1 className="text-4xl font-bold tracking-tight text-slate-50">We could not find that article</h1>
+        <p className="mt-4 text-lg text-slate-300">The address may be wrong, or the article may have moved. These are the newest ones.</p>
+        <ArticleList posts={getAllPosts().slice(0, 3)} onNavigate={onNavigate} />
       </Container>
     </PageShell>
   );

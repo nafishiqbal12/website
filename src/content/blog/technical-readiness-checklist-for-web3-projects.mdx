@@ -1,25 +1,69 @@
 ---
-title: "Technical Readiness Checklist for Web3 Projects"
-description: "A concise readiness framework covering implementation scope, deployment acceptance, observation, documentation, and handover."
-slug: "technical-readiness-checklist-for-web3-projects"
+title: "The handover checklist: can your team run it without the builder?"
+description: "What to ask for before a contractor, an agency or a lead developer leaves your Web3 project."
 publishedAt: "2026-02-22"
-updatedAt: "2026-02-22"
+updatedAt: "2026-12-25"
 tags:
   - "OPERATE"
-  - "Implementation"
   - "Handover"
+  - "Documentation"
 author: "BlockWaveLab Team"
-readingTime: "7 min read"
 ---
 
-A project becomes easier to operate when implementation decisions are documented before production deployment. The readiness process should connect scope, release acceptance, observation, stabilization, and ownership transfer.
+Most systems are easy to run while the person who built them is one message away. The real test comes when that person leaves. Use this checklist before the final payment, not after it.
 
-## Checklist
+## Accounts and ownership
 
-- Confirm the selected service category or categories
-- Document implementation and deployment acceptance criteria
-- Define observation and stabilization responsibilities
-- Prepare architecture, workflow, runbook, and change documentation
-- Complete handover before optional ongoing service begins
+Your company should own each account, with at least two administrators:
 
-This lifecycle makes operational continuation an explicit decision instead of an assumed extension of implementation work.
+- Domain registrar and DNS
+- Hosting and cloud accounts
+- Code repositories and the build system
+- RPC, indexing and other node providers
+- App stores, analytics and email
+
+Check the billing card too. A project can go offline because a former contractor's card expired.
+
+## Contracts and keys
+
+- A list of each contract, with its address, network and purpose
+- The source code that matches each deployed contract
+- The current owner, proxy admin and role holders
+- Proof that the builder's wallets no longer have any power
+
+Check the last point yourself on a block explorer or with a [contract scanner](/scan). Do not rely on a message that says it is done.
+
+After the handover, replace the API keys and passwords that the builder knew.
+
+## The documents that matter
+
+You do not need a hundred pages. You need four that are correct:
+
+1. **A map.** One diagram that shows the parts and how they connect.
+2. **A release guide.** The steps to deploy and to roll back.
+3. **A trouble guide.** The five most likely problems, how to recognize them and what to do.
+4. **A list of known limits.** What is unfinished, fragile or done by hand.
+
+The fourth is the one people leave out. Ask for it directly. A good builder will have an honest answer.
+
+## Test it, do not only read it
+
+Ask someone on your own team to do these three things, while the builder watches and stays silent:
+
+- Release a small text change to production
+- Roll that change back
+- Find the cause of a simulated alert
+
+Each time they get stuck, the document has a gap. Fix the document, then try again.
+
+## Agree on what comes next
+
+The end of a project often brings questions. Put the answers in writing:
+
+- How long will the builder answer questions, and through which channel?
+- Which problems will they fix, and which are new work?
+- Who watches the system from the first day after handover?
+
+If the last answer is "nobody", you have found your most important open item.
+
+Handover is a planned phase in our own projects. You can see [how a project works](/docs/lifecycle) from the first request to the last document.

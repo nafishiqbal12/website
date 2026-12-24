@@ -1,0 +1,59 @@
+---
+title: "Your contract is safe, but is your website?"
+description: "How attackers use domains, scripts and hosting accounts to reach your users, and how to close those doors."
+publishedAt: "2026-12-25"
+tags:
+  - "OPERATE"
+  - "Security"
+  - "Monitoring"
+author: "BlockWaveLab Team"
+---
+
+Your users do not talk to your smart contract. They talk to your website, and the website asks their wallet to sign. If an attacker controls the website, the contract can be perfect and users can still lose their funds.
+
+The danger is that nothing looks broken. The page loads, the uptime check is green and the design is the same. Only the transaction in the wallet is different.
+
+## Four ways in
+
+**The domain account.** Someone who gets into your registrar or DNS provider can point your domain to their own server. Your code and your hosting stay untouched.
+
+**The hosting or CI account.** A stolen login or a leaked deploy token lets an attacker publish a changed version of your real site.
+
+**A third-party script.** Analytics, chat and tag tools run with full access to your page. If one of them is compromised, so is your site.
+
+**A dependency.** A harmful package version can enter your next build without any change in your own code.
+
+## Close the easy doors first
+
+1. Turn on two-factor login for the registrar, DNS, hosting, code repository and email. Use an app or a hardware key, not SMS.
+2. Turn on the registrar lock for your domain.
+3. Remove old team members and unused tokens from each of these accounts.
+4. Use a lockfile, and install the exact versions from it in your build.
+5. List the third-party scripts on pages that ask for a signature. Remove each one you cannot justify.
+6. Add a Content Security Policy, so that the browser refuses scripts from unknown sources.
+
+The first three take an afternoon and need no code.
+
+## Watch for change, not only for downtime
+
+An uptime check asks whether the site responds. For a Web3 project, also ask whether it is still your site. Set an alert for these events:
+
+- A change in the DNS records or name servers
+- A new TLS certificate that you did not request
+- A new or changed script on a page that asks for signatures
+- A release outside your normal process
+
+Most of these changes will be your own. That is fine. A short message that says "this was us" is a good habit, and it makes the one unknown change stand out.
+
+## Prepare for the bad day
+
+Decide these things now, while it is quiet:
+
+- Who can take the site offline, and how, at 3 a.m.?
+- Where will you warn users if the website and domain cannot be trusted?
+- Who contacts the registrar, and do you have the account details offline?
+- Can you pause the contract, and who can sign for that?
+
+Practice once. Take a test site offline and restore it. You will find the missing password today, not during an attack.
+
+Site access and release control are part of our [infrastructure work](/docs/services/build/delivery-infrastructure-foundation). To check the contract side, start with [who controls your smart contract](/blog/who-controls-your-smart-contract).

@@ -94,9 +94,9 @@ const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
     keywords: TARGET_KEYWORDS,
   },
   blog: {
-    title: 'BlockWaveLab Blog | Web3 DevOps and Automation Insights',
+    title: 'Blog: Practical Guides for Web3 Teams | BlockWaveLab',
     description:
-      'Read practical insights on Web3 infrastructure, AI workflow automation, production operations, and sustainable growth execution.',
+      'Guides on safe releases, contract ownership, front-end security, workflow automation and community support for Web3 teams.',
     path: '/blog',
     keywords: TARGET_KEYWORDS,
   },
@@ -188,7 +188,7 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
     const seo = {
       title: `${route.slug} — BlockWaveLab Blog`,
       description: `Articles and insights about ${route.slug} from BlockWaveLab focused on Web3 delivery, automation, and operations.`,
-      path: `/blog/tag/${route.slug}`,
+      path: `/blog/tag/${encodeURIComponent(route.slug)}`,
       keywords: TARGET_KEYWORDS,
     };
 

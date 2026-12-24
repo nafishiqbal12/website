@@ -33,13 +33,12 @@ const requiredPaths = [
   '/docs/faq',
   '/docs/troubleshooting',
   '/blog',
-  '/blog/web3-deployment-readiness-for-growing-projects',
-  '/blog/governed-workflow-automation-for-web3-teams',
-  '/blog/common-workflow-automation-mistakes',
-  '/blog/community-operations-for-web3-projects',
-  '/blog/technical-readiness-checklist-for-web3-projects',
-  '/blog/retention-through-community-operations',
 ];
+
+// Every article in the content folder is listed without a manual step.
+for (const file of fs.readdirSync(path.join(workspaceRoot, 'src', 'content', 'blog')).sort()) {
+  if (file.endsWith('.mdx')) requiredPaths.push(`/blog/${file.replace(/\.mdx$/, '')}`);
+}
 
 function buildSitemapXml(entries) {
   const urls = entries

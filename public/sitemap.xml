@@ -31,6 +31,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://blockwavelab.com/blog/frontend-attacks-on-web3-projects</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://blockwavelab.com/blog/governed-workflow-automation-for-web3-teams</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
@@ -50,6 +56,12 @@
   </url>
   <url>
     <loc>https://blockwavelab.com/blog/web3-deployment-readiness-for-growing-projects</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://blockwavelab.com/blog/who-controls-your-smart-contract</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

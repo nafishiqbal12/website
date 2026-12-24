@@ -1,24 +1,63 @@
 ---
-title: "Governed Workflow Automation for Web3 Teams"
-description: "How to identify repetitive delivery and operations workflows that can benefit from controlled AI-assisted automation."
-slug: "governed-workflow-automation-for-web3-teams"
+title: "How to pick your first workflow to automate"
+description: "A simple way to choose one task, set its limits and keep a person in control."
 publishedAt: "2026-03-01"
-updatedAt: "2026-03-01"
+updatedAt: "2026-12-25"
 tags:
   - "AUTOMATE"
-  - "Workflow automation"
+  - "Automation"
   - "AI agents"
 author: "BlockWaveLab Team"
-readingTime: "6 min read"
 ---
 
-Useful automation starts with a bounded workflow, not a vague promise that an agent can handle everything. Teams should identify the repeated task, define the information and tools it may use, and decide where human approval is required.
+Small Web3 teams have a long list of repeated work: release notes, support questions, wallet reports, alert triage. AI tools make it tempting to automate all of it at once. Start with one task, and choose it carefully.
 
-## A practical starting point
+## Choose a boring task
 
-1. Map the current workflow and its exceptions.
-2. Separate routine actions from high-impact decisions.
-3. Add approval checkpoints and versioned policies.
-4. Observe the delivered workflow before expanding its scope.
+A good first task has four qualities:
 
-This approach lets AI-assisted automation reduce repetitive workload while keeping governance visible and operationally useful.
+- It happens every week, or more often
+- You can describe a correct result in one sentence
+- A mistake is easy to see and cheap to fix
+- The information it needs is already in one or two systems
+
+A weekly summary of failed transactions is a good candidate. An agent that answers angry users in public is not. Neither is anything that signs a transaction.
+
+## Write the limits first
+
+Before you choose a tool, fill in this short list:
+
+```text
+Goal:        one sentence
+Reads:       which systems and which data
+Writes:      where the result goes
+Never does:  actions that are always forbidden
+Asks first:  actions that need approval, and from whom
+Stops when:  conditions that end the run
+```
+
+The "never does" line is the most useful one. It turns a vague worry into a rule that you can build and test.
+
+## Enforce limits outside the prompt
+
+If you use an AI model, do not depend on instructions alone. Text that the model reads, such as a support message or a web page, can contain instructions too, and a model may follow them.
+
+Put the real limits in the system around it. Give it a read-only account. Offer it a short list of allowed actions. Check its output before anything leaves your team. Then a bad answer is only a bad draft.
+
+## Put approval where it counts
+
+Approval on every step makes people click without reading. Approval on no step is a risk. Ask for it at the point where an action becomes visible to others or hard to undo: publishing, sending, deleting, deploying or paying.
+
+Show the approver what will happen, and why. "Post this message to 4,000 members" is a decision. "Approve step 7" is not.
+
+## Run it beside the manual work
+
+For the first two weeks, let the automation and the person both do the task. Compare the results and note each difference. This is slower, and it is the cheapest way to find the cases you forgot.
+
+Then decide with numbers: how often was it right, how long did the review take, and what would the worst mistake have cost?
+
+## Then stop or grow
+
+If it does not save time after a month, turn it off. That is a good result, because you learned it cheaply. If it does, write down how it works, name an owner and choose the next boring task.
+
+We follow the same steps in our [automation service](/docs/services/automate/automation-workflow-foundation). To avoid common problems, read [six automation mistakes](/blog/common-workflow-automation-mistakes).

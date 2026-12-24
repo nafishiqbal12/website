@@ -172,6 +172,7 @@ export default function AppRouter() {
         headline: currentBlogPost.title,
         description: currentBlogPost.description,
         datePublished: currentBlogPost.publishedAt,
+        dateModified: currentBlogPost.updatedAt ?? currentBlogPost.publishedAt,
         author: {
           '@type': 'Organization',
           name: currentBlogPost.author,
@@ -359,7 +360,7 @@ export default function AppRouter() {
         if (currentBlogPost) {
           return <BlogPostPage post={currentBlogPost} onNavigate={navigate} />;
         }
-        return <BlogPostNotFound slug={route.slug} onNavigate={navigate} />;
+        return <BlogPostNotFound onNavigate={navigate} />;
       case 'blog-tag':
         return route.slug ? <BlogTag tag={route.slug} onNavigate={navigate} /> : <Blog onNavigate={navigate} />;
       default:

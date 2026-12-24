@@ -1,24 +1,52 @@
 ---
-title: "Common Workflow Automation Mistakes"
-description: "Practical lessons for scoping AI-assisted automation, handling exceptions, and keeping human approval visible."
-slug: "common-workflow-automation-mistakes"
+title: "Six mistakes that make automation harder than the manual work"
+description: "Why automation projects fail after a good demo, and what to do instead."
 publishedAt: "2026-03-07"
-updatedAt: "2026-03-07"
+updatedAt: "2026-12-25"
 tags:
   - "AUTOMATE"
-  - "Governance"
+  - "Automation"
   - "Operations"
 author: "BlockWaveLab Team"
-readingTime: "8 min read"
 ---
 
-Automation projects often struggle when the workflow is too broad, the approval boundary is unclear, or the team cannot tell why an action was taken. A smaller, observable workflow is usually a stronger starting point.
+Automation demos are easy to love. The happy path runs in seconds, and everyone sees the hours it could save. The trouble starts in week three, when an unusual case arrives and nobody knows what the workflow did.
 
-## Common mistakes
+These six mistakes cause most of that trouble.
 
-- Automating an undefined process
-- Treating exceptions as an afterthought
-- Skipping prompt and policy versioning
-- Removing human checkpoints from high-impact actions
+## 1. You automate a process nobody has written down
 
-Controlled automation should make routine work easier to manage while preserving accountability for decisions that require context.
+If two people do the task in two different ways, the automation will pick one of them, and it may be the wrong one. Do the task by hand first and write each step. You will often find steps that you can simply delete.
+
+## 2. You plan for the normal case only
+
+Ask what goes wrong today. The input is late, a field is empty, the same event arrives twice, or an outside service does not answer.
+
+For each case, choose one of three answers: try again, skip it and record it, or stop and ask a person. "It should not happen" is not one of them.
+
+## 3. You let it run twice
+
+Networks fail halfway. A workflow that sends a payment or a message must know that it already did so. Give each job its own ID, store it, and check it before you act. This one habit prevents the most embarrassing incidents.
+
+## 4. You give it too much access
+
+It is faster to use an admin key, and it works on the first try. It also means that a small bug can touch everything. Create a separate account for the workflow and give it only what the task needs. In Web3, start with read access. Do not give a workflow a key that can move funds.
+
+## 5. You remove the person too early
+
+Let the automation prepare the work while a person approves it. After some weeks you will have data. If people approve almost everything without a change, you can remove the approval for low-risk cases. Keep it for actions that you cannot undo.
+
+## 6. Nobody owns it
+
+Automation fails quietly. A report that stops arriving is easy to miss. Give each workflow an owner, and make it send a signal when it runs. An alert for "it did not run today" is often worth more than an alert for errors.
+
+## A quick test
+
+Before you call a workflow finished, ask these questions:
+
+- Can a new teammate explain what it does from the notes?
+- Can you see what it did last Tuesday, and why?
+- Can you stop it in one minute?
+- Do you know what happens if it stops for a day?
+
+If one answer is no, fix that before you automate the next task. To choose a good first task, read [how to pick your first workflow](/blog/governed-workflow-automation-for-web3-teams).
