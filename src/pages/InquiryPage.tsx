@@ -103,7 +103,7 @@ export default function InquiryPage({ onNavigate }: InquiryPageProps) {
               <Button type="submit" size="lg">
                 Prepare inquiry email <Mail size={17} />
               </Button>
-              <p className="text-xs leading-6 text-slate-500">
+              <p className="text-xs leading-6 text-slate-400">
                 Your email client will open with the information you entered. No inquiry is stored by this website.
               </p>
             </form>

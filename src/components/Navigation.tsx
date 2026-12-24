@@ -40,7 +40,7 @@ export default function Navigation({ currentPage, onNavigate }: NavigationProps)
             role="button"
             tabIndex={0}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleNavigate('home')}
-            aria-label="BlockWaveLab - Home"
+
           >
             <div className="relative w-10 h-10 transform group-hover:scale-110 transition-transform">
               <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden="true">

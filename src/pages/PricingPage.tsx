@@ -106,7 +106,7 @@ export default function PricingPage({ onNavigate }: PricingPageProps) {
                 Explore Services <ArrowRight size={17} />
               </Button>
             </div>
-            <p className="mt-4 text-xs leading-6 text-slate-500">
+            <p className="mt-4 text-xs leading-6 text-slate-400">
               The project-discussion CTA opens the existing BlockWaveLab email contact. No dedicated quotation or scheduling workflow is currently exposed.
             </p>
           </div>
@@ -224,7 +224,7 @@ export default function PricingPage({ onNavigate }: PricingPageProps) {
           </div>
         </section>
 
-        <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-6 text-slate-500">
+        <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-6 text-slate-400">
           Source boundaries: <Link href="/docs/services" onNavigate={onNavigate} targetPath="/docs/services">service catalog</Link>, <Link href="/docs/lifecycle" onNavigate={onNavigate} targetPath="/docs/lifecycle">delivery lifecycle</Link>, and <Link href="/docs/payments" onNavigate={onNavigate} targetPath="/docs/payments">payment documentation</Link>. These public references describe documented intent and do not establish production readiness or runtime verification.
         </p>
       </Container>

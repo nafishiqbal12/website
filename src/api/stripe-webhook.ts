@@ -1,4 +1,7 @@
-import { paymentService } from '../lib/payments/service';
+import { createProviderNeutralPaymentService } from '../lib/payments/service';
+import { createStripeProviderAdapter } from '../lib/payments/stripeProviderAdapter';
+
+const paymentService = createProviderNeutralPaymentService(createStripeProviderAdapter());
 
 export async function handleStripeWebhook(request: Request): Promise<Response> {
   const signature = request.headers.get('stripe-signature') ?? undefined;

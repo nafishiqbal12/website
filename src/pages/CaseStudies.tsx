@@ -11,6 +11,7 @@ export default function CaseStudies({ onNavigate }: CaseStudiesProps) {
     <PageShell>
       <section aria-label="Case studies overview">
         <SectionHeader
+          as="h1"
           eyebrow="Delivery outcomes"
           title="Operational case studies are being refreshed for the v2 model"
           description="The case-study pipeline remains available, while public examples are being aligned to BlockWaveLab's current focus on infrastructure, automation, operations, and delivery-aligned growth."

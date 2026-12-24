@@ -22,7 +22,7 @@ export type PaymentPage = 'payment-success' | 'payment-cancel';
 
 export type AppPage = 'dashboard' | 'organizations' | 'organization' | 'organization-members' | 'organization-invitations' | 'projects' | 'project' | 'project-members' | 'proposals' | 'proposal' | 'agreements' | 'agreement';
 
-export type PageKey = StaticPage | DynamicPage | AuthPage | PaymentPage | AppPage;
+export type PageKey = 'not-found' | StaticPage | DynamicPage | AuthPage | PaymentPage | AppPage;
 
 export type RouteState = {
   page: PageKey;
@@ -189,12 +189,14 @@ export function getRouteFromPath(pathname: string): RouteState {
     case '/projects':
       return { page: 'projects', path: '/projects' };
     default:
-      return { page: 'home', path: '/' };
+      return { page: 'not-found', path: normalized };
   }
 }
 
 export function getNavPage(routePage: PageKey): string {
   switch (routePage) {
+    case 'not-found':
+      return '';
     case 'blog':
     case 'blog-post':
     case 'blog-tag':

@@ -1,7 +1,6 @@
 import type { PaymentAttempt, PaymentObligation } from '../organizations/types';
 import type { CreateCheckoutRequest, CreateCheckoutResult, PaymentVerificationResult, PaymentWebhookVerificationResult, PaymentSettlementResult, SettlementValidationInput } from './types';
 import type { PaymentProviderAdapter } from './providerAdapter';
-import { createStripeProviderAdapter } from './stripeProviderAdapter';
 import { supabase } from '../supabase/client';
 
 const notConfigured = (message: string) => ({
@@ -56,4 +55,4 @@ export function createProviderNeutralPaymentService(adapter: PaymentProviderAdap
   };
 }
 
-export const paymentService = createProviderNeutralPaymentService(createStripeProviderAdapter());
+export const paymentService = createProviderNeutralPaymentService();

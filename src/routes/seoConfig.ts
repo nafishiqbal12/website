@@ -242,6 +242,17 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
     });
   }
 
+  if (route.page === 'not-found' || route.page === 'payment-success' || route.page === 'payment-cancel') {
+    const seo = {
+      title: route.page === 'not-found' ? 'Page not found | BlockWaveLab' : 'Payment | BlockWaveLab',
+      description: route.page === 'not-found' ? 'This page does not exist.' : 'The result of your payment.',
+      path: route.path,
+      keywords: TARGET_KEYWORDS,
+      noIndex: true,
+    };
+    return buildSeoResolution(seo, { canonical: `${SITE_URL}${seo.path}`, type: 'website', title: seo.title });
+  }
+
   if (route.page in SEO_BY_AUTH_PAGE) {
     const seo = SEO_BY_AUTH_PAGE[route.page as AuthPage];
     return buildSeoResolution(seo, {
