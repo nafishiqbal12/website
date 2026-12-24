@@ -1,7 +1,8 @@
+import { SITE_URL } from '../src/config/site.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const siteUrl = 'https://blockwavelab.com';
+const siteUrl = SITE_URL;
 const workspaceRoot = process.cwd();
 
 const requiredPaths = [
@@ -32,6 +33,8 @@ const requiredPaths = [
   '/docs/security',
   '/docs/faq',
   '/docs/troubleshooting',
+  '/docs/privacy',
+  '/docs/terms',
   '/blog',
 ];
 
@@ -65,6 +68,7 @@ function main() {
   const sitemapXml = buildSitemapXml(all);
   const publicSitemapPath = path.join(workspaceRoot, 'public', 'sitemap.xml');
   writeFile(publicSitemapPath, sitemapXml);
+  writeFile(path.join(workspaceRoot, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 
   console.log(`Sitemap generated with ${all.length} URLs.`);
 }

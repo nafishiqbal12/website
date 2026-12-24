@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://blockwavelab.com';
+export { SITE_URL } from '../config/site.js';
 
 export const TARGET_KEYWORDS = [
   'ai automation for web3',

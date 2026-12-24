@@ -21,59 +21,54 @@ export type SeoResolution = {
 
 const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   home: {
-    title: 'BlockWaveLab | AI Automation + DevOps Partner for Web3 Projects',
-    description:
-      'BlockWaveLab helps Web3 teams build infrastructure, automate workflows, operate production systems, and grow through structured implementation and operations support.',
+    title: 'BlockWaveLab | Know who can take over your smart contract',
+    description: 'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
     path: '/',
     keywords: TARGET_KEYWORDS,
   },
   build: {
-    title: 'BUILD | DevOps and Cloud Infrastructure | BlockWaveLab',
-    description:
-      'BUILD by BlockWaveLab delivers DevOps and cloud infrastructure support for Web3 projects, including CI/CD hardening, deployment workflows, reliability baselines, and security-oriented setup.',
+    title: 'Build: cloud and release pipelines | BlockWaveLab',
+    description: 'We set up your cloud, access and release pipeline, so any teammate can release and roll back.',
     path: '/build',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   automate: {
-    title: 'AUTOMATE | AI Automation and AI Agents | BlockWaveLab',
-    description:
-      'AUTOMATE by BlockWaveLab delivers AI-assisted workflow automation and project-specific AI agent orchestration for Web3 operations with human-governed controls.',
+    title: 'Automate: routine work with limits | BlockWaveLab',
+    description: 'We automate one repeated task for your Web3 team. You decide what it can touch and when a person must approve.',
     path: '/automate',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   operate: {
-    title: 'OPERATE | Technical Operations and Monitoring Support | BlockWaveLab',
-    description:
-      'OPERATE by BlockWaveLab provides technical operations support for Web3 projects, including managed releases, incident-oriented coordination, reliability practices, and ongoing operational assistance.',
+    title: 'Operate: releases and incidents | BlockWaveLab',
+    description: 'We coordinate releases and incidents with your team. Every change has a plan, a record and an owner.',
     path: '/operate',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   grow: {
-    title: 'GROW | Technical Growth, Content and Community Systems | BlockWaveLab',
-    description:
-      'GROW by BlockWaveLab connects technical growth systems, content operations, community enablement, and delivery readiness for Web3 projects.',
+    title: 'Grow: content your product can prove | BlockWaveLab',
+    description: 'We connect content and community work to the real state of your product. No token promotion.',
     path: '/grow',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   docs: {
-    title: 'Docs | BlockWaveLab',
-    description: 'BlockWaveLab documentation for platform orientation, services, lifecycle, workspaces, security, and troubleshooting.',
+    title: 'Documentation | BlockWaveLab',
+    description: 'How to work with us, use your workspace and check a smart contract.',
     path: '/docs',
     keywords: TARGET_KEYWORDS,
   },
   pricing: {
     title: 'Pricing | BlockWaveLab',
-    description: 'Explore the proposal-based BlockWaveLab engagement model for Web3 infrastructure, automation, operations, and growth systems.',
+    description: 'We price each project in a proposal. You see the price before you commit, and a request is free.',
     path: '/pricing',
     keywords: TARGET_KEYWORDS,
   },
   contact: {
-    title: 'Discuss Your Project | BlockWaveLab',
-    description: 'Share your Web3 project context with BlockWaveLab to begin qualification and scope discussion.',
+    title: 'Contact | BlockWaveLab',
+    description: 'Tell us what you are building. We reply with questions or a proposal.',
     path: '/contact',
     keywords: TARGET_KEYWORDS,
   },
@@ -87,9 +82,8 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
 
 const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
   cases: {
-    title: 'Case Studies | BlockWaveLab',
-    description:
-      'Review case studies on implementation outcomes, operations improvements, and delivery execution for Web3 projects.',
+    title: 'Case studies | BlockWaveLab',
+    description: 'We publish a case study only when a client agrees and the numbers can be checked.',
     path: '/case-studies',
     keywords: TARGET_KEYWORDS,
   },
@@ -103,11 +97,11 @@ const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
 };
 
 const SEO_BY_AUTH_PAGE: Record<AuthPage, SeoConfig> = {
-  login: { title: 'Sign In | BlockWaveLab', description: 'Sign in to your BlockWaveLab identity profile.', path: '/login', keywords: TARGET_KEYWORDS, noIndex: true },
-  signup: { title: 'Create Account | BlockWaveLab', description: 'Create a BlockWaveLab identity profile.', path: '/signup', keywords: TARGET_KEYWORDS, noIndex: true },
+  login: { title: 'Log in | BlockWaveLab', description: 'Log in to your BlockWaveLab workspace.', path: '/login', keywords: TARGET_KEYWORDS, noIndex: true },
+  signup: { title: 'Create Account | BlockWaveLab', description: 'Create a BlockWaveLab account.', path: '/signup', keywords: TARGET_KEYWORDS, noIndex: true },
   'forgot-password': { title: 'Reset Password | BlockWaveLab', description: 'Request a secure BlockWaveLab password reset link.', path: '/forgot-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  'reset-password': { title: 'Set New Password | BlockWaveLab', description: 'Set a new password for your BlockWaveLab identity profile.', path: '/reset-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  profile: { title: 'Profile | BlockWaveLab', description: 'Manage your BlockWaveLab identity profile.', path: '/profile', keywords: TARGET_KEYWORDS, noIndex: true },
+  'reset-password': { title: 'Set New Password | BlockWaveLab', description: 'Set a new password for your BlockWaveLab profile.', path: '/reset-password', keywords: TARGET_KEYWORDS, noIndex: true },
+  profile: { title: 'Profile | BlockWaveLab', description: 'Manage your BlockWaveLab profile.', path: '/profile', keywords: TARGET_KEYWORDS, noIndex: true },
 };
 
 function buildSeoResolution(seo: SeoConfig, ogInput: { canonical: string; type?: 'website' | 'article' | 'service'; title?: string; tags?: string[] }): SeoResolution {
@@ -138,8 +132,8 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (['dashboard', 'organizations', 'organization', 'organization-members', 'organization-invitations', 'projects', 'project', 'project-members', 'proposals', 'proposal', 'agreements', 'agreement'].includes(route.page)) {
     const seo = {
-      title: 'Client Platform | BlockWaveLab',
-      description: 'Authenticated BlockWaveLab client platform workspace.',
+      title: 'Workspace | BlockWaveLab',
+      description: 'Your BlockWaveLab workspace.',
       path: route.path,
       keywords: TARGET_KEYWORDS,
       noIndex: true,

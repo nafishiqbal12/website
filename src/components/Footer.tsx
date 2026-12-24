@@ -12,6 +12,8 @@ const LINKS = [
   ['Guides', '/blog'],
   ['Docs', '/docs'],
   ['Security', '/docs/security'],
+  ['Privacy', '/docs/privacy'],
+  ['Terms', '/docs/terms'],
   ['Contact', '/contact'],
 ];
 

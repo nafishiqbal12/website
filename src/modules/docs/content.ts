@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL } from '../../config/site.js';
+
 export type DocBlock =
   | { type: 'text'; heading?: string; text: string }
   | { type: 'list'; heading: string; items: string[] }
@@ -337,7 +339,7 @@ export const DOC_PAGES: DocPage[] = [
         ],
       },
       { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
-      { type: 'note', title: 'Check before you pay', text: 'We never ask for payment to a personal wallet by chat or direct message. If you get such a message, contact us at hello@blockwavelab.com.' },
+      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, contact us at ${CONTACT_EMAIL}.` },
     ],
   },
   {
@@ -367,7 +369,7 @@ export const DOC_PAGES: DocPage[] = [
           'Keep contract ownership in a multisig, not in one wallet.',
         ],
       },
-      { type: 'note', title: 'Report a security problem', text: 'Email hello@blockwavelab.com with the steps to reproduce it. Please do not test on accounts or data that are not yours.' },
+      { type: 'note', title: 'Report a security problem', text: `Email ${CONTACT_EMAIL} with the steps to reproduce it. Please do not test on accounts or data that are not yours.` },
       { type: 'text', heading: 'Limits', text: 'No system is free of risk. We do not hold a security certification, and this page is not a security guarantee.' },
     ],
   },
@@ -425,6 +427,72 @@ export const DOC_PAGES: DocPage[] = [
       { type: 'text', heading: 'I paid but my project did not change', text: 'Do not pay again. Email us the project name, the date and the amount, without card details.' },
       { type: 'list', heading: 'When you contact us, include', items: ['The page you were on and what you expected', 'The exact error message', 'The time it happened, with your time zone', 'A screenshot, with private data hidden'] },
       { type: 'action', label: 'Contact us', target: '/contact' },
+    ],
+  },
+  {
+    path: '/docs/privacy',
+    title: 'Privacy policy',
+    navTitle: 'Privacy',
+    summary: 'What we store, why we need it, and how to have it deleted. Last updated 25 December 2026.',
+    group: 'Help',
+    blocks: [
+      {
+        type: 'table',
+        heading: 'What we store',
+        columns: ['When you', 'We store', 'Why'],
+        rows: [
+          ['Create an account', 'Your email, a protected form of your password, and the profile details you add', 'To log you in'],
+          ['Use the workspace', 'Your organization, projects, service requests, proposals, agreements, and a record of important changes', 'To do the work and to show who changed what'],
+          ['Pay', 'The amount, currency, status and payment reference', 'To match the payment to your project'],
+          ['Scan a contract', 'A scrambled form of your IP address', 'To limit how many scans one person can run'],
+          ['Email us', 'Your message and email address', 'To answer you'],
+        ],
+      },
+      { type: 'text', heading: 'Contract scans', text: 'We do not save the address you scan in our database. The address becomes part of the page link, so you can share the result. The scrambled IP address is deleted when the scanner is next used after about 10 minutes.' },
+      { type: 'text', heading: 'Cookies', text: 'We use cookies only to keep you logged in. This website has no advertising or analytics trackers.' },
+      {
+        type: 'list',
+        heading: 'Who else handles your data',
+        items: [
+          'Supabase runs our database and login.',
+          'Polar handles payments. We never see or store your full card number.',
+          'Our hosting provider delivers the website and can see your IP address in its logs.',
+          'A Base network provider receives the contract address you scan, but not who you are.',
+        ],
+      },
+      { type: 'text', heading: 'What we do not do', text: 'We do not sell your data. We share it with others only when they provide a service listed above, when you ask us to, or when the law requires it.' },
+      { type: 'text', heading: 'How long we keep it', text: 'We keep account and project data while you have an account. We may keep payment and agreement records for longer when tax or other laws require it.' },
+      { type: 'text', heading: 'Your choices', text: `You can ask us for a copy of your data, a correction or a deletion. Write to ${CONTACT_EMAIL} from the email address of your account.` },
+      { type: 'text', heading: 'Children', text: 'Our services are for businesses and adults. Do not create an account if you are under 18.' },
+      { type: 'text', heading: 'Changes', text: 'If we change this policy, we update the date at the top of this page.' },
+    ],
+  },
+  {
+    path: '/docs/terms',
+    title: 'Terms of use',
+    navTitle: 'Terms',
+    summary: 'The rules for this website, the scanner and your workspace. Last updated 25 December 2026.',
+    group: 'Help',
+    blocks: [
+      { type: 'note', title: 'Paid work has its own agreement', text: 'These terms cover the website, the scanner and your account. If you buy a service, the agreement that you accept for it comes first where the two differ.' },
+      { type: 'text', heading: 'Your account', text: 'Give correct details and keep your password private. You are responsible for what happens in your account. Tell us quickly if someone else gets into it.' },
+      {
+        type: 'list',
+        heading: 'You must not',
+        items: [
+          'Try to reach data or accounts that are not yours.',
+          'Overload the website or get around the scan limit.',
+          'Upload private keys, seed phrases, or data you have no right to share.',
+          'Use our services for anything illegal.',
+        ],
+      },
+      { type: 'text', heading: 'The contract scanner', text: 'The scanner reads public data and reports what it finds at that moment. It is not a security audit, financial advice or a recommendation to use a contract. It can miss risks. Check important results yourself.' },
+      { type: 'text', heading: 'Prices and payments', text: 'A request is free. You pay only the amounts in an agreement that you accepted. Refund and cancellation terms are in that agreement.' },
+      { type: 'text', heading: 'Our content', text: 'You can read, link to and quote our guides with a link to the source. Do not copy a full guide or the website design without permission.' },
+      { type: 'text', heading: 'Availability', text: 'We work to keep the website running, but we do not promise that it is always available or free of errors.' },
+      { type: 'text', heading: 'Our responsibility', text: 'As far as the law allows, we are not responsible for losses that come from using the free parts of this website, including the scanner. Nothing here limits rights that the law does not let us limit.' },
+      { type: 'text', heading: 'Closing an account', text: 'You can ask us to close your account at any time. We can suspend an account that breaks these terms.' },
+      { type: 'text', heading: 'Changes and questions', text: `If we change these terms, we update the date at the top of this page. Questions: ${CONTACT_EMAIL}.` },
     ],
   },
 ];

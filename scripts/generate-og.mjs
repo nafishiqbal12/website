@@ -1,3 +1,5 @@
+// Creates the images that show when someone shares a link. Run "npm run og" after you add an article, then commit the images.
+// The text uses Archivo. Install the font first (https://fonts.google.com/specimen/Archivo), or Arial is used.
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
@@ -5,257 +7,39 @@ import sharp from 'sharp';
 import { renderSvg } from '../src/assets/og/template.js';
 import { toSlug } from '../src/assets/og/routes.js';
 
-const workspaceRoot = process.cwd();
-const outputRoot = path.join(workspaceRoot, 'public', 'og');
-const blogDir = path.join(workspaceRoot, 'src', 'content', 'blog');
-const caseStudyDir = path.join(workspaceRoot, 'src', 'content', 'case-studies');
+const root = process.cwd();
+const output = path.join(root, 'public', 'og');
 
-const STATIC_IMAGES = [
-  {
-    file: 'static/home.png',
-    variant: 'static',
-    eyebrow: 'BlockWaveLab',
-    title: 'AI Automation and DevOps for Web3',
-    subtitle: 'Build reliable systems, automate routine work and operate with clarity.',
-    footer: 'Build. Automate. Operate. Grow.',
-    badge: 'Web3 delivery partner',
-    accent: '#29D3FF',
-    secondary: '#5C7CFF',
-  },
-  {
-    file: 'static/blog-index.png',
-    variant: 'static',
-    eyebrow: 'BlockWaveLab Blog',
-    title: 'Practical guides for Web3 teams',
-    subtitle: 'Safe releases, contract ownership, front-end security, automation and community support.',
-    footer: 'blockwavelab.com/blog',
-    badge: 'Guides',
-    accent: '#36E2C3',
-    secondary: '#4C7CFF',
-  },
-  {
-    file: 'static/case-studies.png',
-    variant: 'static',
-    eyebrow: 'Case Studies',
-    title: 'Proof, Not Promises',
-    subtitle: 'How Web3 delivery work runs, from first scope to handover.',
-    footer: 'blockwavelab.com/case-studies',
-    badge: 'Social Proof',
-    accent: '#8CF2FF',
-    secondary: '#5C7CFF',
-  },
-  {
-    file: 'static/default.png',
-    variant: 'static',
-    eyebrow: 'BlockWaveLab',
-    title: 'AI Automation and DevOps for Web3',
-    subtitle: 'Infrastructure, release workflows, automation and operations support.',
-    footer: 'blockwavelab.com',
-    badge: 'Web3 delivery partner',
-    accent: '#29D3FF',
-    secondary: '#6B8DFF',
-  },
-];
+const PAGES = {
+  'static/home': ['Know who can take over your smart contract', 'A free contract scanner for Base, and a small engineering team that helps you fix what it finds.'],
+  'static/default': ['Safer releases for Web3 projects', 'Release pipelines, automation with limits, and a free contract scanner for Base.'],
+  'static/blog-index': ['Practical guides for Web3 teams', 'Safe releases, contract ownership, front-end security, automation and community support.'],
+  'static/case-studies': ['Case studies', 'We publish one only when a client agrees and the numbers can be checked.'],
+  'services/build': ['Releases that anyone on your team can run', 'We set up your cloud, access and release pipeline.'],
+  'services/automate': ['Automate the routine, keep the decisions', 'We automate one repeated task, with written limits.'],
+  'services/operate': ['Every release has a plan, a record and an owner', 'We coordinate releases and incidents with your team.'],
+  'services/grow': ['Say only what your product can prove', 'We connect your content and community to the real product.'],
+};
 
-const SERVICE_PAGES = [
-  {
-    file: 'services/services.png',
-    title: 'Crypto Marketing Services',
-    subtitle: 'End-to-end growth systems for Web3 brands that need awareness, trust, and qualified demand.',
-  },
-  {
-    file: 'services/crypto-kol-marketing.png',
-    title: 'Crypto KOL Marketing Agency',
-    subtitle: 'Trusted creator campaigns that create qualified attention for token launches and product growth.',
-  },
-  {
-    file: 'services/token-launch-marketing.png',
-    title: 'Token Launch Marketing',
-    subtitle: 'Pre-launch positioning, launch-day amplification, and post-launch momentum systems.',
-  },
-  {
-    file: 'services/web3-influencer-marketing.png',
-    title: 'Web3 Influencer Marketing',
-    subtitle: 'Creator-led education and distribution designed for Web3-native audiences.',
-  },
-  {
-    file: 'services/telegram-community-growth.png',
-    title: 'Telegram Community Growth',
-    subtitle: 'Retention-first community systems that keep members active, informed, and engaged.',
-  },
-  {
-    file: 'services/crypto-pr-marketing.png',
-    title: 'Crypto PR Marketing',
-    subtitle: 'Media coverage and narrative positioning to support launches, funding, and long-term trust.',
-  },
-];
-
-async function ensureDir(filePath) {
-  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+function frontMatter(folder) {
+  const directory = path.join(root, 'src', 'content', folder);
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory).filter((file) => file.endsWith('.mdx')).map((file) => {
+    const { data } = matter(fs.readFileSync(path.join(directory, file), 'utf8'));
+    return { slug: toSlug(data.slug || path.parse(file).name), title: String(data.title), description: String(data.description ?? ''), tags: data.tags ?? [] };
+  });
 }
 
-async function writePng(relativeFile, svg) {
-  const filePath = path.join(outputRoot, relativeFile);
-  await ensureDir(filePath);
-  const buffer = Buffer.from(svg);
-  await sharp(buffer).png({ compressionLevel: 9, effort: 10 }).toFile(filePath);
+const images = Object.entries(PAGES);
+const posts = frontMatter('blog');
+for (const post of posts) images.push([`blog/${post.slug}`, [post.title, post.description]]);
+for (const tag of new Set(posts.flatMap((post) => post.tags))) images.push([`tags/${toSlug(tag)}`, [`Guides about ${tag}`, 'Short, practical articles for Web3 teams.']]);
+for (const study of frontMatter('case-studies')) images.push([`case-studies/${study.slug}`, [study.title, study.description]]);
+
+fs.rmSync(output, { recursive: true, force: true });
+for (const [name, [title, subtitle]] of images) {
+  const file = path.join(output, `${name}.png`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  await sharp(Buffer.from(renderSvg({ title, subtitle }))).png({ compressionLevel: 9, palette: true }).toFile(file);
 }
-
-function readMdxFrontmatter(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((file) => file.endsWith('.mdx'))
-    .map((file) => {
-      const filePath = path.join(dir, file);
-      const raw = fs.readFileSync(filePath, 'utf8');
-      const parsed = matter(raw);
-      const frontmatter = parsed.data || {};
-      const slug = toSlug(frontmatter.slug || path.parse(file).name);
-      const title = String(frontmatter.title || slug);
-      const description = String(frontmatter.description || '').trim();
-      const publishedAt = String(frontmatter.publishedAt || frontmatter.date || '');
-      const updatedAt = String(frontmatter.updatedAt || '');
-      const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags.map(String) : [];
-      return { filePath, slug, title, description, publishedAt, updatedAt, tags };
-    });
-}
-
-function loadCaseStudyEntries(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((file) => file.endsWith('.mdx'))
-    .map((file) => {
-      const filePath = path.join(dir, file);
-      const raw = fs.readFileSync(filePath, 'utf8');
-      const parsed = matter(raw);
-      const frontmatter = parsed.data || {};
-      const slug = toSlug(frontmatter.slug || path.parse(file).name);
-      const title = String(frontmatter.title || slug);
-      const description = String(frontmatter.description || '').trim();
-      return { filePath, slug, title, description };
-    });
-}
-
-async function generateStaticAssets() {
-  for (const asset of STATIC_IMAGES) {
-    const svg = renderSvg({
-      eyebrow: asset.eyebrow,
-      title: asset.title,
-      subtitle: asset.subtitle,
-      footer: asset.footer,
-      badge: asset.badge,
-      accent: asset.accent,
-      secondary: asset.secondary,
-      variant: asset.variant,
-    });
-    await writePng(asset.file, svg);
-  }
-}
-
-async function generateServiceAssets() {
-  for (const service of SERVICE_PAGES) {
-    const svg = renderSvg({
-      eyebrow: 'Services',
-      title: service.title,
-      subtitle: service.subtitle,
-      footer: 'Web3 growth systems that improve CTR',
-      badge: 'Service Page',
-      accent: '#29D3FF',
-      secondary: '#4F8CFF',
-      variant: 'service',
-    });
-    await writePng(service.file, svg);
-  }
-}
-
-async function generateBlogAssets() {
-  const posts = readMdxFrontmatter(blogDir);
-  const tags = new Map();
-
-  for (const post of posts) {
-    for (const tag of post.tags) {
-      if (!tags.has(tag)) {
-        tags.set(tag, { count: 0 });
-      }
-      tags.get(tag).count += 1;
-    }
-
-    const subtitle = post.description || 'Web3 growth playbook, creator strategy, and campaign analysis.';
-    const footer = post.publishedAt ? `Published ${post.publishedAt}` : 'BlockWaveLab editorial';
-    const svg = renderSvg({
-      eyebrow: 'Blog Post',
-      title: post.title,
-      subtitle,
-      footer,
-      badge: post.tags[0] ? `Tag: ${post.tags[0]}` : 'Research Notes',
-      accent: '#36E2C3',
-      secondary: '#5C7CFF',
-      variant: 'article',
-    });
-    await writePng(`blog/${post.slug}.png`, svg);
-  }
-
-  for (const [tag, data] of tags.entries()) {
-    const svg = renderSvg({
-      eyebrow: 'Tag Archive',
-      title: tag,
-      subtitle: `${data.count} curated articles and insights about ${tag}.`,
-      footer: 'Curated by BlockWaveLab',
-      badge: 'Tag Page',
-      accent: '#8CF2FF',
-      secondary: '#4F8CFF',
-      variant: 'tag',
-    });
-    await writePng(`tags/${toSlug(tag)}.png`, svg);
-  }
-}
-
-async function generateCaseStudyAssets() {
-  const entries = loadCaseStudyEntries(caseStudyDir);
-  for (const entry of entries) {
-    const svg = renderSvg({
-      eyebrow: 'Case Study',
-      title: entry.title,
-      subtitle: entry.description || 'Campaign structure, results, and lessons learned.',
-      footer: 'BlockWaveLab case study',
-      badge: 'Proof of work',
-      accent: '#29D3FF',
-      secondary: '#8CF2FF',
-      variant: 'article',
-    });
-    await writePng(`case-studies/${entry.slug}.png`, svg);
-  }
-}
-
-async function main() {
-  fs.rmSync(outputRoot, { recursive: true, force: true });
-  await fs.promises.mkdir(outputRoot, { recursive: true });
-
-  await generateStaticAssets();
-  await generateServiceAssets();
-  await generateBlogAssets();
-  await generateCaseStudyAssets();
-
-  const generatedFiles = [];
-  const walk = (dir) => {
-    if (!fs.existsSync(dir)) return;
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const absolute = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        walk(absolute);
-      } else if (entry.isFile()) {
-        generatedFiles.push(path.relative(outputRoot, absolute));
-      }
-    }
-  };
-  walk(outputRoot);
-
-  console.log(`Generated ${generatedFiles.length} OG images.`);
-}
-
-main().catch((error) => {
-  console.error('OG generation failed:', error);
-  process.exitCode = 1;
-});
+console.log(`Created ${images.length} share images.`);

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { SelectField, TextAreaField, TextField } from '../components/ui';
+import { CONTACT_EMAIL } from '../config/site.js';
 import { Go, type Navigate } from '../modules/site/Go';
 
 const NEXT = [
@@ -17,14 +18,14 @@ export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
     event.preventDefault();
     const subject = `Project request from ${name}`;
     const body = [`Name: ${name}`, `Service: ${service || 'Not sure yet'}`, '', details].join('\n');
-    window.location.href = `mailto:hello@blockwavelab.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
     <div className="hx hx-wrap">
       <div className="hx-page-head">
         <h1>Tell us what you are building</h1>
-        <p className="hx-lead">A few lines are enough. You can also write to <a href="mailto:hello@blockwavelab.com" className="font-semibold underline underline-offset-4">hello@blockwavelab.com</a>.</p>
+        <p className="hx-lead">A few lines are enough. You can also write to <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a>.</p>
       </div>
       <div className="hx-two hx-form-grid pb-28">
         <form onSubmit={submit} className="hx-form" aria-label="Project request">

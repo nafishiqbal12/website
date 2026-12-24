@@ -1,4 +1,5 @@
-const SITE_URL = 'https://blockwavelab.com';
+import { SITE_URL } from '../../config/site.js';
+
 const OG_BASE_URL = `${SITE_URL}/og`;
 
 const SERVICE_PATHS = new Set([

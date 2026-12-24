@@ -3,6 +3,7 @@ import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { readingMinutes } from '../../scripts/remark-reading-time.mjs';
 import { resolveDoc } from '../../src/modules/docs/content';
+import { toSlug } from '../../src/assets/og/routes';
 import { getRouteFromPath, getNavPage } from '../../src/routes/routeConfig';
 
 const files = fs.readdirSync('src/content/blog').filter((file) => file.endsWith('.mdx'));
@@ -47,6 +48,12 @@ describe('blog helpers', () => {
     expect(items.map(([, , page]) => page)).toContain('blog');
     for (const [, path, page] of items) expect(getNavPage(getRouteFromPath(path).page), path).toBe(page);
   });
+  it('has a share image for each article, topic and service page', () => {
+    const articles = fs.readdirSync('src/content/blog').filter((file) => file.endsWith('.mdx')).map((file) => ({ slug: file.replace('.mdx', ''), tags: matter(fs.readFileSync(`src/content/blog/${file}`, 'utf8')).data.tags as string[] }));
+    const pages = [...articles.flatMap((data) => [`blog/${data.slug}`, ...data.tags.map((tag) => `tags/${toSlug(tag)}`)]), 'services/build', 'services/automate', 'services/operate', 'services/grow', 'static/home', 'static/default'];
+    for (const page of pages) expect(fs.existsSync(`public/og/${page}.png`), page).toBe(true);
+  });
+
   it('reads topics with spaces from the address', () => {
     expect(getRouteFromPath('/blog/tag/AI%20agents')).toMatchObject({ slug: 'AI agents', path: '/blog/tag/AI%20agents' });
     expect(getRouteFromPath('/blog/tag/%E0%A4%A')).toMatchObject({ page: 'blog-tag' });
