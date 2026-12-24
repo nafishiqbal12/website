@@ -33,6 +33,7 @@ const requiredPaths = [
   '/docs/security',
   '/docs/faq',
   '/docs/troubleshooting',
+  '/sample-report',
   '/docs/privacy',
   '/docs/terms',
   '/blog',

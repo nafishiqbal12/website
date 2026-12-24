@@ -1,3 +1,4 @@
+import { OFFERS, priceText } from '../modules/offers/offers';
 import { Closing } from '../modules/site/Closing';
 import { Go, type Navigate } from '../modules/site/Go';
 
@@ -12,7 +13,8 @@ const RAISES = ['More environments, networks or systems', 'Missing documents or 
 const LOWERS = ['One clear problem to solve first', 'One person who can approve the scope', 'A working test environment', 'A recent example of what goes wrong'];
 
 const QUESTIONS = [
-  { question: 'Why is there no price list?', answer: 'Two projects with the same name can need very different work. We price the scope that you agree to, not a package.' },
+  { question: 'Why are these starting prices?', answer: 'They cover the scope in the list, for one app or one contract. A larger scope costs more, and you see the final price in the proposal.' },
+  { question: 'Why are your prices low?', answer: 'We are new to client DevOps work and have few public references. Small jobs at a fair price let you test us first. Prices will go up as our references grow.' },
   { question: 'Is ongoing service included?', answer: 'No. A project ends with a handover after 30 days of observation. Ongoing service is optional, with its own scope and price.' },
   { question: 'What about taxes, refunds and cancellation?', answer: 'These terms are in your agreement. Ask us before you accept if anything is unclear.' },
   { question: 'Do you guarantee uptime?', answer: 'No. Coverage and response times apply only if your agreement includes them.' },
@@ -24,12 +26,23 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
       <div className="hx-wrap">
         <div className="hx-page-head">
           <h1>You see the price before you commit</h1>
-          <p className="hx-lead">We price each project in a proposal. A request is free and does not commit you to anything.</p>
+          <p className="hx-lead">These are fixed starting prices for small, clear jobs. A request is free and does not commit you to anything.</p>
           <div className="hx-actions">
             <button type="button" className="hx-button" onClick={() => onNavigate('/contact')}>Ask for a proposal</button>
             <Go to="/docs/payments" onNavigate={onNavigate}>How payments work</Go>
           </div>
         </div>
+        <h2 className="sr-only">Prices</h2>
+        <ul className="hx-prices">
+          {OFFERS.map((offer) => (
+            <li key={offer.id}>
+              <h3>{offer.name}</h3>
+              <p>{offer.result} <span>{offer.monthly ? 'Stop at the end of any month.' : `About ${offer.time}.`}</span>{offer.id === 'control-check' ? <> <Go to="/sample-report" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">Read a sample</Go></> : null}</p>
+              <strong>{offer.id === 'control-check' || offer.monthly ? '' : 'From '}{priceText(offer)}</strong>
+            </li>
+          ))}
+        </ul>
+        <h2 className="mb-8 mt-24">When you pay</h2>
         <div className="hx-phases" role="table" aria-label="What you pay at each step">
           <div role="row" className="hx-phase-head"><span role="columnheader">Step</span><span role="columnheader">What happens</span><span role="columnheader">What you pay</span></div>
           {STEPS.map((step) => <div role="row" key={step.name}><strong role="rowheader">{step.name}</strong><span role="cell">{step.what}</span><span role="cell" className="hx-you">{step.pay}</span></div>)}
@@ -48,7 +61,7 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
         </div>
       </section>
 
-      <Closing title="What do you need a price for?" onNavigate={onNavigate} />
+      <Closing title="Which job comes first?" onNavigate={onNavigate} />
     </div>
   );
 }

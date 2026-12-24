@@ -21,6 +21,7 @@ import {
 const ServicePage = lazy(() => import('../modules/services/ServicePage'));
 const DocsPage = lazy(() => import('../modules/docs/DocsPage'));
 const NotFound = lazy(() => import('../pages/NotFound'));
+const SampleReport = lazy(() => import('../modules/offers/SampleReport'));
 const ScanPage = lazy(() => import('../modules/watch/ScanPage'));
 const Blog = lazy(() => import('../pages/Blog') as Promise<{ default: ComponentType<{ onNavigate: (target: string) => void }> }>);
 const BlogPostPage = lazy(() => import('../pages/BlogPost') as Promise<{ default: ComponentType<{ post: Post; onNavigate: (target: string) => void }> }>);
@@ -321,6 +322,8 @@ export default function AppRouter() {
         return <InquiryPage onNavigate={navigate} />;
       case 'not-found':
         return <NotFound onNavigate={navigate} />;
+      case 'sample-report':
+        return <SampleReport onNavigate={navigate} />;
       case 'scan':
         return <ScanPage search={route.search ?? window.location.search} onNavigate={navigate} />;
       case 'login':

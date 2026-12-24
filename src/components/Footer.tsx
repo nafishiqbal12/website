@@ -3,6 +3,7 @@ import { Logo } from '../modules/site/Logo';
 
 const LINKS = [
   ['Scanner', '/scan'],
+  ['Sample report', '/sample-report'],
   ['Build', '/build'],
   ['Automate', '/automate'],
   ['Operate', '/operate'],

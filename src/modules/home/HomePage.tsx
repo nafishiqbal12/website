@@ -2,23 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { normalizeAddress } from '../../../supabase/functions/_shared/scanner.ts';
 import { getAllPosts } from '../../lib/blog';
+import { CONTROL_CHECK, priceText } from '../offers/offers';
 import { Closing } from '../site/Closing';
 import { Go, type Navigate } from '../site/Go';
+import photo from '../site/nafish-iqbal.jpg';
 import { ControlDemo } from './ControlDemo';
 
 const SERVICES = [
-  { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', result: 'Any teammate can release, and roll back.' },
-  { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', result: 'A person still approves what cannot be undone.' },
-  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', result: 'Every change has a record and an owner.' },
-  { verb: 'Grow', path: '/grow', text: 'We connect your content and community to the real product.', result: 'You say only what the product can do.' },
-];
-
-const PHASES = [
-  { name: 'Understand', we: 'Study your system and goals', you: 'Agree on what "done" means' },
-  { name: 'Agree', we: 'Send a proposal with a price', you: 'Accept it, or walk away' },
-  { name: 'Build', we: 'Do the work and show the evidence', you: 'Check each acceptance point' },
-  { name: 'Observe', we: 'Release, then watch it for 30 days', you: 'Tell us what looks wrong' },
-  { name: 'Hand over', we: 'Give you the documents and access', you: 'Run it without us' },
+  { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', price: 'From $600' },
+  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', price: 'From $250 a month' },
+  { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', price: 'From $350' },
+  { verb: 'Grow', path: '/grow', text: 'An optional extra: guides, updates and community answers.', price: 'From $250 a month' },
 ];
 
 const RELEASE_STEPS = [
@@ -42,10 +36,26 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <ControlDemo />
         </section>
 
+        <section className="hx-wrap hx-section hx-check" aria-labelledby="hx-check">
+          <div>
+            <h2 id="hx-check">Start with one small check</h2>
+            <p className="hx-lead">{CONTROL_CHECK.result}</p>
+            <div className="hx-actions">
+              <button type="button" className="hx-button" onClick={() => onNavigate('/contact')}>Order a check</button>
+              <Go to="/sample-report" onNavigate={onNavigate}>Read a real sample report</Go>
+            </div>
+          </div>
+          <dl>
+            <div><dt>Price</dt><dd>{priceText(CONTROL_CHECK)}</dd></div>
+            <div><dt>Ready in</dt><dd>{CONTROL_CHECK.time}</dd></div>
+            <div><dt>We need</dt><dd>Only the contract address. No keys and no access.</dd></div>
+          </dl>
+        </section>
+
         <section className="hx-wrap hx-section" aria-labelledby="hx-services">
           <div className="hx-intro">
             <h2 id="hx-services">Then we help you fix it</h2>
-            <p>BlockWaveLab is a small engineering team for Web3 projects. Choose one area, or combine them.</p>
+            <p>Our main work is DevOps: cloud, releases and operations. You see a fixed price before we start.</p>
           </div>
           <ul className="hx-services">
             {SERVICES.map((service) => (
@@ -53,7 +63,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
                 <Go to={service.path} onNavigate={onNavigate}>
                   <h3>{service.verb}</h3>
                   <p>{service.text}</p>
-                  <p className="hx-result">{service.result}</p>
+                  <p className="hx-result">{service.price}</p>
                   <ArrowRight size={26} aria-hidden="true" />
                 </Go>
               </li>
@@ -66,7 +76,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
             <div className="hx-intro">
               <h2 id="hx-proof">See how we work before you hire us</h2>
               <p>
-                We wrote the release setup for this website in public. If a new version fails its health check, the last good one comes back.{' '}
+                We wrote the release setup for this website in public. We are now bringing it online on AWS, and we write down what breaks.{' '}
                 <a href="https://github.com/nafishiqbal12/blockwavelab-aws-devops" target="_blank" rel="noopener noreferrer">Read the code on GitHub</a>
               </p>
             </div>
@@ -79,18 +89,18 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           </div>
         </section>
 
-        <section className="hx-wrap hx-section" aria-labelledby="hx-phases">
-          <div className="hx-intro">
-            <h2 id="hx-phases">You decide at every step</h2>
-            <p>You see the price before you commit, and you own everything at the end.</p>
+        <section className="hx-wrap hx-section hx-person" aria-labelledby="hx-person">
+          <img src={photo} alt="Nafish Iqbal" width="440" height="432" loading="lazy" />
+          <div>
+            <h2 id="hx-person">Talk to the person who does the work</h2>
+            <p>I am Nafish Iqbal, a DevOps and cloud engineer in Dhaka. I lead the technical work at BlockWaveLab. I came to DevOps from telecom and networking, so I look for a problem from the network up.</p>
+            <p>BlockWaveLab started as a Web3 marketing agency. Today the team does mostly DevOps, and we still help with content and community when a client asks.</p>
+            <p>We are new to client DevOps work. That is why our first jobs are small, have a fixed price, and leave you with something you can check.</p>
+            <div className="hx-actions">
+              <a href="https://www.linkedin.com/in/nafishiqbal12" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://github.com/nafishiqbal12" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
           </div>
-          <div className="hx-phases" role="table" aria-label="The five phases of a project">
-            <div role="row" className="hx-phase-head"><span role="columnheader">Phase</span><span role="columnheader">What we do</span><span role="columnheader">What you decide</span></div>
-            {PHASES.map((phase) => (
-              <div role="row" key={phase.name}><strong role="rowheader">{phase.name}</strong><span role="cell">{phase.we}</span><span role="cell" className="hx-you">{phase.you}</span></div>
-            ))}
-          </div>
-          <Go to="/docs/lifecycle" onNavigate={onNavigate} className="hx-more">Read how a project works <ArrowRight size={18} aria-hidden="true" /></Go>
         </section>
 
         <section className="hx-wrap hx-section hx-guides" aria-labelledby="hx-guides">

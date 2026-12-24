@@ -173,7 +173,7 @@ function ScanResult({ report, onNavigate }: { report: ScanReport; onNavigate: (t
       <p className="border-t border-line pt-5 text-sm leading-6 text-soft">
         This is an automatic check at block {report.blockNumber.toLocaleString('en-US')}, not a security audit. It does not prove that a contract is safe.
       </p>
-      <Button variant="outline" className="mt-5" onClick={() => onNavigate('/contact')}>Ask about ongoing monitoring</Button>
+      <Button variant="outline" className="mt-5" onClick={() => onNavigate('/contact')}>Get a full check for $150</Button>
     </Card>
   );
 }

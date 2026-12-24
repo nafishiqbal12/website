@@ -209,7 +209,7 @@ export async function scanContract(rpc: RpcRequest, address: string): Promise<Sc
 function controllerFinding(id: string, role: string, controller: Controller): Finding {
   switch (controller.kind) {
     case 'wallet':
-      return { id, severity: 'high', title: `One wallet is the ${role}`, detail: `If the key of ${controller.address} is stolen, the attacker gets every power the ${role} has.` };
+      return { id, severity: 'high', title: `One wallet is the ${role}`, detail: `If the key of ${controller.address} is stolen, the attacker gets every power the ${role} has. The network does not show how that key is kept.` };
     case 'multisig':
       return controller.threshold === 1
         ? { id, severity: 'high', title: `The ${role} is a multisig that needs only 1 signature`, detail: `Any one of its ${controller.signers} signers can act alone.` }

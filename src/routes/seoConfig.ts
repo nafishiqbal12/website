@@ -62,7 +62,7 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   },
   pricing: {
     title: 'Pricing | BlockWaveLab',
-    description: 'We price each project in a proposal. You see the price before you commit, and a request is free.',
+    description: 'Fixed starting prices for DevOps work: contract control check from $150, release pipeline from $600, AWS setup from $1,200.',
     path: '/pricing',
     keywords: TARGET_KEYWORDS,
   },
@@ -70,6 +70,12 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
     title: 'Contact | BlockWaveLab',
     description: 'Tell us what you are building. We reply with questions or a proposal.',
     path: '/contact',
+    keywords: TARGET_KEYWORDS,
+  },
+  'sample-report': {
+    title: 'Sample report: who controls USDC on Base? | BlockWaveLab',
+    description: 'A real Contract Control Check of a public contract: who can change it, what each role can do, and what to fix first.',
+    path: '/sample-report',
     keywords: TARGET_KEYWORDS,
   },
   scan: {

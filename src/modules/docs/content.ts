@@ -327,7 +327,7 @@ export const DOC_PAGES: DocPage[] = [
     summary: 'You pay the amount in your accepted proposal. There is no charge for a request.',
     group: 'Your workspace',
     blocks: [
-      { type: 'text', heading: 'How we price work', text: 'Each project has its own scope, so we price it in a proposal. Implementation work and ongoing service are priced separately.' },
+      { type: 'text', heading: 'How we price work', text: 'The pricing page has fixed starting prices for small jobs. Your proposal has the final price for your scope. Project work and monthly service are priced separately.' },
       {
         type: 'steps',
         heading: 'From proposal to start',
@@ -384,7 +384,7 @@ export const DOC_PAGES: DocPage[] = [
         type: 'questions',
         items: [
           { question: 'Do I pay when I request a service?', answer: 'No. A request starts a discussion. You pay only after you accept a proposal.' },
-          { question: 'How much does a project cost?', answer: 'It depends on the scope. Send us your project context and we will prepare a proposal.' },
+          { question: 'How much does a project cost?', answer: 'A contract control check costs $150, and a release pipeline starts at $600. See the pricing page for the full list.' },
           { question: 'Does work start as soon as I pay?', answer: 'Not immediately. We first confirm the payment and check that we have the access and approvals we need.' },
           { question: 'Do you offer 24/7 support or an uptime guarantee?', answer: 'Not by default. Coverage and response times apply only if your agreement includes them.' },
           { question: 'Can your automation change my production system by itself?', answer: 'No. A person approves high-impact actions, and each workflow has written limits.' },
