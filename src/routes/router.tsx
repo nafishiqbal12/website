@@ -6,7 +6,6 @@ import BuildPage from '../pages/BuildPage';
 import AutomatePage from '../pages/AutomatePage';
 import OperatePage from '../pages/OperatePage';
 import GrowPage from '../pages/GrowPage';
-import DocsPage from '../pages/DocsPage';
 import PricingPage from '../pages/PricingPage';
 import InquiryPage from '../pages/InquiryPage';
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '../pages/AuthPages';
@@ -22,6 +21,7 @@ import {
   getRouteFromPath,
   getNavPage,
 } from './routeConfig';
+const DocsPage = lazy(() => import('../modules/docs/DocsPage'));
 const ScanPage = lazy(() => import('../modules/watch/ScanPage'));
 const Blog = lazy(() => import('../pages/Blog') as Promise<{ default: ComponentType<{ onNavigate: (target: string) => void }> }>);
 const BlogPostPage = lazy(() => import('../pages/BlogPost') as Promise<{ default: ComponentType<{ post: Post; onNavigate: (target: string) => void }> }>);

@@ -1,5 +1,6 @@
 import { getOgImageAltText, resolveOgImageUrl } from '../assets/og/routes';
 import type { Post } from '../lib/blog';
+import { resolveDoc } from '../modules/docs/content';
 import { SITE_URL, TARGET_KEYWORDS, type AuthPage, type RouteState, type StaticPage } from './routeConfig';
 
 export type SeoConfig = {
@@ -123,6 +124,18 @@ function buildSeoResolution(seo: SeoConfig, ogInput: { canonical: string; type?:
 import type { CaseStudy } from '../lib/caseStudies';
 
 export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, currentCaseStudy?: CaseStudy): SeoResolution {
+  if (route.page === 'docs') {
+    const doc = resolveDoc(route.path);
+    const seo = {
+      title: doc.kind === 'home' ? 'Documentation | BlockWaveLab' : `${doc.title} | BlockWaveLab Docs`,
+      description: doc.summary,
+      path: doc.path,
+      keywords: TARGET_KEYWORDS,
+      noIndex: doc.kind === 'missing',
+    };
+    return buildSeoResolution(seo, { canonical: `${SITE_URL}${seo.path}`, type: 'website', title: seo.title });
+  }
+
   if (['dashboard', 'organizations', 'organization', 'organization-members', 'organization-invitations', 'projects', 'project', 'project-members', 'proposals', 'proposal', 'agreements', 'agreement'].includes(route.page)) {
     const seo = {
       title: 'Client Platform | BlockWaveLab',
