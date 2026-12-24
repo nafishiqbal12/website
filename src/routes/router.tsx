@@ -22,6 +22,7 @@ import {
   getRouteFromPath,
   getNavPage,
 } from './routeConfig';
+const ScanPage = lazy(() => import('../modules/watch/ScanPage'));
 const Blog = lazy(() => import('../pages/Blog') as Promise<{ default: ComponentType<{ onNavigate: (target: string) => void }> }>);
 const BlogPostPage = lazy(() => import('../pages/BlogPost') as Promise<{ default: ComponentType<{ post: Post; onNavigate: (target: string) => void }> }>);
 const BlogTag = lazy(() => import('../pages/BlogTag') as Promise<{ default: ComponentType<{ tag: string; onNavigate: (target: string) => void }> }>);
@@ -316,6 +317,8 @@ export default function AppRouter() {
         return <PricingPage onNavigate={navigate} />;
       case 'contact':
         return <InquiryPage onNavigate={navigate} />;
+      case 'scan':
+        return <ScanPage onNavigate={navigate} />;
       case 'login':
         return <LoginPage onNavigate={navigate} />;
       case 'signup':

@@ -7,7 +7,7 @@ export const TARGET_KEYWORDS = [
   'managed devops and ai operations',
 ].join(', ');
 
-export type StaticPage = 'home' | 'build' | 'automate' | 'operate' | 'grow' | 'docs' | 'pricing' | 'contact';
+export type StaticPage = 'home' | 'build' | 'automate' | 'operate' | 'grow' | 'docs' | 'pricing' | 'contact' | 'scan';
 
 export type DynamicPage =
   | 'cases'
@@ -40,6 +40,7 @@ export const PATH_BY_PAGE: Record<StaticPage, string> = {
   docs: '/docs',
   pricing: '/pricing',
   contact: '/contact',
+  scan: '/scan',
 };
 
 export const TAG_ROUTE_PREFIX = '/blog/tag/';
@@ -151,6 +152,8 @@ export function getRouteFromPath(pathname: string): RouteState {
       return { page: 'pricing', path: '/pricing' };
     case '/contact':
       return { page: 'contact', path: '/contact' };
+    case '/scan':
+      return { page: 'scan', path: '/scan' };
     case '/cases':
     case '/case-studies':
       return { page: 'cases', path: '/case-studies' };

@@ -86,6 +86,7 @@ export default function OperatePage({ onNavigate }: OperatePageProps) {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button onClick={() => onNavigate('/grow')}>Discuss ongoing operations</Button>
+            <Button variant="outline" onClick={() => onNavigate('/scan')}>Scan a contract</Button>
             <Button variant="outline" onClick={() => onNavigate('/build')}>See BUILD foundation</Button>
             <Link href="mailto:hello@blockwavelab.com" className="inline-flex items-center rounded-xl border border-slate-600 px-4 py-2.5 text-slate-100 hover:bg-slate-800/60">
               Contact via email

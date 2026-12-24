@@ -76,6 +76,12 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
     path: '/contact',
     keywords: TARGET_KEYWORDS,
   },
+  scan: {
+    title: 'Free Base Contract Scanner | BlockWaveLab',
+    description: 'Check who controls a smart contract on Base: owner, upgrade proxy and paused state. Read-only, with no wallet connection.',
+    path: '/scan',
+    keywords: TARGET_KEYWORDS,
+  },
 };
 
 const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {

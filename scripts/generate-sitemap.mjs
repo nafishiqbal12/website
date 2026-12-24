@@ -10,6 +10,7 @@ const requiredPaths = [
   '/automate',
   '/operate',
   '/grow',
+  '/scan',
   '/blog',
   '/blog/web3-deployment-readiness-for-growing-projects',
   '/blog/governed-workflow-automation-for-web3-teams',
