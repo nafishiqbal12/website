@@ -1,8 +1,12 @@
 // Polar checkout creation is server-only. The browser calls this function with
 // internal IDs; the OAT and product IDs stay in the trusted function environment.
 
+import { createClient } from 'npm:@supabase/supabase-js@2.116.0';
+import { parseAllowedOrigins, withCors } from '../_shared/cors.ts';
+
 declare const Deno: {
   env: { get(key: string): string | undefined };
+  serve(handler: (request: Request) => Promise<Response> | Response): unknown;
 };
 
 type CheckoutRequest = {
@@ -22,7 +26,7 @@ function getString(value: unknown) {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
 }
 
-export default async function handler(request: Request): Promise<Response> {
+async function handler(request: Request): Promise<Response> {
   if (request.method !== 'POST') return jsonError(405, 'Polar checkout accepts POST only.');
 
   const accessToken = Deno.env.get('POLAR_ACCESS_TOKEN');
@@ -54,7 +58,6 @@ export default async function handler(request: Request): Promise<Response> {
     return jsonError(422, 'Payment obligation, attempt, and idempotency key are required.');
   }
 
-  const { createClient } = await import('npm:@supabase/supabase-js@2');
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: userData, error: userError } = await admin.auth.getUser(bearer);
   if (userError || !userData.user) return jsonError(401, 'Authenticated user could not be verified.');
@@ -134,3 +137,7 @@ export default async function handler(request: Request): Promise<Response> {
     checkoutUrl,
   });
 }
+
+const allowedOrigins = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS'));
+
+Deno.serve((request) => withCors(request, allowedOrigins, handler));

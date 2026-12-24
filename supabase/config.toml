@@ -1,0 +1,16 @@
+project_id = "blockwavelab"
+
+# Payment providers cannot send a Supabase JWT. These functions verify the provider signature instead.
+[functions.polar-webhook]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+# Called by signed-in users. The function also checks the user and their role.
+[functions.polar-checkout]
+verify_jwt = true
+
+# Public tool. The function applies its own rate limit.
+[functions.scan]
+verify_jwt = false
