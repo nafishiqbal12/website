@@ -330,8 +330,9 @@ export const DOC_PAGES: DocPage[] = [
         type: 'steps',
         heading: 'From proposal to start',
         items: [
-          { title: 'Accept the proposal', text: 'Only the organization owner can accept it.' },
-          { title: 'Pay the agreed amount', text: 'Your project shows a payment when it is ready. Your agreement explains how to pay.' },
+          { title: 'Accept the proposal', text: 'It shows a price for each service and the total. Only the organization owner can accept it.' },
+          { title: 'Accept the agreement', text: 'It has the payment schedule and the other terms. Read it in your project before you accept it.' },
+          { title: 'Pay the agreed amount', text: 'Your project shows a payment when it is ready. The payments together are never higher than the total you accepted.' },
           { title: 'Wait for confirmation', text: 'We match the payment to your project. Then we activate the work.' },
         ],
       },

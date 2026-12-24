@@ -109,6 +109,10 @@ async function handler(request: Request): Promise<Response> {
     },
     body: JSON.stringify({
       products: [productId],
+      // Each proposal has its own price. This price exists only in this checkout. Polar adds tax on top.
+      prices: {
+        [productId]: [{ amount_type: 'fixed', price_amount: Number(obligation.amount_minor), price_currency: 'usd', tax_behavior: 'exclusive' }],
+      },
       allow_discount_codes: false,
       success_url: successRedirect.toString(),
       return_url: returnUrl ?? null,

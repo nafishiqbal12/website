@@ -2,9 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import {
   ArrowRight,
   Building2,
-  CheckCircle2,
   FolderKanban,
-  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -21,18 +19,11 @@ import {
   addProjectMember,
   createOrganization,
   createOrganizationInvitation,
-  createAgreement,
-  createAgreementVersion,
   createProject,
   createClientPaymentAttempt,
-  createProposal,
-  createProposalVersion,
   getProject,
-  acceptAgreement,
-  acceptProposal,
   cancelPaymentObligation,
   isPlatformStaff,
-  issueProposal,
   listCatalogPillars,
   listCatalogServices,
   listProjectServices,
@@ -46,6 +37,7 @@ import {
   listProposalItems,
   listProposalVersions,
   listProposals,
+  listPaidObligationIds,
   listPaymentObligations,
   listPaymentAttempts,
   listProjectEntitlements,
@@ -91,6 +83,8 @@ import type {
   HandoverRecord,
   OngoingServiceRecord,
 } from '../../lib/organizations/types';
+import { ProposalView } from '../../modules/sales/ProposalView';
+import { SalesPanel } from '../../modules/sales/SalesPanel';
 import { paymentService } from '../../lib/payments/service';
 import type { RouteState } from '../../routes/routeConfig';
 
@@ -128,8 +122,8 @@ function formatMinorAmount(amountMinor: string, currency: string) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
 }
 
-function paymentStateLabel(obligation: PaymentObligation, attempts: PaymentAttempt[], hasActiveEntitlement: boolean) {
-  if (hasActiveEntitlement) return 'Payment completed';
+function paymentStateLabel(obligation: PaymentObligation, attempts: PaymentAttempt[], isPaid: boolean) {
+  if (isPaid) return 'Payment completed';
   if (obligation.status === 'CANCELLED') return 'Payment cancelled';
   if (obligation.status === 'EXPIRED') return 'Payment expired';
   const latestAttempt = attempts[attempts.length - 1];
@@ -248,6 +242,7 @@ function ClientProjectCard({ project, onOpen }: { project: Project; onOpen: () =
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [obligations, setObligations] = useState<PaymentObligation[]>([]);
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
+  const [paidIds, setPaidIds] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -256,21 +251,23 @@ function ClientProjectCard({ project, onOpen }: { project: Project; onOpen: () =
       listProposals(project.organizationId, project.id),
       listPaymentObligations(project.organizationId, project.id),
       listProjectEntitlements(project.id),
-    ]).then(([serviceResult, proposalResult, obligationResult, entitlementResult]) => {
+      listPaidObligationIds(project.id),
+    ]).then(([serviceResult, proposalResult, obligationResult, entitlementResult, paidResult]) => {
       if (cancelled) return;
       setServices(serviceResult.services);
       setProposals(proposalResult.proposals);
       setObligations(obligationResult.obligations);
       setEntitlements(entitlementResult.entitlements);
+      setPaidIds(paidResult.paidIds);
     });
     return () => { cancelled = true; };
   }, [project.id, project.organizationId]);
 
   const activeEntitlement = entitlements.some((item) => item.status === 'ACTIVE');
-  const payableObligation = obligations.find((item) => item.status === 'PENDING');
+  const payableObligation = obligations.find((item) => item.status === 'PENDING' && !paidIds.includes(item.id));
   const acceptedProposal = proposals.find((item) => item.status === 'ACCEPTED');
   const issuedProposal = proposals.find((item) => ['SENT', 'VIEWED'].includes(item.status));
-  const nextAction = activeEntitlement ? 'View delivery status' : payableObligation ? 'Pay Now' : issuedProposal ? 'Review proposal' : acceptedProposal ? 'Payment preparing' : services.length ? 'Proposal pending' : 'Select services';
+  const nextAction = payableObligation ? 'Pay Now' : activeEntitlement || paidIds.length ? 'View delivery status' : issuedProposal ? 'Review proposal' : acceptedProposal ? 'Payment preparing' : services.length ? 'Proposal pending' : 'Select services';
 
   return <Card interactive className="cursor-pointer" onClick={onOpen}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{project.slug}</p><h3 className="mt-2 text-lg font-semibold text-slate-50">{project.name}</h3></div><Badge tone={statusTone(project.status)}>{project.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{services.length ? `${services.length} selected service${services.length === 1 ? '' : 's'}` : 'Choose services for this project'}</p><div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-4 text-xs"><span className="text-slate-500">{project.deliveryStage.replace(/_/g, ' ')}</span><span className="font-medium text-cyan-300">{nextAction}</span></div></Card>;
 }
@@ -340,6 +337,8 @@ function ProjectsPage({ data, onNavigate }: { data: PlatformData; onNavigate: (t
 
 function ProjectServicesPanel({ project, canManage, data }: { project: Project; canManage: boolean; data?: PlatformData }) {
   const commercialData = data ?? latestPlatformData;
+  const [paymentRefresh, setPaymentRefresh] = useState(0);
+  const isOwner = commercialData?.memberships.some((item) => item.userId === commercialData.currentUserId && item.role === 'OWNER' && item.status === 'ACTIVE') ?? false;
   const [pillars, setPillars] = useState<CatalogPillar[]>([]);
   const [services, setServices] = useState<CatalogService[]>([]);
   const [offerings, setOfferings] = useState<ServiceOffering[]>([]);
@@ -396,122 +395,15 @@ function ProjectServicesPanel({ project, canManage, data }: { project: Project; 
       {error ? <div className="mt-4"><Alert title="Service selection unavailable" tone="danger">{error}</Alert></div> : null}
       {selectedServices.length ? <div className="mt-6 grid gap-3 md:grid-cols-2">{selectedServices.map((selection) => { const offering = offerings.find((item) => item.id === selection.offeringId); const service = services.find((item) => item.id === offering?.serviceId); const pillar = pillars.find((item) => item.id === service?.pillarId); return <div key={selection.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{pillar?.code ?? 'SERVICE'}</p><h3 className="mt-1 font-semibold text-slate-100">{service?.name ?? 'Selected service'}</h3><p className="mt-1 text-sm text-slate-400">{offering?.name ?? 'Offering'}</p></div><Badge tone={statusTone(selection.status)}>{selection.status === 'REQUESTED' ? 'Requested' : selection.status}</Badge></div><p className="mt-3 text-xs text-slate-500">Next step: review the proposal when it is issued.</p></div>; })}</div> : <EmptyState title="Choose a service to begin" message={canManage ? 'Select an available service, then click Request Service.' : 'No service has been requested for this project yet.'} />}
     </>}
-  </Card>{commercialData ? <><Card className="xl:col-span-2 border-cyan-300/20 bg-cyan-300/[0.04]"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Your next steps</p><h2 className="mt-2 text-xl font-semibold text-slate-50">Services -&gt; Proposal -&gt; Payment -&gt; Delivery</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Request the services you need, review the proposal from BlockWaveLab, pay securely when payment is ready, then follow delivery progress here.</p></Card><CommercialPanel project={project} data={commercialData} /><PaymentObligationPanel project={project} data={commercialData} /><EntitlementPanel project={project} /><DeliveryActivationPanel project={project} /><ImplementationPanel project={project} /><DeploymentPanel project={project} /><ObservationPanel project={project} /><StabilizationPanel project={project} /><HandoverPanel project={project} /><OngoingServicePanel project={project} /></> : null}</>;
+  </Card>{commercialData ? <><Card className="xl:col-span-2 border-cyan-300/20 bg-cyan-300/[0.04]"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Your next steps</p><h2 className="mt-2 text-xl font-semibold text-slate-50">Services -&gt; Proposal -&gt; Payment -&gt; Delivery</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Request the services you need, review the proposal from BlockWaveLab, pay securely when payment is ready, then follow delivery progress here.</p></Card><SalesPanel key={selectedServices.length} project={project} isStaff={commercialData.isStaff} isOwner={isOwner} onPaymentCreated={() => setPaymentRefresh((value) => value + 1)} /><PaymentObligationPanel project={project} data={commercialData} refreshKey={paymentRefresh} /><EntitlementPanel project={project} /><DeliveryActivationPanel project={project} /><ImplementationPanel project={project} /><DeploymentPanel project={project} /><ObservationPanel project={project} /><StabilizationPanel project={project} /><HandoverPanel project={project} /><OngoingServicePanel project={project} /></> : null}</>;
 }
 
-function CommercialPanel({ project, data }: { project: Project; data: PlatformData }) {
-  const membership = data.memberships.find((item) => item.userId === data.currentUserId);
-  const canManage = membership?.role === 'OWNER';
-  const [proposals, setProposals] = useState<Proposal[]>([]);
-  const [versions, setVersions] = useState<ProposalVersion[]>([]);
-  const [items, setItems] = useState<ProposalItem[]>([]);
-  const [agreements, setAgreements] = useState<Agreement[]>([]);
-  const [agreementVersions, setAgreementVersions] = useState<AgreementVersion[]>([]);
-  const [selectedProposalId, setSelectedProposalId] = useState('');
-  const [selectedAgreementId, setSelectedAgreementId] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    const [proposalResult, agreementResult] = await Promise.all([
-      listProposals(project.organizationId, project.id),
-      listAgreements(project.organizationId, project.id),
-    ]);
-    const firstError = proposalResult.error ?? agreementResult.error;
-    if (firstError) setError(firstError.message);
-    setProposals(proposalResult.proposals);
-    setAgreements(agreementResult.agreements);
-    setSelectedProposalId((current) => current || proposalResult.proposals[0]?.id || '');
-    setSelectedAgreementId((current) => current || agreementResult.agreements[0]?.id || '');
-  }, [project.id, project.organizationId]);
-
-  const loadProposal = useCallback(async () => {
-    if (!selectedProposalId) { setVersions([]); setItems([]); return; }
-    const versionResult = await listProposalVersions(selectedProposalId);
-    const currentVersion = versionResult.versions[0];
-    const itemResult = currentVersion ? await listProposalItems(currentVersion.id) : { items: [], error: null };
-    setVersions(versionResult.versions);
-    setItems(itemResult.items);
-    if (versionResult.error || itemResult.error) setError(versionResult.error?.message ?? itemResult.error?.message ?? null);
-  }, [selectedProposalId]);
-
-  const loadAgreement = useCallback(async () => {
-    if (!selectedAgreementId) { setAgreementVersions([]); return; }
-    const result = await listAgreementVersions(selectedAgreementId);
-    setAgreementVersions(result.versions);
-    if (result.error) setError(result.error.message);
-  }, [selectedAgreementId]);
-
-  useEffect(() => { void load(); }, [load]);
-  useEffect(() => { void loadProposal(); }, [loadProposal]);
-  useEffect(() => { void loadAgreement(); }, [loadAgreement]);
-
-    const createAndIssue = async () => {
-    if (!data.isStaff) return;
-    setSaving(true); setError(null); setMessage(null);
-    const proposalResult = await createProposal({ organizationId: project.organizationId, projectId: project.id });
-    if (proposalResult.error || !proposalResult.proposal) { setSaving(false); setError(proposalResult.error?.message ?? 'Proposal could not be created.'); return; }
-    const serviceResult = await listProjectServices(project.id);
-    if (serviceResult.error) { setSaving(false); setError(serviceResult.error.message); return; }
-    const versionResult = await createProposalVersion({
-      proposalId: proposalResult.proposal.id,
-      contentChecksum: `proposal-${crypto.randomUUID()}`,
-      scopeSnapshot: { project_id: project.id, source: 'project_services' },
-      commercialSnapshot: { currency: 'USD', pricing_mode: 'PROPOSAL_BASED' },
-      items: serviceResult.services.map((service, index) => ({ project_service_id: service.id, scope_snapshot: service.requestedScope, commercial_snapshot: {}, sort_order: index })),
-    });
-    if (versionResult.error || !versionResult.version) { setSaving(false); setError(versionResult.error?.message ?? 'Proposal version could not be created.'); return; }
-    const issueResult = await issueProposal(proposalResult.proposal.id, versionResult.version.versionNumber);
-    setSaving(false);
-    if (issueResult.error) { setError(issueResult.error.message); return; }
-    setSelectedProposalId(proposalResult.proposal.id); setMessage('Issued proposal created from the current requested services. No payment or delivery activation occurred.'); await load();
-  };
-
-  const acceptCurrentProposal = async () => {
-    const proposal = proposals.find((item) => item.id === selectedProposalId);
-    const version = versions[0];
-    if (!proposal || !version || !canManage) return;
-    setSaving(true); setError(null); setMessage(null);
-    const result = await acceptProposal(proposal.id, version.versionNumber);
-    setSaving(false);
-    if (result.error) setError(result.error.message); else { setMessage('Proposal accepted. Your next step is payment when the obligation is ready.'); await load(); await loadProposal(); }
-  };
-
-  const createAgreementRecord = async () => {
-    const proposal = proposals.find((item) => item.id === selectedProposalId);
-    const version = versions[0];
-    if (!proposal || proposal.status !== 'ACCEPTED' || !version || !data.isStaff) return;
-    setSaving(true); setError(null); setMessage(null);
-    const agreementResult = await createAgreement({ organizationId: project.organizationId, projectId: project.id, proposalId: proposal.id, sourceProposalVersionId: version.id, termsSnapshot: { source: 'accepted_proposal_version', proposal_version_id: version.id }, contentChecksum: `terms-${crypto.randomUUID()}` });
-    if (agreementResult.error || !agreementResult.agreement) { setSaving(false); setError(agreementResult.error?.message ?? 'Agreement could not be created.'); return; }
-    const versionResult = await createAgreementVersion({ agreementId: agreementResult.agreement.id, termsSnapshot: { source: 'accepted_proposal_version', proposal_version_id: version.id }, contentChecksum: `terms-${crypto.randomUUID()}` });
-    setSaving(false);
-    if (versionResult.error) { setError(versionResult.error.message); return; }
-    setSelectedAgreementId(agreementResult.agreement.id); setMessage('Agreement draft created from the accepted proposal. It is not payment or delivery activation.'); await load();
-  };
-
-  const acceptCurrentAgreement = async () => {
-    const agreement = agreements.find((item) => item.id === selectedAgreementId);
-    const version = agreementVersions[0];
-    if (!agreement || !version || !canManage) return;
-    setSaving(true); setError(null); setMessage(null);
-    const result = await acceptAgreement({ agreementId: agreement.id, agreementVersionId: version.id, idempotencyKey: `accept-${agreement.id}-${version.id}` });
-    setSaving(false);
-    if (result.error) setError(result.error.message); else { setMessage('Agreement accepted. Your next step is payment when the obligation is ready.'); await load(); await loadAgreement(); }
-  };
-
-  const currentProposal = proposals.find((item) => item.id === selectedProposalId);
-  const currentAgreement = agreements.find((item) => item.id === selectedAgreementId);
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Commercial foundation</p><h2 className="mt-2 text-xl font-semibold">Proposals and agreements</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Scope-based proposal snapshots use USD as the approved primary currency context without inventing prices. Acceptance does not create payment, entitlement, or delivery activation.</p></div><FileText className="text-cyan-300" size={24} /></div>{data.isStaff ? <Button className="mt-5" onClick={createAndIssue} disabled={saving}>{saving ? 'Working…' : 'Create and issue proposal'} <Plus size={16} /></Button> : <p className="mt-5 text-sm text-slate-400">BlockWaveLab prepares your proposal. The organization owner can accept it here.</p>}{error ? <div className="mt-4"><Alert title="Commercial action unavailable" tone="danger">{error}</Alert></div> : null}{message ? <div className="mt-4"><Alert title="Commercial state updated" tone="success">{message}</Alert></div> : null}<div className="mt-6 grid gap-5 lg:grid-cols-2"><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Proposal</h3><Badge tone={statusTone(currentProposal?.status ?? 'DRAFT')}>{currentProposal?.status ?? 'NONE'}</Badge></div>{proposals.length ? <select className={`${fieldClass} mt-4`} value={selectedProposalId} onChange={(event) => setSelectedProposalId(event.target.value)}>{proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.id.slice(0, 8)} · {proposal.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No proposals for this project.</p>}{versions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {versions[0].versionNumber} · immutable snapshot · {versions[0].currency}</p><p className="mt-2 text-xs text-slate-500">{items.length} service item(s); prices and taxes are not defined.</p>{canManage && currentProposal?.status === 'SENT' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentProposal} disabled={saving}><CheckCircle2 size={15} /> Accept version</Button> : null}</> : null}</div><div className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Agreement</h3><Badge tone={statusTone(currentAgreement?.status ?? 'DRAFT')}>{currentAgreement?.status ?? 'NONE'}</Badge></div>{agreements.length ? <select className={`${fieldClass} mt-4`} value={selectedAgreementId} onChange={(event) => setSelectedAgreementId(event.target.value)}>{agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.id.slice(0, 8)} · {agreement.status}</option>)}</select> : <p className="mt-4 text-sm text-slate-500">No agreement records for this project.</p>}{currentProposal?.status === 'ACCEPTED' && !agreements.some((item) => item.sourceProposalVersionId === currentProposal.currentVersionId) && data.isStaff ? <Button className="mt-4" size="sm" variant="outline" onClick={createAgreementRecord} disabled={saving}>Create agreement version</Button> : null}{agreementVersions[0] ? <><p className="mt-4 text-sm text-slate-300">Version {agreementVersions[0].versionNumber} · checksum recorded</p>{canManage && currentAgreement?.status !== 'ACTIVE' ? <Button className="mt-4" size="sm" variant="outline" onClick={acceptCurrentAgreement} disabled={saving}><CheckCircle2 size={15} /> Accept agreement</Button> : null}</> : null}</div></div></Card>;
-}
-
-function PaymentObligationPanel({ project, data }: { project: Project; data: PlatformData }) {
+function PaymentObligationPanel({ project, data, refreshKey }: { project: Project; data: PlatformData; refreshKey: number }) {
   const membership = data.memberships.find((item) => item.userId === data.currentUserId);
   const canPay = membership?.status === 'ACTIVE';
   const [obligations, setObligations] = useState<PaymentObligation[]>([]);
   const [attempts, setAttempts] = useState<PaymentAttempt[]>([]);
-  const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
+  const [paidIds, setPaidIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [startingCheckoutId, setStartingCheckoutId] = useState<string | null>(null);
@@ -521,12 +413,12 @@ function PaymentObligationPanel({ project, data }: { project: Project; data: Pla
     if (result.error) { setError(result.error.message); return; }
     const attemptResults = await Promise.all(result.obligations.map((obligation) => listPaymentAttempts(obligation.id)));
     const attemptError = attemptResults.find((item) => item.error)?.error;
-    const entitlementResult = await listProjectEntitlements(project.id);
-    if (attemptError || entitlementResult.error) setError(attemptError?.message ?? entitlementResult.error?.message ?? null);
-    else { setError(null); setObligations(result.obligations); setAttempts(attemptResults.flatMap((item) => item.attempts)); setEntitlements(entitlementResult.entitlements); }
+    const paidResult = await listPaidObligationIds(project.id);
+    if (attemptError || paidResult.error) setError(attemptError?.message ?? paidResult.error?.message ?? null);
+    else { setError(null); setObligations(result.obligations); setAttempts(attemptResults.flatMap((item) => item.attempts)); setPaidIds(paidResult.paidIds); }
   }, [project.id, project.organizationId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, refreshKey]);
 
   const cancel = async (obligation: PaymentObligation) => {
     if (!data.isStaff || obligation.status !== 'PENDING') return;
@@ -585,33 +477,33 @@ function PaymentObligationPanel({ project, data }: { project: Project; data: Pla
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Payment</p>
           <h2 className="mt-2 text-xl font-semibold">Complete your payment</h2>
-          <p className="mt-2 max-w-3xl text-sm text-slate-400">Payment becomes available after your proposal is approved and a payment obligation is created. Your payment is verified by the provider webhook, not by the browser redirect.</p>
+          <p className="mt-2 max-w-3xl text-sm text-slate-400">Pay the amounts from your agreement here. A payment shows as complete when our payment provider confirms it.</p>
         </div>
         <div className="flex gap-2">
           <Badge tone="info">Secure checkout</Badge>
         </div>
       </div>
 
-      {error ? <div className="mt-4"><Alert title="Payment obligations unavailable" tone="danger">{error}</Alert></div> : null}
+      {error ? <div className="mt-4"><Alert title="Payment problem" tone="danger">{error}</Alert></div> : null}
 
       {obligations.length ? (
         <div className="mt-6 space-y-3">
           {obligations.map((obligation) => {
             const obligationAttempts = attempts.filter((attempt) => attempt.paymentObligationId === obligation.id);
-            const hasActiveEntitlement = entitlements.some((entitlement) => entitlement.paymentObligationId === obligation.id && entitlement.status === 'ACTIVE');
-            const paymentLabel = paymentStateLabel(obligation, obligationAttempts, hasActiveEntitlement);
+            const isPaid = paidIds.includes(obligation.id);
+            const paymentLabel = paymentStateLabel(obligation, obligationAttempts, isPaid);
             return (
             <div key={obligation.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-cyan-300">{obligation.paymentPurpose === 'ONGOING_SERVICE' ? 'Ongoing service' : 'Implementation'}</p>
                   <p className="mt-1 text-2xl font-semibold text-slate-100">{formatMinorAmount(obligation.amountMinor, obligation.currency)}</p>
-                  <p className="mt-1 text-sm text-slate-400">Related proposal {obligation.proposalVersionId.slice(0, 8)} · {obligation.agreementVersionId ? `agreement ${obligation.agreementVersionId.slice(0, 8)}` : 'proposal source'}</p>
+                  {obligation.dueAt ? <p className="mt-1 text-sm text-slate-400">Due {new Date(obligation.dueAt).toLocaleDateString()}</p> : null}
                 </div>
-                <Badge tone={hasActiveEntitlement ? 'success' : statusTone(obligation.status)}>{paymentLabel}</Badge>
+                <Badge tone={isPaid ? 'success' : statusTone(obligation.status)}>{paymentLabel}</Badge>
               </div>
 
-              {canPay && obligation.status === 'PENDING' && !hasActiveEntitlement ? (
+              {canPay && obligation.status === 'PENDING' && !isPaid ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button onClick={() => startCheckout(obligation)} disabled={startingCheckoutId === obligation.id}>
                     {startingCheckoutId === obligation.id ? 'Opening checkout…' : 'Pay Now'}
@@ -645,7 +537,7 @@ function PaymentObligationPanel({ project, data }: { project: Project; data: Pla
           })}
         </div>
       ) : (
-        <EmptyState title="Payment not ready yet" message="Once your proposal is accepted and a payment obligation is created, your Pay Now button will appear here." />
+        <EmptyState title="Payment not ready yet" message="After you accept the agreement, your payment will appear here." />
       )}
     </Card>
   );
@@ -829,7 +721,7 @@ function CommercialRecordsPage({ data, onNavigate, kind, resourceId }: { data: P
   const selectedRecord = records.find((record) => record.id === resourceId);
   const title = kind === 'proposal' ? 'Proposals' : 'Agreements';
   const basePath = kind === 'proposal' ? '/proposals' : '/agreements';
-  return <><PageHeader eyebrow="Commercial foundation" title={resourceId ? `${title} detail` : title} description="Authenticated commercial records remain separate from payment, entitlement, and delivery activation." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} />{resourceId && !selectedRecord ? <ErrorState title={`${title.slice(0, -1)} not found`} message="This record is unavailable in the selected organization or you do not have access." /> : null}{!resourceId ? <>{records.length ? <div className="grid gap-4 md:grid-cols-2">{records.map((record) => <Card key={record.id} interactive className="cursor-pointer" onClick={() => onNavigate(`${basePath}/${record.id}`)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)}</p><h2 className="mt-2 text-lg font-semibold">{kind === 'proposal' ? 'Proposal versioned record' : 'Agreement record'}</h2></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{record.projectId ? 'Project-scoped commercial record' : 'Organization-scoped commercial record'}</p></Card>)}</div> : <EmptyState title={`No ${title.toLowerCase()} yet`} message="Commercial records will appear here when created through the authenticated project workflow." />}</> : null}{resourceId && selectedRecord && kind === 'proposal' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Proposal {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Immutable proposal history</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><p className="mt-4 text-sm text-slate-400">Currency context: USD. Amounts, tax, and payment state are intentionally not defined.</p><div className="mt-6 space-y-3">{proposalVersions.map((version) => <div key={version.id} className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between"><p className="font-medium">Version {version.versionNumber}</p><Badge>{version.status}</Badge></div><p className="mt-2 text-xs text-slate-500">Checksum {version.contentChecksum} · {proposalItems.length} snapshot item(s)</p></div>)}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open project commercial workflow <ArrowRight size={15} /></Button> : null}</Card> : null}{resourceId && selectedRecord && kind === 'agreement' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Agreement {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Agreement history</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><p className="mt-4 text-sm text-slate-400">Acceptance is authenticated and versioned; it does not activate payment, entitlement, or delivery.</p><div className="mt-6 space-y-3">{agreementVersions.map((version) => <div key={version.id} className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between"><p className="font-medium">Version {version.versionNumber}</p><Badge>{version.status}</Badge></div><p className="mt-2 text-xs text-slate-500">Checksum {version.contentChecksum}</p></div>)}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open project commercial workflow <ArrowRight size={15} /></Button> : null}</Card> : null}</>;
+  return <><PageHeader eyebrow="Your organization" title={resourceId ? `${title} detail` : title} description="Open a record to see its details." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} />{resourceId && !selectedRecord ? <ErrorState title={`${title.slice(0, -1)} not found`} message="This record is unavailable in the selected organization or you do not have access." /> : null}{!resourceId ? <>{records.length ? <div className="grid gap-4 md:grid-cols-2">{records.map((record) => <Card key={record.id} interactive className="cursor-pointer" onClick={() => onNavigate(`${basePath}/${record.id}`)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)}</p><h2 className="mt-2 text-lg font-semibold">{kind === 'proposal' ? 'Proposal' : 'Agreement'}</h2></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{record.projectId ? 'Project-scoped commercial record' : 'Organization-scoped commercial record'}</p></Card>)}</div> : <EmptyState title={`No ${title.toLowerCase()} yet`} message="Commercial records will appear here when created through the authenticated project workflow." />}</> : null}{resourceId && selectedRecord && kind === 'proposal' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Proposal {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Proposal details</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><div className="mt-6">{proposalVersions[0] ? <ProposalView version={proposalVersions[0]} items={proposalItems} /> : null}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}{resourceId && selectedRecord && kind === 'agreement' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Agreement {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Agreement history</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><p className="mt-4 text-sm text-slate-400">Your organization's agreement with BlockWaveLab.</p><div className="mt-6 space-y-3">{agreementVersions.map((version) => <div key={version.id} className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between"><p className="font-medium">Version {version.versionNumber}</p><Badge>{version.status}</Badge></div><p className="mt-3 whitespace-pre-wrap leading-7 text-slate-300 [overflow-wrap:anywhere]">{typeof version.termsSnapshot.text === 'string' ? version.termsSnapshot.text : 'No terms were recorded.'}</p></div>)}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}</>;
 }
 
 function ProjectDetail({ project, data, onNavigate }: { project: Project; data: PlatformData; onNavigate: (target: string) => void }) {

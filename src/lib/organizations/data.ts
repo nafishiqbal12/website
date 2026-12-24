@@ -1011,6 +1011,19 @@ export async function acceptProposal(proposalId: string, expectedVersion: number
   return { proposal: data ? mapProposal(data as ProposalRow) : null, error };
 }
 
+export async function withdrawProposal(proposalId: string): Promise<{ proposal: Proposal | null; error: Error | null }> {
+  if (!supabase) return { proposal: null, error: configurationError() };
+  const { data, error } = await supabase.rpc('withdraw_proposal', { p_proposal_id: proposalId });
+  return { proposal: data ? mapProposal(data as ProposalRow) : null, error };
+}
+
+/** A payment counts as paid only when the provider's signed event created a settlement. */
+export async function listPaidObligationIds(projectId: string): Promise<{ paidIds: string[]; error: Error | null }> {
+  if (!supabase) return { paidIds: [], error: configurationError() };
+  const { data, error } = await supabase.from('payment_settlements').select('payment_obligation_id').eq('project_id', projectId);
+  return { paidIds: ((data ?? []) as { payment_obligation_id: string }[]).map((row) => row.payment_obligation_id), error };
+}
+
 export async function listAgreements(organizationId: string, projectId?: string): Promise<{ agreements: Agreement[]; error: Error | null }> {
   if (!supabase) return { agreements: [], error: configurationError() };
   let query = supabase.from('agreements').select('*').eq('organization_id', organizationId).order('created_at', { ascending: false });

@@ -130,25 +130,69 @@ describe('seller actions', () => {
     expect(anonymous.rows).toEqual([]);
   });
 
-  it('stops a customer from setting a price, and lets the full sale run with staff', async () => {
-    const offering = (await db.query<{ id: string }>('select id from public.service_offerings limit 1')).rows[0].id;
-    const service = (await as<{ id: string }>('authenticated', ALICE, `select id from public.select_project_service($1, $2, '{}'::jsonb)`, [aliceProject, offering])).rows[0].id;
+  it('runs a full sale, and the customer can only pay the price they accepted', async () => {
+    type Row = { id: string };
+    const one = async (user: string, sql: string, params: unknown[] = []) => (await as<Row>('authenticated', user, sql, params)).rows[0];
+    const offering = (await db.query<Row>('select id from public.service_offerings limit 1')).rows[0].id;
+    const service = (await one(ALICE, `select id from public.select_project_service($1, $2, '{}'::jsonb)`, [aliceProject, offering])).id;
+
+    // Staff prepare the proposal. The customer cannot, and does not see the draft.
     const newProposal = `select id from public.create_proposal($1, $2, now() + interval '9 days')`;
-    await expect(as('authenticated', ALICE, newProposal, [aliceOrg, aliceProject])).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(one(ALICE, newProposal, [aliceOrg, aliceProject])).rejects.toThrow(/BlockWaveLab staff/);
+    const proposal = (await one(STAFF, newProposal, [aliceOrg, aliceProject])).id;
+    const addVersion = async (price: unknown, total: unknown) => (await one(STAFF,
+      `select id from public.create_proposal_version($1, '{}'::jsonb, $2::jsonb, 'placeholder', $3::jsonb, now() + interval '9 days')`,
+      [proposal, JSON.stringify({ currency: 'USD', total_minor: total }), JSON.stringify([{ project_service_id: service, commercial_snapshot: { price_minor: price } }])])).id;
+    await addVersion(250_000, 1);
+    expect((await as('authenticated', ALICE, 'select 1 from public.proposals')).rows).toEqual([]);
+    expect((await as('authenticated', ALICE, 'select 1 from public.proposal_items')).rows).toEqual([]);
+    await expect(one(STAFF, 'select public.issue_proposal($1, 1)', [proposal])).rejects.toThrow(/total must equal/);
+    await addVersion(null, 250_000);
+    await expect(one(STAFF, 'select public.issue_proposal($1, 2)', [proposal])).rejects.toThrow(/needs a price/);
+    const version = await addVersion(250_000, 250_000);
+    await expect(one(ALICE, 'select public.issue_proposal($1, 3)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    await one(STAFF, 'select public.issue_proposal($1, 3)', [proposal]);
 
-    const proposal = (await as<{ id: string }>('authenticated', STAFF, newProposal, [aliceOrg, aliceProject])).rows[0].id;
-    const version = (await as<{ id: string }>('authenticated', STAFF, `select id from public.create_proposal_version($1, '{}'::jsonb, '{}'::jsonb, $2, $3::jsonb, now() + interval '9 days')`, [proposal, 'c'.repeat(64), JSON.stringify([{ project_service_id: service, quantity: 1 }])])).rows[0].id;
-    await expect(as('authenticated', ALICE, 'select public.issue_proposal($1, 1)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    // The customer sees the price and accepts it. Nobody can accept for them.
+    expect((await as('authenticated', ALICE, `select (commercial_snapshot ->> 'total_minor')::int as total, length(content_checksum) as checksum from public.proposal_versions`)).rows).toEqual([{ total: 250_000, checksum: 64 }]);
+    await expect(one(STAFF, 'select public.accept_proposal($1, 3)', [proposal])).rejects.toThrow(/owner/);
+    await one(ALICE, 'select public.accept_proposal($1, 3)', [proposal]);
+
+    const agreement = (await one(STAFF, `select id from public.create_agreement($1, $2, $3, $4, '{}'::jsonb, 'placeholder')`, [aliceOrg, aliceProject, proposal, version])).id;
+    const addTerms = `select id from public.create_agreement_version($1, $2::jsonb, 'placeholder')`;
+    await expect(one(STAFF, addTerms, [agreement, JSON.stringify({ text: ' ' })])).rejects.toThrow(/Write the agreement terms/);
+    const terms = (await one(STAFF, addTerms, [agreement, JSON.stringify({ text: 'Half is due before the work starts, and half at handover.' })])).id;
+
+    const charge = (user: string, amount: number, key: string, withAgreement = true) => one(user,
+      `select id from public.create_payment_obligation(p_organization_id => $1, p_proposal_id => $2, p_proposal_version_id => $3, p_amount_minor => $4, p_payment_purpose => 'IMPLEMENTATION', p_schedule_type => 'DEPOSIT', p_idempotency_key => $5, p_project_id => $6, p_agreement_id => $7, p_agreement_version_id => $8)`,
+      [aliceOrg, proposal, version, amount, key, aliceProject, withAgreement ? agreement : null, withAgreement ? terms : null]);
+    await expect(charge(STAFF, 100_000, 'too-early-key')).rejects.toThrow();
+    await one(ALICE, `select id from public.accept_agreement($1, $2, 'accept-key-01')`, [agreement, terms]);
+    await expect(charge(ALICE, 1, 'customer-price')).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(charge(STAFF, 100_000, 'no-agreement-key', false)).rejects.toThrow(/accept the agreement/);
+    const deposit = (await charge(STAFF, 150_000, 'deposit-key-01')).id;
+    await expect(charge(STAFF, 100_001, 'too-much-key-1')).rejects.toThrow(/higher than the accepted total/);
+    await charge(STAFF, 100_000, 'final-key-0001');
+
+    const attempt = (await one(ALICE, `select id from public.create_client_payment_attempt($1, 'attempt-key-01', '{}'::jsonb)`, [deposit])).id;
+    const settle = (amount: number) => as('service_role', null,
+      `select id from public.create_payment_settlement($1, $2, $3, $4, 'polar', 'order_0001', 'order.paid', $5)`, [aliceOrg, aliceProject, deposit, attempt, amount]);
+    await expect(settle(1)).rejects.toThrow(/does not match/);
+    await settle(150_000);
+    await expect(one(ALICE, `select id from public.create_client_payment_attempt($1, 'attempt-key-02', '{}'::jsonb)`, [deposit])).rejects.toThrow(/already complete/);
+    await expect(one(STAFF, 'select id from public.cancel_payment_obligation($1)', [deposit])).rejects.toThrow(/already complete/);
+    expect((await as('authenticated', ALICE, 'select amount_minor::int as amount from public.payment_settlements')).rows).toEqual([{ amount: 150_000 }]);
+    expect((await as('authenticated', BOB, 'select 1 from public.payment_obligations union all select 1 from public.proposals union all select 1 from public.agreements')).rows).toEqual([]);
+  });
+
+  it('lets staff withdraw a sent proposal, so nobody can accept a wrong price', async () => {
+    const service = (await db.query<{ id: string }>('select id from public.project_services limit 1')).rows[0].id;
+    const proposal = (await as<{ id: string }>('authenticated', STAFF, `select id from public.create_proposal($1, $2, now() + interval '9 days')`, [aliceOrg, aliceProject])).rows[0].id;
+    await as('authenticated', STAFF, `select public.create_proposal_version($1, '{}'::jsonb, '{"total_minor": 500}'::jsonb, 'placeholder', $2::jsonb)`, [proposal, JSON.stringify([{ project_service_id: service, commercial_snapshot: { price_minor: 500 } }])]);
     await as('authenticated', STAFF, 'select public.issue_proposal($1, 1)', [proposal]);
-    await expect(as('authenticated', STAFF, 'select public.accept_proposal($1, 1)', [proposal])).rejects.toThrow(/owner/);
-    await as('authenticated', ALICE, 'select public.accept_proposal($1, 1)', [proposal]);
-
-    const charge = (amount: number, key: string) => [`select id from public.create_payment_obligation(p_organization_id => $1, p_proposal_id => $2, p_proposal_version_id => $3, p_amount_minor => $4, p_payment_purpose => 'IMPLEMENTATION', p_schedule_type => 'UPFRONT', p_idempotency_key => $5, p_project_id => $6)`, [aliceOrg, proposal, version, amount, key, aliceProject]] as const;
-    await expect(as('authenticated', ALICE, ...charge(1, 'customer-price-1'))).rejects.toThrow(/BlockWaveLab staff/);
-    const obligation = (await as<{ id: string }>('authenticated', STAFF, ...charge(250_000, 'staff-price-01'))).rows[0].id;
-    await as('authenticated', ALICE, `select public.create_client_payment_attempt($1, 'attempt-key-01', '{}'::jsonb)`, [obligation]);
-    expect((await as('authenticated', ALICE, 'select amount_minor::int as amount from public.payment_attempts')).rows).toEqual([{ amount: 250_000 }]);
-    expect((await as('authenticated', BOB, 'select 1 from public.payment_obligations')).rows).toEqual([]);
+    await expect(as('authenticated', ALICE, 'select public.withdraw_proposal($1)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    await as('authenticated', STAFF, 'select public.withdraw_proposal($1)', [proposal]);
+    await expect(as('authenticated', ALICE, 'select public.accept_proposal($1, 1)', [proposal])).rejects.toThrow(/current issued proposal/);
   });
 
   it('hides the staff list and gives staff no admin power', async () => {
