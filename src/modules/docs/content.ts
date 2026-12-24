@@ -68,10 +68,10 @@ export const DOC_PAGES: DocPage[] = [
         type: 'steps',
         heading: 'Set up your workspace',
         items: [
-          { title: 'Create an account', text: 'Select Create Account, then enter your name, email and a password of at least 8 characters. If you get a verification email, open its link before you log in.' },
+          { title: 'Create an account', text: 'Select Log in, then Create an account. Then enter your name, email and a password of at least 8 characters. If you get a verification email, open its link before you log in.' },
           { title: 'Create an organization', text: 'Your dashboard asks for this first. Use your company or project name. You become its owner.' },
           { title: 'Create a project', text: 'Open Projects and fill in the Create project form. The slug is a short name in lowercase, such as northstar-launch.' },
-          { title: 'Request a service', text: 'Open the project, choose an offering and select Request Service.' },
+          { title: 'Request a service', text: 'Open the project, choose a service and select Request service.' },
           { title: 'Review the proposal', text: 'We study your request and prepare a proposal. No payment is due before you accept it.' },
         ],
       },
@@ -291,7 +291,7 @@ export const DOC_PAGES: DocPage[] = [
         items: [
           { title: 'Open Projects', text: 'You must be an owner or admin of the organization.' },
           { title: 'Fill in the form', text: 'Add a name, a slug and a short description. A slug uses lowercase letters, numbers and hyphens.' },
-          { title: 'Request a service', text: 'Open the project, choose an offering and select Request Service.' },
+          { title: 'Request a service', text: 'Open the project, choose a service and select Request service.' },
         ],
       },
       {

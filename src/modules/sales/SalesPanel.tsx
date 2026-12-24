@@ -162,7 +162,7 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
   const termsText = typeof terms?.termsSnapshot.text === 'string' ? terms.termsSnapshot.text : '';
 
   return (
-    <Card className="xl:col-span-2">
+    <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Proposal and agreement</h2>
         {proposal ? <Badge tone={STATUS[proposal.status].tone}>{STATUS[proposal.status].label}</Badge> : null}
@@ -177,15 +177,15 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
         <div className="mt-5 space-y-8">
           {proposals.length > 1 ? (
             <label className="block max-w-sm">
-              <span className="mb-2 block text-sm font-medium text-slate-200">Proposal</span>
-              <select className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" value={selectedId ?? ''} onChange={(event) => void choose(event.target.value)}>
+              <span className="mb-2 block text-sm font-medium">Proposal</span>
+              <select className="w-full rounded-md border border-line bg-sheet px-3 py-2.5 text-sm bw-focus" value={selectedId ?? ''} onChange={(event) => void choose(event.target.value)}>
                 {proposals.map((item) => <option key={item.id} value={item.id}>{formatDay(item.createdAt)}, {STATUS[item.status].label.toLowerCase()}</option>)}
               </select>
             </label>
           ) : null}
 
           {!proposal && !isStaff ? (
-            <p className="leading-7 text-slate-300">{services.length ? 'We are preparing your proposal. You will see the price here before you decide.' : 'Request a service above. We will then prepare a proposal with a price.'}</p>
+            <p className="leading-7">{services.length ? 'We are preparing your proposal. You will see the price here before you decide.' : 'Request a service above. We will then prepare a proposal with a price.'}</p>
           ) : null}
 
           {proposal && version && !EDITABLE.includes(proposal.status) ? (
@@ -196,15 +196,15 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
                   <CheckCircle2 size={16} aria-hidden="true" /> Accept proposal for {formatAmount(total)}
                 </Button>
               ) : null}
-              {isOpen && !isOwner && !isStaff ? <p className="mt-4 text-sm text-slate-400">Only the organization owner can accept the proposal.</p> : null}
+              {isOpen && !isOwner && !isStaff ? <p className="mt-4 text-sm text-soft">Only the organization owner can accept the proposal.</p> : null}
               {isOpen && isStaff ? (
                 confirmWithdraw ? (
                   <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <p className="text-sm text-slate-300">The customer will no longer be able to accept it.</p>
+                    <p className="text-sm">The customer will no longer be able to accept it.</p>
                     <Button size="sm" variant="secondary" disabled={saving} onClick={() => run('Proposal withdrawn. You can prepare a new one.', async () => { must(await withdrawProposal(proposal.id)); })}>Withdraw proposal</Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmWithdraw(false)}>Keep it</Button>
                   </div>
-                ) : <Button className="mt-5" size="sm" variant="outline" onClick={() => setConfirmWithdraw(true)}>Withdraw…</Button>
+                ) : <Button className="ml-3 mt-5" variant="outline" onClick={() => setConfirmWithdraw(true)}>Withdraw…</Button>
               ) : null}
             </section>
           ) : null}
@@ -214,11 +214,11 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
               {terms ? (
                 <>
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-lg font-semibold text-slate-50">Agreement</h3>
+                    <h3 className="text-lg font-semibold">Agreement</h3>
                     <Badge tone={terms.status === 'ACTIVE' ? 'success' : 'warning'}>{terms.status === 'ACTIVE' ? 'Accepted' : 'Waiting for acceptance'}</Badge>
                   </div>
                   {termsText ? (
-                    <div tabIndex={0} role="region" aria-label="Agreement terms" className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950/50 p-4 leading-7 text-slate-300 [overflow-wrap:anywhere]">{termsText}</div>
+                    <div tabIndex={0} role="region" aria-label="Agreement terms" className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-md border border-line bg-sheet p-4 leading-7 [overflow-wrap:anywhere]">{termsText}</div>
                   ) : <Alert className="mt-3" tone="warning" title="This agreement has no terms">Do not accept it. Ask BlockWaveLab for a new one.</Alert>}
                   {agreement?.status !== 'ACTIVE' && isOwner && termsText ? (
                     <Button className="mt-5" disabled={saving} onClick={() => run('You accepted the agreement. Your payment will appear below when it is ready.', async () => { must(await acceptAgreement({ agreementId: agreement!.id, agreementVersionId: terms.id, idempotencyKey: `accept-${terms.id}` })); })}>
@@ -226,18 +226,18 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
                     </Button>
                   ) : null}
                 </>
-              ) : isStaff ? <AgreementForm saving={saving} onSubmit={sendAgreement} /> : <p className="leading-7 text-slate-300">Proposal accepted. We are preparing the agreement.</p>}
+              ) : isStaff ? <AgreementForm saving={saving} onSubmit={sendAgreement} /> : <p className="leading-7">Proposal accepted. We are preparing the agreement.</p>}
             </section>
           ) : null}
 
           {isStaff && agreement?.status === 'ACTIVE' && terms?.status === 'ACTIVE' && total !== null ? (
             remaining > 0
               ? <PaymentForm key={remaining} remaining={remaining} total={total} saving={saving} onSubmit={requestPayment} />
-              : <p className="text-sm text-slate-400">The full amount of {formatAmount(total)} is already requested.</p>
+              : <p className="text-sm text-soft">The full amount of {formatAmount(total)} is already requested.</p>
           ) : null}
 
           {needsProposal ? (
-            services.length ? <ProposalForm services={services} saving={saving} onSubmit={sendProposal} /> : <p className="text-sm text-slate-400">The customer has not requested a service yet.</p>
+            services.length ? <ProposalForm services={services} saving={saving} onSubmit={sendProposal} /> : <p className="text-sm text-soft">The customer has not requested a service yet.</p>
           ) : null}
           {isStaff && proposal?.status === 'ACCEPTED' && !startNew ? <Button size="sm" variant="ghost" onClick={() => setStartNew(true)}>Prepare another proposal</Button> : null}
         </div>

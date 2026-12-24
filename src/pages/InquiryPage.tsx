@@ -1,137 +1,54 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Mail, ShieldCheck } from 'lucide-react';
-import { PageShell } from '../components/shells';
-import { Badge, Button, Card, Container, Link, TextAreaField, TextField } from '../components/ui';
+import { SelectField, TextAreaField, TextField } from '../components/ui';
+import { Go, type Navigate } from '../modules/site/Go';
 
-type InquiryPageProps = {
-  onNavigate: (target: string) => void;
-};
+const NEXT = [
+  ['We read it and ask questions', 'Often one or two emails are enough to understand the problem.'],
+  ['We send a proposal', 'It has the scope, a price for each service and the total.'],
+  ['You decide', 'Nothing starts, and nothing is due, before you accept.'],
+];
 
-const fieldClass =
-  'w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
-
-export default function InquiryPage({ onNavigate }: InquiryPageProps) {
+export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState('');
+  const [service, setService] = useState('');
   const [details, setDetails] = useState('');
 
-  const submitInquiry = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const subject = `BlockWaveLab project inquiry${projectType ? ` · ${projectType}` : ''}`;
-    const body = [
-      `Name: ${name}`,
-      `Work email: ${email}`,
-      `Project or service focus: ${projectType || 'Not specified'}`,
-      '',
-      'Project context:',
-      details,
-    ].join('\n');
-
+    const subject = `Project request from ${name}`;
+    const body = [`Name: ${name}`, `Service: ${service || 'Not sure yet'}`, '', details].join('\n');
     window.location.href = `mailto:hello@blockwavelab.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
-    <PageShell>
-      <Container narrow>
-        <section className="text-center" aria-labelledby="inquiry-title">
-          <Badge tone="info">Project inquiry</Badge>
-          <h1 id="inquiry-title" className="mt-4 text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
-            Start with the right context.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-            Share enough context for an initial qualification conversation. This form prepares an email draft; it does not create an account, proposal, payment, entitlement, or delivery activation.
-          </p>
+    <div className="hx hx-wrap">
+      <div className="hx-page-head">
+        <h1>Tell us what you are building</h1>
+        <p className="hx-lead">A few lines are enough. You can also write to <a href="mailto:hello@blockwavelab.com" className="font-semibold underline underline-offset-4">hello@blockwavelab.com</a>.</p>
+      </div>
+      <div className="hx-two hx-form-grid pb-28">
+        <form onSubmit={submit} className="hx-form" aria-label="Project request">
+          <TextField label="Your name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
+          <SelectField label="Service" name="service" value={service} onChange={(event) => setService(event.target.value)}>
+            <option value="">I am not sure yet</option>
+            <option value="Build">Build: cloud and releases</option>
+            <option value="Automate">Automate: routine work</option>
+            <option value="Operate">Operate: releases and incidents</option>
+            <option value="Grow">Grow: content and community</option>
+            <option value="More than one">More than one</option>
+          </SelectField>
+          <TextAreaField label="Your project" name="details" value={details} onChange={(event) => setDetails(event.target.value)} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
+          <div>
+            <button type="submit" className="hx-button">Open the email</button>
+            <p className="mt-3 text-soft">Your email app opens with this text. You check it and send it. This website does not store it.</p>
+          </div>
+        </form>
+        <section aria-labelledby="contact-next">
+          <h2 id="contact-next">What happens next</h2>
+          <ol className="hx-next">{NEXT.map(([title, text]) => <li key={title}><strong>{title}</strong>{text}</li>)}</ol>
+          <Go to="/docs/client-guide" onNavigate={onNavigate} className="hx-more">What we need from you</Go>
         </section>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-          <Card className="p-6 sm:p-8">
-            <form onSubmit={submitInquiry} className="space-y-5" aria-label="Project inquiry form">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <TextField
-                  id="inquiry-name"
-                  label="Name"
-                  name="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Your name"
-                  required
-                  className={fieldClass}
-                />
-                <TextField
-                  id="inquiry-email"
-                  label="Work email"
-                  name="email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@company.com"
-                  required
-                  className={fieldClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="inquiry-project-type" className="mb-2 block text-sm font-medium text-slate-200">
-                  Project or service focus
-                </label>
-                <select
-                  id="inquiry-project-type"
-                  name="projectType"
-                  value={projectType}
-                  onChange={(event) => setProjectType(event.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">Select a focus (optional)</option>
-                  <option value="BUILD">BUILD — infrastructure and delivery</option>
-                  <option value="AUTOMATE">AUTOMATE — bounded workflow automation</option>
-                  <option value="OPERATE">OPERATE — scoped release operations</option>
-                  <option value="GROW">GROW — technical readiness and trust</option>
-                  <option value="Multiple service areas">Multiple service areas</option>
-                </select>
-              </div>
-              <TextAreaField
-                id="inquiry-details"
-                label="Project context"
-                name="details"
-                value={details}
-                onChange={(event) => setDetails(event.target.value)}
-                placeholder="What are you trying to deliver, what is blocked today, and which systems or constraints should we understand?"
-                required
-                rows={7}
-                className={fieldClass}
-              />
-              <Button type="submit" size="lg">
-                Prepare inquiry email <Mail size={17} />
-              </Button>
-              <p className="text-xs leading-6 text-slate-400">
-                Your email client will open with the information you entered. No inquiry is stored by this website.
-              </p>
-            </form>
-          </Card>
-
-          <aside className="space-y-6">
-            <Card className="border-cyan-300/20 bg-cyan-300/[0.05] p-6">
-              <ShieldCheck className="text-cyan-300" size={22} />
-              <h2 className="mt-4 text-xl font-semibold text-slate-100">What happens next?</h2>
-              <ol className="mt-4 space-y-4 text-sm leading-6 text-slate-400">
-                <li><strong className="text-slate-200">1. Qualification:</strong> clarify the project context and relevant service areas.</li>
-                <li><strong className="text-slate-200">2. Scope:</strong> identify inputs, dependencies, exclusions, and acceptance evidence.</li>
-                <li><strong className="text-slate-200">3. Proposal:</strong> prepare a proposal for review; no price or commitment is created by this form.</li>
-                <li><strong className="text-slate-200">4. Approval:</strong> proceed only through the applicable agreement, payment, entitlement, and delivery gates.</li>
-              </ol>
-            </Card>
-            <Card className="p-6">
-              <h2 className="text-lg font-semibold text-slate-100">Before you write</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-400">
-                Reviewing the current service catalog can help you describe the problem without committing to a service or implying production readiness.
-              </p>
-              <Link href="/docs/services" onNavigate={onNavigate} targetPath="/docs/services" className="mt-5 inline-flex items-center gap-2">
-                Explore services <ArrowRight size={16} />
-              </Link>
-            </Card>
-          </aside>
-        </div>
-      </Container>
-    </PageShell>
+      </div>
+    </div>
   );
 }

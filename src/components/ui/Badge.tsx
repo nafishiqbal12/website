@@ -8,23 +8,29 @@ type BadgeProps = {
 };
 
 const toneClass = {
-  default: 'bg-slate-800 text-slate-200 border-slate-700',
-  info: 'bg-cyan-500/15 text-cyan-200 border-cyan-300/30',
-  success: 'bg-emerald-500/15 text-emerald-100 border-emerald-300/35',
-  warning: 'bg-amber-500/15 text-amber-100 border-amber-300/35',
-  danger: 'bg-rose-500/15 text-rose-100 border-rose-300/35',
+  default: 'bg-panel',
+  info: 'bg-calm',
+  success: 'bg-button text-white',
+  warning: 'bg-amber-200',
+  danger: 'bg-risk text-white',
 } as const;
+
+/** Database values such as PROJECT_MANAGER become "Project manager". */
+function readable(value: ReactNode) {
+  if (typeof value !== 'string' || !/^[A-Z]{2,}(_[A-Z]+)*$/.test(value)) return value;
+  return value[0] + value.slice(1).toLowerCase().replace(/_/g, ' ');
+}
 
 export function Badge({ children, tone = 'default', className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold tracking-wide uppercase',
+        'inline-flex items-center rounded px-2.5 py-1 text-sm font-semibold',
         toneClass[tone],
         className,
       )}
     >
-      {children}
+      {readable(children)}
     </span>
   );
 }

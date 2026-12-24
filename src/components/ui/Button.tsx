@@ -13,18 +13,18 @@ type ButtonProps = {
 
 const variantClass: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 hover:from-cyan-300 hover:to-blue-400',
+    'bg-button text-white hover:bg-ink',
   secondary:
-    'bg-slate-800 text-slate-100 border border-slate-700 hover:bg-slate-700',
+    'bg-panel hover:bg-hover',
   outline:
-    'bg-transparent text-slate-100 border border-slate-500 hover:bg-slate-800/60',
-  ghost: 'bg-transparent text-slate-200 hover:bg-slate-800/60',
+    'border-[1.5px] border-ink hover:bg-hover',
+  ghost: 'hover:bg-hover',
 };
 
 const sizeClass: Record<Size, string> = {
-  sm: 'px-3 py-2 text-sm',
-  md: 'px-4 py-2.5 text-sm sm:text-base',
-  lg: 'px-5 py-3 text-base',
+  sm: 'min-h-10 px-3.5 py-2 text-[0.9375rem]',
+  md: 'min-h-12 px-5 py-2.5 text-base',
+  lg: 'min-h-[3.25rem] px-6 py-3 text-base',
 };
 
 export function Button({
@@ -40,8 +40,8 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
+        'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors',
+        'bw-focus',
         'disabled:pointer-events-none disabled:opacity-60',
         variantClass[variant],
         sizeClass[size],

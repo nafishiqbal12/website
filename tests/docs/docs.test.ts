@@ -20,8 +20,8 @@ describe('documentation', () => {
   });
 
   it('keeps every address that the footer and older pages use', () => {
-    const sources = ['src/components/Footer.tsx', 'src/pages/PricingPage.tsx', 'src/modules/home/HomePage.tsx', 'src/pages/InquiryPage.tsx', 'src/pages/Blog.tsx'].map((file) => fs.readFileSync(file, 'utf8')).join('\n');
-    const used = new Set(sources.match(/\/docs(?:\/[a-z-]+)*/g));
+    const sources = ['src/components/Footer.tsx', 'src/pages/PricingPage.tsx', 'src/modules/home/HomePage.tsx', 'src/components/Navigation.tsx', 'src/modules/services/ServicePage.tsx', 'src/pages/InquiryPage.tsx', 'src/pages/Blog.tsx'].map((file) => fs.readFileSync(file, 'utf8')).join('\n');
+    const used = new Set(sources.match(/(?<!\.)\/docs(?:\/[a-z-]+)*/g));
     expect(used.size).toBeGreaterThan(3);
     for (const path of [...used, '/docs/platform', '/docs/how-it-works']) expect(resolveDoc(path).kind, path).not.toBe('missing');
     expect(resolveDoc('/docs/nope').kind).toBe('missing');

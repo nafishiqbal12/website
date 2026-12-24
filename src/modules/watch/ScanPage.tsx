@@ -78,10 +78,10 @@ export default function ScanPage({ search, onNavigate }: ScanPageProps) {
       <Container narrow>
         <section aria-labelledby="scan-title">
           <Badge tone="info">Free tool · Base network</Badge>
-          <h1 id="scan-title" className="mt-4 text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
+          <h1 id="scan-title" className="mt-4 text-4xl font-bold sm:text-5xl">
             See who controls a smart contract
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+          <p className="mt-5 max-w-2xl text-lg leading-8">
             Paste a contract address. We check who owns it, whether its code can change, and whether it is paused.
           </p>
         </section>
@@ -129,32 +129,32 @@ function ScanResult({ report, onNavigate }: { report: ScanReport; onNavigate: (t
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-slate-50">Scan result</h2>
-          <p className="mt-1 break-all font-mono text-sm text-slate-400">{report.address}</p>
+          <h2 className="text-xl font-semibold">Scan result</h2>
+          <p className="mt-1 break-all font-mono text-sm text-soft">{report.address}</p>
         </div>
         <a
           href={`https://basescan.org/address/${report.address}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="bw-focus inline-flex items-center gap-1.5 rounded text-sm text-cyan-300 hover:text-cyan-200"
+          className="bw-focus inline-flex items-center gap-1.5 rounded text-sm text-brand hover:underline"
         >
           View on BaseScan <ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>
 
       {facts.length > 0 ? (
-        <dl className="mt-6 grid gap-4 border-y border-slate-800 py-5 sm:grid-cols-3">
+        <dl className="mt-6 grid gap-4 border-y border-line py-5 sm:grid-cols-3">
           {facts.map(([label, value, detail]) => (
             <div key={label} className="min-w-0">
-              <dt className="text-sm text-slate-400">{label}</dt>
-              <dd className="mt-1 font-medium text-slate-100">{value}</dd>
-              {detail ? <dd className="mt-1 break-all font-mono text-xs text-slate-400">{detail}</dd> : null}
+              <dt className="text-sm text-soft">{label}</dt>
+              <dd className="mt-1 font-medium">{value}</dd>
+              {detail ? <dd className="mt-1 break-all font-mono text-sm text-soft">{detail}</dd> : null}
             </div>
           ))}
         </dl>
       ) : null}
 
-      <ul className="divide-y divide-slate-800">
+      <ul className="divide-y divide-line">
         {report.findings.map((finding) => (
           <li key={finding.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:gap-4">
             <span className="w-20 shrink-0">
@@ -163,14 +163,14 @@ function ScanResult({ report, onNavigate }: { report: ScanReport; onNavigate: (t
               </Badge>
             </span>
             <div className="min-w-0">
-              <p className="font-medium text-slate-100">{finding.title}</p>
-              <p className="mt-1 text-sm leading-6 text-slate-300 [overflow-wrap:anywhere]">{finding.detail}</p>
+              <p className="font-medium">{finding.title}</p>
+              <p className="mt-1 text-sm leading-6 [overflow-wrap:anywhere]">{finding.detail}</p>
             </div>
           </li>
         ))}
       </ul>
 
-      <p className="border-t border-slate-800 pt-5 text-sm leading-6 text-slate-400">
+      <p className="border-t border-line pt-5 text-sm leading-6 text-soft">
         This is an automatic check at block {report.blockNumber.toLocaleString('en-US')}, not a security audit. It does not prove that a contract is safe.
       </p>
       <Button variant="outline" className="mt-5" onClick={() => onNavigate('/contact')}>Ask about ongoing monitoring</Button>

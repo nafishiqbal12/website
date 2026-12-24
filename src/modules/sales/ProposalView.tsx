@@ -12,7 +12,7 @@ export function ProposalView({ version, items }: { version: ProposalVersion; ite
     <div>
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-slate-700 text-sm text-slate-400">
+          <tr className="border-b border-line text-sm text-soft">
             <th scope="col" className="py-2 pr-4 font-medium">Service</th>
             <th scope="col" className="py-2 text-right font-medium">Price</th>
           </tr>
@@ -21,25 +21,25 @@ export function ProposalView({ version, items }: { version: ProposalVersion; ite
           {items.map((item) => {
             const price = itemPrice(item);
             return (
-              <tr key={item.id} className="border-b border-slate-800 align-top">
+              <tr key={item.id} className="border-b border-line align-top">
                 <td className="py-3 pr-4">
-                  <span className="block font-medium text-slate-100">{item.serviceName}</span>
-                  <span className="block text-sm text-slate-400">{item.offeringName}</span>
+                  <span className="block font-medium">{item.serviceName}</span>
+                  <span className="block text-sm text-soft">{item.offeringName}</span>
                 </td>
-                <td className="whitespace-nowrap py-3 text-right tabular-nums text-slate-100">{price === null ? 'No price' : formatAmount(price, version.currency)}</td>
+                <td className="whitespace-nowrap py-3 text-right tabular-nums">{price === null ? 'No price' : formatAmount(price, version.currency)}</td>
               </tr>
             );
           })}
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" className="py-4 pr-4 font-semibold text-slate-50">Total</th>
-            <td className="whitespace-nowrap py-4 text-right text-xl font-semibold tabular-nums text-slate-50">{formatAmount(total, version.currency)}</td>
+            <th scope="row" className="py-4 pr-4 font-semibold">Total</th>
+            <td className="whitespace-nowrap py-4 text-right text-xl font-semibold tabular-nums">{formatAmount(total, version.currency)}</td>
           </tr>
         </tfoot>
       </table>
-      {notes ? <div className="mt-2"><h4 className="font-medium text-slate-100">What is included</h4><p className="mt-1 whitespace-pre-wrap leading-7 text-slate-300 [overflow-wrap:anywhere]">{notes}</p></div> : null}
-      <p className="mt-4 text-sm leading-6 text-slate-400">
+      {notes ? <div className="mt-2"><h4 className="font-medium">What is included</h4><p className="mt-1 whitespace-pre-wrap leading-7 [overflow-wrap:anywhere]">{notes}</p></div> : null}
+      <p className="mt-4 text-sm leading-6 text-soft">
         One-time price in US dollars. Sales tax may be added at checkout.
         {version.validUntil && version.status !== 'ACCEPTED' ? ` ${isOutOfDate(version) ? 'This offer ended on' : 'You can accept until'} ${formatDay(version.validUntil)}.` : ''}
       </p>

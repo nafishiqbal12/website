@@ -20,8 +20,8 @@ export function Link({ children, className, onNavigate, targetPath, href, onClic
     <a
       href={href ?? targetPath ?? '#'}
       className={cn(
-        'text-cyan-300 hover:text-cyan-200 transition-colors underline-offset-4 hover:underline',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded-sm',
+        'text-brand transition-colors underline-offset-4 hover:underline',
+        'bw-focus rounded-sm',
         className,
       )}
       onClick={handleClick}

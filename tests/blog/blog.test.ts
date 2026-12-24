@@ -3,7 +3,7 @@ import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { readingMinutes } from '../../scripts/remark-reading-time.mjs';
 import { resolveDoc } from '../../src/modules/docs/content';
-import { getRouteFromPath, resolveNavigationTarget } from '../../src/routes/routeConfig';
+import { getRouteFromPath, getNavPage } from '../../src/routes/routeConfig';
 
 const files = fs.readdirSync('src/content/blog').filter((file) => file.endsWith('.mdx'));
 const posts = files.map((file) => ({ slug: file.replace(/\.mdx$/, ''), ...matter(fs.readFileSync(`src/content/blog/${file}`, 'utf8')) }));
@@ -42,10 +42,10 @@ describe('blog helpers', () => {
     expect(readingMinutes('- one -- two')).toBe(1);
   });
   it('opens the right page from each item in the main menu', () => {
-    const menu = fs.readFileSync('src/components/Navigation.tsx', 'utf8').matchAll(/\{ name: '[^']+', path: '([^']+)' \}/g);
-    const items = [...menu].map(([, item]) => item);
-    expect(items).toContain('blog');
-    for (const item of items) expect(getRouteFromPath(resolveNavigationTarget(item)).page, item).toBe(item);
+    const menu = fs.readFileSync('src/components/Navigation.tsx', 'utf8').matchAll(/path: '([^']+)', pages: \['([^']+)'/g);
+    const items = [...menu];
+    expect(items.map(([, , page]) => page)).toContain('blog');
+    for (const [, path, page] of items) expect(getNavPage(getRouteFromPath(path).page), path).toBe(page);
   });
   it('reads topics with spaces from the address', () => {
     expect(getRouteFromPath('/blog/tag/AI%20agents')).toMatchObject({ slug: 'AI agents', path: '/blog/tag/AI%20agents' });

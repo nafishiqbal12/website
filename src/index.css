@@ -1,121 +1,86 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* The accent is the brand. Red only ever means risk. */
   :root {
-    --bw-bg: #070b14;
-    --bw-surface: #0e1524;
-    --bw-surface-soft: #121d31;
-    --bw-text: #e8eefc;
-    --bw-text-muted: #a8b8d9;
-    --bw-border: rgba(156, 178, 224, 0.2);
-    --bw-accent: #39d9ff;
-    --bw-accent-strong: #2694ff;
-    --bw-success: #10b981;
-    --bw-warning: #f59e0b;
-    --bw-danger: #fb7185;
-
-    --bw-radius-sm: 0.625rem;
-    --bw-radius-md: 0.875rem;
-    --bw-radius-lg: 1.25rem;
-    --bw-radius-xl: 1.5rem;
-
-    --bw-shadow-sm: 0 6px 18px rgba(3, 8, 20, 0.22);
-    --bw-shadow-md: 0 14px 32px rgba(3, 8, 20, 0.34);
-    --bw-shadow-lg: 0 24px 48px rgba(3, 8, 20, 0.46);
-  }
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+    --hx-paper: #f5f8f4;
+    --hx-sheet: #ffffff;
+    --hx-panel: #e4ece4;
+    --hx-ink: #0d2a20;
+    --hx-soft: #465f54;
+    --hx-line: #c4d1c7;
+    --hx-hover: #d5e1d7;
+    --hx-calm: #d3e2d6;
+    --hx-accent: #b8f04a;
+    --hx-accent-ink: #1c6b47;
+    --hx-on-accent: #0d2a20;
+    --hx-button: #12583b;
+    --hx-button-hover: #0d2a20;
+    --hx-on-dark: #bcd1c5;
+    --hx-dark-line: #466558;
+    --hx-risk: #d92d20;
+    --hx-risk-ink: #b42318;
+    --hx-risk-on-dark: #ff9c91;
   }
 
   html {
-    scroll-behavior: smooth;
+    color-scheme: light;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    margin: 0;
-    font-family: 'Space Grotesk', 'Segoe UI', Tahoma, sans-serif;
-    color: var(--bw-text);
-    background-color: var(--bw-bg);
-    background-image:
-      radial-gradient(circle at 10% 20%, rgba(57, 217, 255, 0.11), transparent 32%),
-      radial-gradient(circle at 90% 10%, rgba(38, 148, 255, 0.12), transparent 28%),
-      linear-gradient(120deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(30deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: auto, auto, 44px 44px, 44px 44px;
-    background-attachment: fixed;
+    font-family: 'Archivo Variable', Arial, sans-serif;
+    color: var(--hx-ink);
+    background: var(--hx-paper);
     line-height: 1.5;
   }
 
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
     letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin: 0;
+    line-height: 1.15;
   }
 
-  p {
-    margin: 0;
-    color: var(--bw-text-muted);
+  h1 {
+    font-stretch: 112%;
   }
 
-  a {
-    color: inherit;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
 @layer components {
-  .bw-shell {
-    @apply relative overflow-hidden rounded-3xl border border-slate-700/70 bg-slate-900/70;
-    box-shadow: var(--bw-shadow-md);
-  }
-
-  .bw-divider {
-    @apply h-px w-full bg-gradient-to-r from-transparent via-slate-500/40 to-transparent;
-  }
-
   .bw-focus {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950;
+    @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
 
   /* Article text comes from MDX, so it is styled by element. */
   .bw-article {
-    @apply text-[1.0625rem] leading-8 text-slate-300;
+    @apply text-lg leading-8;
   }
 
   .bw-article > * + * {
     @apply mt-5;
   }
 
-  .bw-article p {
-    @apply text-slate-300;
-  }
-
   .bw-article h2 {
-    @apply mt-12 text-2xl font-semibold leading-snug text-slate-50;
+    @apply mt-14 text-[1.75rem] font-bold;
   }
 
   .bw-article h2 + * {
     @apply mt-4;
   }
 
-  .bw-article strong {
-    @apply font-semibold text-slate-100;
-  }
-
   .bw-article ul,
   .bw-article ol {
-    @apply space-y-2.5 pl-6 marker:text-cyan-300;
+    @apply space-y-2.5 pl-6 marker:text-brand;
   }
 
   .bw-article ul {
@@ -131,150 +96,14 @@
   }
 
   .bw-article a {
-    @apply underline decoration-cyan-300/40;
+    @apply underline decoration-brand/40;
   }
 
   .bw-article pre {
-    @apply overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-5 text-sm leading-7 text-slate-200;
+    @apply overflow-x-auto rounded-lg bg-ink p-5 text-base leading-7 text-white;
   }
 
   .bw-article :not(pre) > code {
-    @apply rounded bg-slate-800 px-1.5 py-0.5 text-[0.9em] text-slate-100;
-  }
-
-  .bw-grid-noise {
-    background-image:
-      linear-gradient(to right, rgba(226, 232, 240, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(226, 232, 240, 0.06) 1px, transparent 1px);
-    background-size: 26px 26px;
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .animate-enter {
-    animation: enterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animate-enter-delay-1 {
-    animation: enterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-  }
-
-  .animate-enter-delay-2 {
-    animation: enterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
-  }
-
-  .animate-enter-delay-3 {
-    animation: enterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
-  }
-
-  .animate-float {
-    animation: floaty 6s ease-in-out infinite;
-  }
-
-  @keyframes enterUp {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes floaty {
-    0% {
-      transform: translateY(0);
-    }
-
-    50% {
-      transform: translateY(-8px);
-    }
-
-    to {
-      transform: translateY(0);
-    }
-  }
-
-  .animate-marquee {
-    animation: marquee 30s linear infinite;
-  }
-
-  .animate-blob {
-    animation: blob 7s infinite;
-  }
-
-  .fade-in-up {
-    animation: enterUp 0.8s ease-out;
-  }
-
-  .fade-in-up-delay-1 {
-    animation: enterUp 0.8s ease-out 0.1s both;
-  }
-
-  .fade-in-up-delay-2 {
-    animation: enterUp 0.8s ease-out 0.2s both;
-  }
-
-  .fade-in-up-delay-3 {
-    animation: enterUp 0.8s ease-out 0.3s both;
-  }
-
-  .shine-effect::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    animation: shine 5s infinite;
-  }
-
-  .glass-effect {
-    @apply rounded-lg border border-white/20 bg-white/10 backdrop-blur-md;
-  }
-
-  @keyframes blob {
-    0% {
-      transform: translate(0px, 0px) scale(1);
-    }
-    33% {
-      transform: translate(30px, -50px) scale(1.1);
-    }
-    66% {
-      transform: translate(-20px, 20px) scale(0.9);
-    }
-    100% {
-      transform: translate(0px, 0px) scale(1);
-    }
-  }
-
-  @keyframes shine {
-    0% {
-      left: -100%;
-      opacity: 0;
-    }
-    50% {
-      opacity: 1;
-    }
-    100% {
-      left: 100%;
-      opacity: 0;
-    }
-  }
-
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
+    @apply rounded bg-panel px-1.5 py-0.5 text-[0.9em];
   }
 }

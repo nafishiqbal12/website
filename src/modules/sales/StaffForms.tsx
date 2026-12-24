@@ -11,10 +11,10 @@ function StaffForm({ title, hint, onSubmit, children }: { title: string; hint: s
     onSubmit();
   };
   return (
-    <form onSubmit={submit} noValidate className="rounded-xl bg-slate-950/50 p-5" aria-label={title}>
-      <p className="text-sm font-medium text-amber-100">Staff only</p>
-      <h3 className="mt-1 text-lg font-semibold text-slate-50">{title}</h3>
-      <p className="mt-1 text-sm leading-6 text-slate-400">{hint}</p>
+    <form onSubmit={submit} noValidate className="rounded-md bg-sheet p-5" aria-label={title}>
+      <p className="text-sm font-medium text-amber-900">Staff only</p>
+      <h3 className="mt-1 text-lg font-semibold">{title}</h3>
+      <p className="mt-1 text-sm leading-6 text-soft">{hint}</p>
       <div className="mt-5 space-y-5">{children}</div>
     </form>
   );
@@ -67,8 +67,8 @@ export function ProposalForm({ services, saving, onSubmit }: { services: PricedS
         error={tried && !notes.trim() ? 'Describe the work and the result.' : undefined}
       />
       <TextField label="Valid for (days)" inputMode="numeric" value={days} onChange={(event) => setDays(event.target.value)} error={tried && !daysValid ? 'Enter a number from 1 to 90.' : undefined} />
-      <p className="text-lg text-slate-100">Total: <strong className="tabular-nums">{formatAmount(total)}</strong></p>
-      {tried && total < 50 ? <p className="text-sm text-rose-300">The total must be at least $0.50.</p> : null}
+      <p className="text-lg">Total: <strong className="tabular-nums">{formatAmount(total)}</strong></p>
+      {tried && total < 50 ? <p className="text-sm text-risk">The total must be at least $0.50.</p> : null}
       <Button type="submit" disabled={saving}>{saving ? 'Sending…' : 'Send proposal'}</Button>
     </StaffForm>
   );

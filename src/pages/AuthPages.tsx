@@ -1,4 +1,3 @@
-import { Bot, CloudCog, ShieldCheck, Sparkles } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PageShell } from '../components/shells';
 import { Alert, Button, Card, Container, TextField } from '../components/ui';
@@ -15,81 +14,28 @@ type AuthFrameProps = {
 
 function AuthFrame({ title, description, children }: AuthFrameProps) {
   return (
-    <PageShell className="min-h-[calc(100vh-4rem)]">
+    <PageShell>
       <Container>
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(420px,500px)] lg:items-stretch">
-          <AuthBrandPanel />
-          <Card className="order-first flex flex-col justify-center border-slate-700/80 bg-slate-900/90 p-6 sm:p-8 lg:order-last">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-100">{title}</h1>
-            <p className="mt-3 text-slate-300">{description}</p>
-            <div className="mt-7">{children}</div>
-          </Card>
+        <div className="mx-auto max-w-[29rem]">
+          <h1 className="text-4xl font-bold">{title}</h1>
+          <p className="mt-3 text-lg leading-7 text-soft">{description}</p>
+          <div className="mt-8 space-y-6">{children}</div>
         </div>
       </Container>
     </PageShell>
   );
 }
 
-function BrandMark() {
-  return (
-    <div className="h-11 w-11 shrink-0" aria-hidden="true">
-      <svg viewBox="0 0 200 200" className="h-full w-full">
-        <defs>
-          <linearGradient id="authLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style={{ stopColor: '#3B82F6' }} />
-            <stop offset="100%" style={{ stopColor: '#06B6D4' }} />
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r="95" fill="url(#authLogoGrad)" />
-        <path d="M 60 80 Q 100 60, 140 80 M 60 100 Q 100 80, 140 100 M 60 120 Q 100 100, 140 120" stroke="white" strokeWidth="6" fill="none" strokeLinecap="round" />
-        <g fill="white">
-          <circle cx="50" cy="80" r="5" /><circle cx="150" cy="80" r="5" />
-          <circle cx="50" cy="100" r="5" /><circle cx="150" cy="100" r="5" />
-          <circle cx="50" cy="120" r="5" /><circle cx="150" cy="120" r="5" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-function AuthBrandPanel() {
-  return (
-    <section className="relative isolate overflow-hidden rounded-2xl border border-cyan-300/20 bg-slate-900/70 p-7 shadow-[0_20px_70px_rgba(2,6,23,0.32)] sm:p-10 lg:p-12">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(34,211,238,0.16),transparent_40%),linear-gradient(135deg,rgba(15,23,42,0.8),rgba(8,47,73,0.35))]" />
-      <div className="absolute right-8 top-8 -z-10 h-32 w-32 rounded-full border border-cyan-300/20" />
-      <div className="absolute right-16 top-16 -z-10 h-16 w-16 rounded-full border border-blue-300/20" />
-      <div className="flex items-center gap-3">
-        <BrandMark />
-        <div>
-          <p className="text-xl font-bold tracking-tight text-slate-50">BlockWaveLab</p>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">Infrastructure, automated</p>
-        </div>
-      </div>
-      <div className="mt-16 max-w-xl lg:mt-24">
-        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200"><Sparkles size={16} aria-hidden="true" /> Web3 delivery workspace</p>
-        <h2 className="mt-4 text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">Start building with BlockWaveLab.</h2>
-        <p className="mt-5 max-w-lg text-lg leading-8 text-slate-300">AI Automation &amp; DevOps Partner for Web3 Projects.</p>
-        <p className="mt-3 max-w-lg text-slate-400">Create an account to access the BlockWaveLab platform when the required environment is configured.</p>
-      </div>
-      <div className="mt-16 grid max-w-xl gap-3 sm:grid-cols-3 lg:mt-24">
-        <div className="rounded-xl border border-slate-700/80 bg-slate-950/30 p-4"><CloudCog size={18} className="text-cyan-300" aria-hidden="true" /><p className="mt-3 text-xs font-semibold tracking-[0.16em] text-slate-300">BUILD</p></div>
-        <div className="rounded-xl border border-slate-700/80 bg-slate-950/30 p-4"><Bot size={18} className="text-cyan-300" aria-hidden="true" /><p className="mt-3 text-xs font-semibold tracking-[0.16em] text-slate-300">AUTOMATE</p></div>
-        <div className="rounded-xl border border-slate-700/80 bg-slate-950/30 p-4"><ShieldCheck size={18} className="text-cyan-300" aria-hidden="true" /><p className="mt-3 text-xs font-semibold tracking-[0.16em] text-slate-300">OPERATE + GROW</p></div>
-      </div>
-    </section>
-  );
-}
-
 function ConfigurationNotice() {
   return (
-    <Alert title="Authentication is not configured" tone="warning">
-      This environment does not have the required Supabase browser configuration. No credentials are embedded in the application.
+    <Alert title="Accounts are not available here" tone="warning">
+      The account service is not connected to this copy of the website.
     </Alert>
   );
 }
 
 function AuthError({ message }: { message: string | null }) {
-  return message ? <Alert title="Authentication request failed" tone="danger">{message}</Alert> : null;
+  return message ? <Alert title="That did not work" tone="danger">{message}</Alert> : null;
 }
 
 function validateCredentials(email: string, password: string) {
@@ -122,17 +68,17 @@ export function LoginPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <AuthFrame title="Log in to BlockWaveLab" description="Continue managing your Web3 project with AI automation and DevOps support.">
+    <AuthFrame title="Log in to BlockWaveLab" description="Open your projects, proposals and payments.">
       {!isConfigured ? <ConfigurationNotice /> : null}
       <form className="space-y-4" onSubmit={submit} noValidate>
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <AuthError message={error} />
-        <Button type="submit" full disabled={isSubmitting || !isConfigured}>{isSubmitting ? 'Signing in…' : 'Log in'}</Button>
+        <Button type="submit" full disabled={isSubmitting || !isConfigured}>{isSubmitting ? 'Logging in…' : 'Log in'}</Button>
       </form>
-      <div className="mt-5 flex flex-wrap gap-4 text-sm">
-        <button className="bw-focus rounded text-cyan-300 hover:text-cyan-200" onClick={() => onNavigate('/forgot-password')}>Forgot password?</button>
-        <span className="text-slate-400">New to BlockWaveLab? <button className="bw-focus rounded text-cyan-300 hover:text-cyan-200" onClick={() => onNavigate('/signup')}>Create an account</button></span>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/forgot-password')}>Forgot password?</button>
+        <span className="text-soft">New to BlockWaveLab? <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/signup')}>Create an account</button></span>
       </div>
     </AuthFrame>
   );
@@ -168,24 +114,24 @@ export function SignupPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <AuthFrame title="Create your BlockWaveLab account" description="Create an account to access the BlockWaveLab platform when the required environment is configured.">
+    <AuthFrame title="Create your BlockWaveLab account" description="You can request services and follow the work. It is free.">
       {!isConfigured ? <ConfigurationNotice /> : null}
       {success ? (
-        <Alert title="Check your email" tone="success">If email verification is enabled, follow the provider link before signing in.</Alert>
+        <Alert title="Check your email" tone="success">Open the link we sent you, then log in.</Alert>
       ) : (
         <form className="space-y-4" onSubmit={submit} noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="First Name" autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-            <TextField label="Last Name" autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
+            <TextField label="First name" autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+            <TextField label="Last name" autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
           </div>
           <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
           <TextField label="Password" type="password" autoComplete="new-password" hint="Use at least 8 characters." value={password} onChange={(event) => setPassword(event.target.value)} />
-          <TextField label="Confirm Password" type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+          <TextField label="Confirm password" type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
           <AuthError message={error} />
-          <Button type="submit" full disabled={isSubmitting || !isConfigured}>{isSubmitting ? 'Creating account…' : 'Create Account'}</Button>
+          <Button type="submit" full disabled={isSubmitting || !isConfigured}>{isSubmitting ? 'Creating account…' : 'Create account'}</Button>
         </form>
       )}
-      <p className="mt-5 text-sm text-slate-400">Already have an account? <button className="bw-focus rounded text-cyan-300 hover:text-cyan-200" onClick={() => onNavigate('/login')}>Log in</button></p>
+      <p className="text-soft">Already have an account? <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/login')}>Log in</button></p>
     </AuthFrame>
   );
 }
@@ -205,11 +151,11 @@ export function ForgotPasswordPage({ onNavigate }: AuthPageProps) {
     const result = await requestPasswordReset(email.trim());
     setIsSubmitting(false);
     if (result.error) return setError(result.error.message);
-    setMessage('If an account matches this email, a password reset link will be sent.');
+    setMessage('If there is an account for this email, we will send a link to it.');
   };
 
   return (
-    <AuthFrame title="Reset your password" description="Request a secure password reset link. The application does not reveal whether an account exists.">
+    <AuthFrame title="Reset your password" description="Enter your email and we will send you a reset link.">
       {!isConfigured ? <ConfigurationNotice /> : null}
       <form className="space-y-4" onSubmit={submit} noValidate>
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
@@ -217,7 +163,7 @@ export function ForgotPasswordPage({ onNavigate }: AuthPageProps) {
         <AuthError message={error} />
         <Button type="submit" full disabled={isSubmitting || !isConfigured}>{isSubmitting ? 'Sending…' : 'Send reset link'}</Button>
       </form>
-      <button className="bw-focus mt-5 rounded text-sm text-cyan-300 hover:text-cyan-200" onClick={() => onNavigate('/login')}>Back to sign in</button>
+      <button className="bw-focus rounded text-brand hover:underline" onClick={() => onNavigate('/login')}>Back to login</button>
     </AuthFrame>
   );
 }
@@ -243,17 +189,17 @@ export function ResetPasswordPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <AuthFrame title="Set a new password" description="Use the secure recovery link from your email to update your password.">
+    <AuthFrame title="Set a new password" description="Choose a password that you do not use anywhere else.">
       {!isConfigured ? <ConfigurationNotice /> : null}
-      {!recoveryMode && isConfigured ? <Alert title="Recovery link required" tone="warning">Open this page from a valid password recovery email.</Alert> : null}
-      {success ? <Alert title="Password updated" tone="success">Your password was updated. You can now sign in.</Alert> : null}
-      <form className="mt-4 space-y-4" onSubmit={submit} noValidate>
+      {!recoveryMode && isConfigured ? <Alert title="You need a reset link" tone="warning">Open this page from the link in your reset email.</Alert> : null}
+      {success ? <Alert title="Password updated" tone="success">Your password was updated. You can now log in.</Alert> : null}
+      <form className="space-y-4" onSubmit={submit} noValidate>
         <TextField label="New password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <TextField label="Confirm password" type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
         <AuthError message={error} />
         <Button type="submit" full disabled={isSubmitting || !isConfigured || !recoveryMode}>{isSubmitting ? 'Updating…' : 'Update password'}</Button>
       </form>
-      <button className="bw-focus mt-5 rounded text-sm text-cyan-300 hover:text-cyan-200" onClick={() => onNavigate('/login')}>Back to sign in</button>
+      <button className="bw-focus rounded text-brand hover:underline" onClick={() => onNavigate('/login')}>Back to login</button>
     </AuthFrame>
   );
 }
@@ -284,7 +230,7 @@ export function ProfilePage({ onNavigate }: AuthPageProps) {
   }, [user]);
 
   if (isLoading || !user) {
-    return <PageShell><Container narrow><p className="text-center text-slate-300">Loading profile…</p></Container></PageShell>;
+    return <PageShell><Container narrow><p className="text-center">Loading profile…</p></Container></PageShell>;
   }
 
   const save = async (event: FormEvent) => {
@@ -311,18 +257,17 @@ export function ProfilePage({ onNavigate }: AuthPageProps) {
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Profile</p>
-              <h1 className="mt-2 text-3xl font-semibold text-slate-100">Your identity profile</h1>
-              <p className="mt-2 text-sm text-slate-300">{user.email}</p>
+              <h1 className="mt-2 text-3xl font-semibold">Your profile</h1>
+              <p className="mt-2 text-sm">{user.email}</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={logout}>Sign out</Button>
+            <Button variant="ghost" size="sm" onClick={logout}>Log out</Button>
           </div>
           {!isConfigured ? <div className="mt-6"><ConfigurationNotice /></div> : null}
           <form className="mt-7 space-y-4" onSubmit={save}>
             <TextField label="Display name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
             <TextField label="Timezone" value={timezone} onChange={(event) => setTimezone(event.target.value)} />
             <TextField label="Locale" value={locale} onChange={(event) => setLocale(event.target.value)} />
-            {profile ? <p className="text-xs text-slate-400">Profile created {new Date(profile.createdAt).toLocaleDateString()}.</p> : null}
+            {profile ? <p className="text-sm text-soft">Profile created {new Date(profile.createdAt).toLocaleDateString()}.</p> : null}
             {message ? <Alert title="Saved" tone="success">{message}</Alert> : null}
             <AuthError message={error} />
             <Button type="submit" disabled={isSaving || !isConfigured}>{isSaving ? 'Saving…' : 'Save profile'}</Button>

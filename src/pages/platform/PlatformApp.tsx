@@ -41,13 +41,6 @@ import {
   listPaymentObligations,
   listPaymentAttempts,
   listProjectEntitlements,
-  listProjectDeliveryActivations,
-  listProjectImplementationRecords,
-  listProjectDeploymentRecords,
-  listProjectObservationRecords,
-  listProjectStabilizationRecords,
-  listProjectHandoverRecords,
-  listProjectOngoingServiceRecords,
   listProjects,
   removeProjectMember,
   revokeOrganizationInvitation,
@@ -75,16 +68,11 @@ import type {
   PaymentObligation,
   PaymentAttempt,
   Entitlement,
-  DeliveryActivation,
-  ImplementationRecord,
-  DeploymentRecord,
-  ObservationRecord,
-  StabilizationRecord,
-  HandoverRecord,
-  OngoingServiceRecord,
 } from '../../lib/organizations/types';
 import { ProposalView } from '../../modules/sales/ProposalView';
+import { DeliveryPanel } from '../../modules/delivery/DeliveryPanel';
 import { SalesPanel } from '../../modules/sales/SalesPanel';
+import { Logo } from '../../modules/site/Logo';
 import { paymentService } from '../../lib/payments/service';
 import type { RouteState } from '../../routes/routeConfig';
 
@@ -106,7 +94,12 @@ type PlatformData = {
 
 let latestPlatformData: PlatformData | null = null;
 
-const fieldClass = 'w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+const fieldClass = 'bw-focus w-full min-h-12 rounded-md border-[1.5px] border-ink bg-sheet px-3.5 py-2.5 text-base';
+const selectClass = 'bw-focus min-h-10 rounded-md border-[1.5px] border-ink bg-sheet px-2.5 py-1.5';
+
+function sentence(value: string) {
+  return value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ');
+}
 
 function roleTone(role: string) {
   return role === 'OWNER' ? 'success' : role === 'ADMIN' || role === 'PROJECT_MANAGER' ? 'info' : 'default';
@@ -156,38 +149,38 @@ function PlatformShell({ children, active, onNavigate }: { children: ReactNode; 
   };
 
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100">
+    <div className="min-h-screen bg-paper">
       <div className="flex min-h-screen">
-        <aside className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-slate-800 bg-[#0a1120] p-5 transition-transform lg:static lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-line bg-paper p-5 transition-transform lg:static lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex items-center justify-between">
             <button className="bw-focus rounded-lg text-left" onClick={() => go('/dashboard')}>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">BlockWaveLab</p>
-              <p className="mt-1 text-sm text-slate-400">Client platform</p>
+              <Logo />
+              <p className="mt-1 text-sm text-soft">Client workspace</p>
             </button>
-            <button className="bw-focus rounded-lg p-2 text-slate-400 lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
+            <button className="bw-focus rounded-lg p-2 text-soft lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
           </div>
           <div className="mt-10 space-y-1">
             {navigation.map(({ label, path, icon: Icon }) => (
-              <button key={path} onClick={() => go(path)} className={`bw-focus flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${active === path ? 'bg-cyan-400/10 text-cyan-200' : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100'}`}>
+              <button key={path} onClick={() => go(path)} className={`bw-focus flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm transition-colors ${active === path ? 'bg-ink font-semibold text-white' : 'hover:bg-hover'}`}>
                 <Icon size={18} />
                 {label}
               </button>
             ))}
           </div>
           <div className="mt-auto pt-10">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="truncate text-sm font-medium text-slate-100">{user?.email}</p>
-              <p className="mt-1 text-xs text-slate-500">Authenticated workspace</p>
-              <button onClick={logout} className="bw-focus mt-4 flex items-center gap-2 rounded-lg text-sm text-slate-400 hover:text-rose-200"><LogOut size={16} /> Sign out</button>
+            <div className="rounded-lg border border-line bg-sheet p-4">
+              <p className="truncate text-sm font-medium">{user?.email}</p>
+              <p className="mt-1 text-sm text-soft">Signed in</p>
+              <button onClick={logout} className="bw-focus mt-4 flex items-center gap-2 rounded-lg text-sm text-soft hover:text-risk"><LogOut size={16} /> Log out</button>
             </div>
           </div>
         </aside>
-        {mobileOpen ? <button aria-label="Close navigation overlay" className="fixed inset-0 z-30 bg-slate-950/70 lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
+        {mobileOpen ? <button aria-label="Close navigation overlay" className="fixed inset-0 z-30 bg-sheet lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-800/80 bg-[#080d18]/90 px-5 backdrop-blur lg:px-10">
-            <button className="bw-focus rounded-lg p-2 text-slate-300 lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-            <div className="hidden lg:block"><p className="text-sm text-slate-400">Workspace</p><p className="font-medium text-slate-100">Build. Automate. Operate. Grow.</p></div>
-            <button onClick={() => go('/profile')} className="bw-focus flex items-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-cyan-300/50 hover:text-cyan-100"><UserCircle size={17} /> Profile</button>
+          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-line bg-paper px-5 lg:px-10">
+            <button className="bw-focus rounded-lg p-2 lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
+            <p className="hidden font-semibold lg:block">{navigation.find((item) => item.path === active)?.label ?? 'Workspace'}</p>
+            <button onClick={() => go('/profile')} className="bw-focus flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:border-ink hover:underline"><UserCircle size={17} /> Profile</button>
           </header>
           <main className="p-5 lg:p-10">{children}</main>
         </div>
@@ -196,13 +189,13 @@ function PlatformShell({ children, active, onNavigate }: { children: ReactNode; 
   );
 }
 
-function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">{eyebrow}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-50 lg:text-4xl">{title}</h1><p className="mt-3 max-w-2xl text-slate-400">{description}</p></div>{action}</div>;
+function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  return <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><h1 className="mt-2 text-3xl font-semibold lg:text-4xl">{title}</h1><p className="mt-3 max-w-2xl text-soft">{description}</p></div>{action}</div>;
 }
 
 function OrganizationPicker({ data, onNavigate }: { data: PlatformData; onNavigate: (target: string) => void }) {
   if (!data.organizations.length) return null;
-  return <label className="block max-w-sm"><span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Current organization</span><select className={fieldClass} value={data.selectedOrganization?.id ?? ''} onChange={(event) => onNavigate(`/organizations/${event.target.value}`)}>{data.organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}</select></label>;
+  return <label className="block max-w-sm"><span className="mb-2 block text-sm font-semibold text-soft">Current organization</span><select className={fieldClass} value={data.selectedOrganization?.id ?? ''} onChange={(event) => onNavigate(`/organizations/${event.target.value}`)}>{data.organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}</select></label>;
 }
 
 function CreateOrganization({ onCreated }: { onCreated: () => Promise<void> }) {
@@ -220,21 +213,16 @@ function CreateOrganization({ onCreated }: { onCreated: () => Promise<void> }) {
     setName('');
     await onCreated();
   };
-  return <Card className="max-w-xl"><div className="flex items-start gap-4"><div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-200"><Building2 size={22} /></div><div><h2 className="text-xl font-semibold text-slate-50">Create an organization</h2><p className="mt-2 text-sm text-slate-400">Start a secure workspace for your project delivery team.</p></div></div><form onSubmit={submit} className="mt-6 space-y-4"><TextField label="Organization name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Northstar Labs" error={error ?? undefined} /><Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create organization'} <ArrowRight size={16} /></Button></form></Card>;
-}
-
-function OrganizationSummary({ organization, membership }: { organization: Organization; membership: OrganizationMembership | undefined }) {
-  return <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm text-slate-400">Organization</p><h2 className="mt-1 text-2xl font-semibold text-slate-50">{organization.name}</h2></div><div className="flex gap-2"><Badge tone={statusTone(organization.status)}>{organization.status}</Badge>{membership ? <Badge tone={roleTone(membership.role)}>{membership.role}</Badge> : null}</div></div><div className="mt-6 grid gap-4 border-t border-slate-800 pt-5 sm:grid-cols-3"><div><p className="text-xs uppercase tracking-wide text-slate-500">Access</p><p className="mt-1 text-sm text-slate-200">{membership?.status ?? 'No active membership'}</p></div><div><p className="text-xs uppercase tracking-wide text-slate-500">Created</p><p className="mt-1 text-sm text-slate-200">{new Date(organization.createdAt).toLocaleDateString()}</p></div><div><p className="text-xs uppercase tracking-wide text-slate-500">Lifecycle</p><p className="mt-1 text-sm text-slate-200">Organization foundation</p></div></div></Card>;
+  return <Card className="max-w-xl"><div className="flex items-start gap-4"><div className="rounded-md bg-calm p-3 text-brand"><Building2 size={22} /></div><div><h2 className="text-xl font-semibold">Create an organization</h2><p className="mt-2 text-sm text-soft">Use your company or project name.</p></div></div><form onSubmit={submit} className="mt-6 space-y-4"><TextField label="Organization name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Northstar Labs" error={error ?? undefined} /><Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create organization'} <ArrowRight size={16} /></Button></form></Card>;
 }
 
 function Dashboard({ data, onNavigate }: { data: PlatformData; onNavigate: (target: string) => void }) {
-  const membership = data.memberships.find((item) => item.userId === data.currentUserId);
-  if (!data.selectedOrganization) return <><PageHeader eyebrow="Dashboard" title="Your delivery workspace" description="Create an organization to begin coordinating projects and access." /><CreateOrganization onCreated={data.refresh} /></>;
-  return <><PageHeader eyebrow="Dashboard" title={`Good to see you in ${data.selectedOrganization.name}`} description="See what each project needs next, from service request through delivery." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]"><OrganizationSummary organization={data.selectedOrganization} membership={membership} /><Card><div className="flex items-center justify-between"><div><p className="text-sm text-slate-400">Accessible projects</p><p className="mt-2 text-4xl font-semibold text-slate-50">{data.projects.length}</p></div><FolderKanban className="text-cyan-300" size={28} /></div><Button className="mt-6" variant="outline" size="sm" onClick={() => onNavigate('/projects')}>View projects <ArrowRight size={15} /></Button></Card></div><section className="mt-8"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">My projects</h2><button className="bw-focus text-sm text-cyan-300" onClick={() => onNavigate('/projects')}>Open all</button></div>{data.projects.length ? <div className="grid gap-4 md:grid-cols-2">{data.projects.slice(0, 4).map((project) => <ClientProjectCard key={project.id} project={project} onOpen={() => onNavigate(`/projects/${project.id}`)} />)}</div> : <EmptyState title="Create your first project" message="Start a project to choose services and receive a proposal." />}</section></>;
+  if (!data.selectedOrganization) return <><PageHeader title="Your delivery workspace" description="Create an organization first. It holds your team and your projects." /><CreateOrganization onCreated={data.refresh} /></>;
+  return <><PageHeader title={data.selectedOrganization.name} description="What each project needs next." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><section><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">My projects</h2><button className="bw-focus text-sm text-brand" onClick={() => onNavigate('/projects')}>Open all</button></div>{data.projects.length ? <div className="grid gap-4 md:grid-cols-2">{data.projects.slice(0, 4).map((project) => <ClientProjectCard key={project.id} project={project} onOpen={() => onNavigate(`/projects/${project.id}`)} />)}</div> : <EmptyState title="Create your first project" message="Start a project to choose services and receive a proposal." />}</section></>;
 }
 
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
-  return <Card interactive className="cursor-pointer" onClick={onOpen}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{project.slug}</p><h3 className="mt-2 text-lg font-semibold text-slate-50">{project.name}</h3></div><Badge tone={statusTone(project.status)}>{project.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{project.description || 'No project description yet.'}</p><div className="mt-5 flex items-center justify-between text-xs text-slate-500"><span>{project.deliveryStage.replace(/_/g, ' ')}</span><ArrowRight size={15} /></div></Card>;
+  return <Card interactive className="cursor-pointer" onClick={onOpen}><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-brand">{project.slug}</p><h2 className="mt-1 text-xl font-semibold">{project.name}</h2></div><Badge tone={statusTone(project.status)}>{project.status}</Badge></div><p className="mt-4 text-sm text-soft">{project.description || 'No project description yet.'}</p><div className="mt-5 flex items-center justify-between text-sm text-soft"><span>{sentence(project.deliveryStage)}</span><ArrowRight size={15} /></div></Card>;
 }
 
 function ClientProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
@@ -269,11 +257,11 @@ function ClientProjectCard({ project, onOpen }: { project: Project; onOpen: () =
   const issuedProposal = proposals.find((item) => ['SENT', 'VIEWED'].includes(item.status));
   const nextAction = payableObligation ? 'Pay Now' : activeEntitlement || paidIds.length ? 'View delivery status' : issuedProposal ? 'Review proposal' : acceptedProposal ? 'Payment preparing' : services.length ? 'Proposal pending' : 'Select services';
 
-  return <Card interactive className="cursor-pointer" onClick={onOpen}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{project.slug}</p><h3 className="mt-2 text-lg font-semibold text-slate-50">{project.name}</h3></div><Badge tone={statusTone(project.status)}>{project.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{services.length ? `${services.length} selected service${services.length === 1 ? '' : 's'}` : 'Choose services for this project'}</p><div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-4 text-xs"><span className="text-slate-500">{project.deliveryStage.replace(/_/g, ' ')}</span><span className="font-medium text-cyan-300">{nextAction}</span></div></Card>;
+  return <Card interactive className="cursor-pointer" onClick={onOpen}><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-brand">{project.slug}</p><h2 className="mt-1 text-xl font-semibold">{project.name}</h2></div><Badge tone={statusTone(project.status)}>{project.status}</Badge></div><p className="mt-4 text-sm text-soft">{services.length ? `${services.length} selected service${services.length === 1 ? '' : 's'}` : 'Choose services for this project'}</p><div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-sm"><span className="text-soft">{sentence(project.deliveryStage)}</span><span className="font-medium text-brand">{nextAction}</span></div></Card>;
 }
 
 function OrganizationsPage({ data, onNavigate }: { data: PlatformData; onNavigate: (target: string) => void }) {
-  return <><PageHeader eyebrow="Organizations" title="Your organizations" description="Manage the workspaces connected to your authenticated identity." />{data.organizations.length ? <div className="grid gap-5 lg:grid-cols-2">{data.organizations.map((organization) => <Card key={organization.id} interactive className="cursor-pointer" onClick={() => onNavigate(`/organizations/${organization.id}`)}><div className="flex items-start justify-between gap-3"><div><h2 className="text-xl font-semibold text-slate-50">{organization.name}</h2><p className="mt-2 text-sm text-slate-400">Organization workspace</p></div><Badge tone={statusTone(organization.status)}>{organization.status}</Badge></div><div className="mt-6 flex items-center justify-between text-sm text-cyan-300">Open organization <ArrowRight size={16} /></div></Card>)}</div> : <CreateOrganization onCreated={data.refresh} />}</>;
+  return <><PageHeader title="Your organizations" description="The company spaces that you belong to." />{data.organizations.length ? <div className="grid gap-5 lg:grid-cols-2">{data.organizations.map((organization) => <Card key={organization.id} interactive className="cursor-pointer" onClick={() => onNavigate(`/organizations/${organization.id}`)}><div className="flex items-start justify-between gap-3"><div><h2 className="text-xl font-semibold">{organization.name}</h2></div><Badge tone={statusTone(organization.status)}>{organization.status}</Badge></div><div className="mt-6 flex items-center justify-between text-sm text-brand">Open organization <ArrowRight size={16} /></div></Card>)}</div> : <CreateOrganization onCreated={data.refresh} />}</>;
 }
 
 function OrganizationManagement({ data, onNavigate, section }: { data: PlatformData; onNavigate: (target: string) => void; section?: 'members' | 'invitations' }) {
@@ -285,7 +273,7 @@ function OrganizationManagement({ data, onNavigate, section }: { data: PlatformD
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  if (!organization) return <ErrorState title="Organization access unavailable" message="This organization does not exist in your accessible context, or your membership is not active." />;
+  if (!organization) return <ErrorState title="We cannot open this organization" message="It does not exist, or you are not an active member." />;
   const invite = async (event: FormEvent) => {
     event.preventDefault();
     if (!canManage) return;
@@ -294,7 +282,7 @@ function OrganizationManagement({ data, onNavigate, section }: { data: PlatformD
     const result = await createOrganizationInvitation({ organizationId: organization.id, email: inviteEmail, role: inviteRole, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() });
     setSaving(false);
     if (result.error) return setError(result.error.message);
-    setInviteEmail(''); setMessage('Invitation created. Delivery is handled outside this client surface; no token is displayed.');
+    setInviteEmail(''); setMessage('Invitation saved. Contact us and we will help your teammate join.');
     await data.refresh();
   };
   const changeMember = async (membership: OrganizationMembership, role: OrganizationRole, status: OrganizationMembership['status']) => {
@@ -307,7 +295,7 @@ function OrganizationManagement({ data, onNavigate, section }: { data: PlatformD
     const result = await revokeOrganizationInvitation(invitation.id);
     if (result.error) setError(result.error.message); else await data.refresh();
   };
-  return <><PageHeader eyebrow="Organization" title={organization.name} description="Membership and invitation access are enforced by the deployed authorization boundary." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><div className="mb-6 flex flex-wrap gap-2"><Button size="sm" variant={section !== 'members' && section !== 'invitations' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}`)}>Overview</Button><Button size="sm" variant={section === 'members' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}/members`)}><Users size={15} /> Members</Button><Button size="sm" variant={section === 'invitations' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}/invitations`)}>Invitations</Button></div><div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]"><Card><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Members</h2><p className="mt-1 text-sm text-slate-400">{data.memberships.length} membership records</p></div><ShieldCheck className="text-cyan-300" size={23} /></div><div className="mt-5 space-y-3">{data.memberships.length ? data.memberships.map((membership) => <div key={membership.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-medium text-slate-100">{membership.userId === organization.ownerId ? 'Organization owner' : membership.userId}</p><div className="mt-2 flex gap-2"><Badge tone={roleTone(membership.role)}>{membership.role}</Badge><Badge tone={statusTone(membership.status)}>{membership.status}</Badge></div></div>{canManage && membership.userId !== organization.ownerId ? <div className="flex gap-2"><select className={`${fieldClass} w-auto`} value={membership.role} onChange={(event) => changeMember(membership, event.target.value as OrganizationRole, membership.status)}><option value="ADMIN">ADMIN</option><option value="MEMBER">MEMBER</option></select><select className={`${fieldClass} w-auto`} value={membership.status} onChange={(event) => changeMember(membership, membership.role, event.target.value as OrganizationMembership['status'])}><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option><option value="REMOVED">REMOVED</option></select></div> : null}</div></div>) : <EmptyState title="No members yet" message="Your owner membership will appear here after organization creation." />}</div></Card><Card><h2 className="text-xl font-semibold">Invitations</h2><p className="mt-1 text-sm text-slate-400">Invitees receive access only after verified acceptance.</p>{canManage ? <form onSubmit={invite} className="mt-5 space-y-4"><TextField label="Invitee email" type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="teammate@example.com" /><label className="block"><span className="mb-2 block text-sm font-medium text-slate-200">Organization role</span><select className={fieldClass} value={inviteRole} onChange={(event) => setInviteRole(event.target.value as 'ADMIN' | 'MEMBER')}><option value="MEMBER">MEMBER</option><option value="ADMIN">ADMIN</option></select></label>{error ? <Alert title="Invitation failed" tone="danger">{error}</Alert> : null}{message ? <Alert title="Invitation created" tone="success">{message}</Alert> : null}<Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create invitation'} <Plus size={16} /></Button></form> : <p className="mt-5 text-sm text-slate-400">Only organization owners and admins can create or revoke invitations.</p>}<div className="mt-6 space-y-3">{data.invitations.map((invitation) => <div key={invitation.id} className="rounded-xl border border-slate-800 p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-sm text-slate-100">{invitation.inviteeEmail}</p><p className="mt-1 text-xs text-slate-500">{invitation.role} · expires {new Date(invitation.expiresAt).toLocaleDateString()}</p></div><div className="flex items-center gap-2"><Badge tone={statusTone(invitation.status)}>{invitation.status}</Badge>{canManage && invitation.status === 'PENDING' ? <button className="bw-focus rounded px-2 py-1 text-xs text-rose-300" onClick={() => revoke(invitation)}>Revoke</button> : null}</div></div></div>)}</div></Card></div>{error && !canManage ? <div className="mt-5"><ErrorState title="Request failed" message={error} /></div> : null}</>;
+  return <><PageHeader title={organization.name} description="The people in this organization and what they can do." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><div className="mb-6 flex flex-wrap gap-2"><Button size="sm" variant={section !== 'members' && section !== 'invitations' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}`)}>Overview</Button><Button size="sm" variant={section === 'members' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}/members`)}><Users size={15} /> Members</Button><Button size="sm" variant={section === 'invitations' ? 'primary' : 'outline'} onClick={() => onNavigate(`/organizations/${organization.id}/invitations`)}>Invitations</Button></div><div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0"><Card><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Members</h2><p className="mt-1 text-sm text-soft">{data.memberships.length} {data.memberships.length === 1 ? "person" : "people"}</p></div><ShieldCheck className="text-brand" size={23} /></div><div className="mt-5 space-y-3">{data.memberships.length ? data.memberships.map((membership) => <div key={membership.id} className="rounded-md border border-line bg-sheet p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-medium">{membership.userId === organization.ownerId ? 'Organization owner' : membership.userId}</p><div className="mt-2 flex gap-2"><Badge tone={roleTone(membership.role)}>{membership.role}</Badge><Badge tone={statusTone(membership.status)}>{membership.status}</Badge></div></div>{canManage && membership.userId !== organization.ownerId ? <div className="flex flex-wrap gap-2"><select aria-label="Role" className={selectClass} value={membership.role} onChange={(event) => changeMember(membership, event.target.value as OrganizationRole, membership.status)}><option value="ADMIN">Admin</option><option value="MEMBER">Member</option></select><select aria-label="Status" className={selectClass} value={membership.status} onChange={(event) => changeMember(membership, membership.role, event.target.value as OrganizationMembership['status'])}><option value="ACTIVE">Active</option><option value="SUSPENDED">Suspended</option><option value="REMOVED">Removed</option></select></div> : null}</div></div>) : <EmptyState title="No members yet" message="You will appear here as the owner." />}</div></Card><Card><h2 className="text-xl font-semibold">Invitations</h2><p className="mt-1 text-sm text-soft">We do not email invitations yet. Contact us and we will help your teammate join.</p>{canManage ? <form onSubmit={invite} className="mt-5 space-y-4"><TextField label="Invitee email" type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="teammate@example.com" /><label className="block"><span className="mb-2 block text-sm font-medium">Organization role</span><select className={fieldClass} value={inviteRole} onChange={(event) => setInviteRole(event.target.value as 'ADMIN' | 'MEMBER')}><option value="MEMBER">Member</option><option value="ADMIN">Admin</option></select></label>{error ? <Alert title="Invitation failed" tone="danger">{error}</Alert> : null}{message ? <Alert title="Invitation created" tone="success">{message}</Alert> : null}<Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create invitation'} <Plus size={16} /></Button></form> : <p className="mt-5 text-sm text-soft">Only organization owners and admins can create or revoke invitations.</p>}<div className="mt-6 space-y-3">{data.invitations.map((invitation) => <div key={invitation.id} className="rounded-md border border-line p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-sm">{invitation.inviteeEmail}</p><p className="mt-1 text-sm text-soft">{invitation.role} · expires {new Date(invitation.expiresAt).toLocaleDateString()}</p></div><div className="flex items-center gap-2"><Badge tone={statusTone(invitation.status)}>{invitation.status}</Badge>{canManage && invitation.status === 'PENDING' ? <button className="bw-focus rounded px-2 py-1 text-sm text-risk" onClick={() => revoke(invitation)}>Revoke</button> : null}</div></div></div>)}</div></Card></div>{error && !canManage ? <div className="mt-5"><ErrorState title="Request failed" message={error} /></div> : null}</>;
 }
 
 function ProjectsPage({ data, onNavigate }: { data: PlatformData; onNavigate: (target: string) => void }) {
@@ -331,8 +319,8 @@ function ProjectsPage({ data, onNavigate }: { data: PlatformData; onNavigate: (t
     if (result.error) return setError(result.error.message);
     setName(''); setSlug(''); setDescription(''); await data.refresh();
   };
-  if (!organization) return <><PageHeader eyebrow="Projects" title="Project workspace" description="Select or create an organization before opening projects." /><CreateOrganization onCreated={data.refresh} /></>;
-  return <><PageHeader eyebrow="Projects" title="Delivery projects" description="Projects follow the BlockWaveLab delivery lifecycle from implementation through handover." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><div className="grid gap-6 xl:grid-cols-[1fr_0.8fr]"><section>{data.projects.length ? <div className="grid gap-4 md:grid-cols-2">{data.projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={() => onNavigate(`/projects/${project.id}`)} />)}</div> : <EmptyState title="No projects in this organization" message="Create a project when your organization is ready to define a delivery workspace." />}</section>{canCreate ? <Card><h2 className="text-xl font-semibold">Create project</h2><p className="mt-1 text-sm text-slate-400">Project access is still enforced by organization and project membership.</p><form onSubmit={submit} className="mt-5 space-y-4"><TextField label="Project name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Northstar launch" /><TextField label="Project slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="northstar-launch" /><TextAreaField label="Description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What is this delivery workspace for?" />{error ? <Alert title="Project could not be created" tone="danger">{error}</Alert> : null}<Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create project'} <Plus size={16} /></Button></form></Card> : <EmptyState title="Project creation is restricted" message="Only active organization owners and admins can create projects." />}</div></>;
+  if (!organization) return <><PageHeader title="Project workspace" description="Create an organization before you add a project." /><CreateOrganization onCreated={data.refresh} /></>;
+  return <><PageHeader title="Projects" description="Open a project to request a service or follow the work." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} /><div className="grid gap-6 xl:grid-cols-[1fr_0.8fr]"><section>{data.projects.length ? <div className="grid gap-4 md:grid-cols-2">{data.projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={() => onNavigate(`/projects/${project.id}`)} />)}</div> : <EmptyState title="No projects in this organization" message="Create a project to request a service." />}</section>{canCreate ? <Card><h2 className="text-xl font-semibold">Create project</h2><p className="mt-1 text-sm text-soft">Only people added to the project can work in it.</p><form onSubmit={submit} className="mt-5 space-y-4"><TextField label="Project name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Northstar launch" /><TextField label="Project slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="northstar-launch" /><TextAreaField label="Description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What do you want to build or fix?" />{error ? <Alert title="Project could not be created" tone="danger">{error}</Alert> : null}<Button type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create project'} <Plus size={16} /></Button></form></Card> : <EmptyState title="You cannot create projects" message="Ask an owner or admin of your organization to create one." />}</div></>;
 }
 
 function ProjectServicesPanel({ project, canManage, data }: { project: Project; canManage: boolean; data?: PlatformData }) {
@@ -378,24 +366,22 @@ function ProjectServicesPanel({ project, canManage, data }: { project: Project; 
     else await load();
   };
 
-  return <><Card className="xl:col-span-2">
+  return <><Card>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Service selection</p>
         <h2 className="mt-2 text-xl font-semibold">Project services</h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">Choose the service you want to discuss. We will prepare a proposal before any payment is requested.</p>
+        <p className="mt-2 max-w-2xl text-sm text-soft">Choose the service you want to discuss. We will prepare a proposal before any payment is requested.</p>
       </div>
-      <Badge tone="info">Start here</Badge>
     </div>
     {isLoading ? <div className="mt-5"><LoadingState label="Loading available services…" /></div> : <>
       {canManage && offerings.length ? <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label className="block min-w-0 flex-1"><span className="mb-2 block text-sm font-medium text-slate-200">Available offering</span><select className={fieldClass} value={selectedOfferingId} onChange={(event) => setSelectedOfferingId(event.target.value)}><option value="">Choose an active offering</option>{offerings.filter((offering) => !selectedOfferingIds.has(offering.id)).map((offering) => { const service = services.find((item) => item.id === offering.serviceId); const pillar = pillars.find((item) => item.id === service?.pillarId); return <option key={offering.id} value={offering.id}>{pillar?.code ?? 'PILLAR'} · {service?.name ?? 'Service'} · {offering.name}</option>; })}</select></label>
-        <Button disabled={!selectedOfferingId || isSelecting} onClick={selectOffering}>{isSelecting ? 'Requesting…' : 'Request Service'} <Plus size={16} /></Button>
+        <label className="block min-w-0 flex-1"><span className="mb-2 block text-sm font-medium">Service</span><select className={fieldClass} value={selectedOfferingId} onChange={(event) => setSelectedOfferingId(event.target.value)}><option value="">Choose a service</option>{offerings.filter((offering) => !selectedOfferingIds.has(offering.id)).map((offering) => { const service = services.find((item) => item.id === offering.serviceId); const pillar = pillars.find((item) => item.id === service?.pillarId); return <option key={offering.id} value={offering.id}>{pillar?.code ?? 'PILLAR'} · {service?.name ?? 'Service'} · {offering.name}</option>; })}</select></label>
+        <Button disabled={!selectedOfferingId || isSelecting} onClick={selectOffering}>{isSelecting ? 'Requesting…' : 'Request service'} <Plus size={16} /></Button>
       </div> : null}
-      {error ? <div className="mt-4"><Alert title="Service selection unavailable" tone="danger">{error}</Alert></div> : null}
-      {selectedServices.length ? <div className="mt-6 grid gap-3 md:grid-cols-2">{selectedServices.map((selection) => { const offering = offerings.find((item) => item.id === selection.offeringId); const service = services.find((item) => item.id === offering?.serviceId); const pillar = pillars.find((item) => item.id === service?.pillarId); return <div key={selection.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{pillar?.code ?? 'SERVICE'}</p><h3 className="mt-1 font-semibold text-slate-100">{service?.name ?? 'Selected service'}</h3><p className="mt-1 text-sm text-slate-400">{offering?.name ?? 'Offering'}</p></div><Badge tone={statusTone(selection.status)}>{selection.status === 'REQUESTED' ? 'Requested' : selection.status}</Badge></div><p className="mt-3 text-xs text-slate-500">Next step: review the proposal when it is issued.</p></div>; })}</div> : <EmptyState title="Choose a service to begin" message={canManage ? 'Select an available service, then click Request Service.' : 'No service has been requested for this project yet.'} />}
+      {error ? <div className="mt-4"><Alert title="Could not request the service" tone="danger">{error}</Alert></div> : null}
+      {selectedServices.length ? <div className="mt-6 grid gap-3 md:grid-cols-2">{selectedServices.map((selection) => { const offering = offerings.find((item) => item.id === selection.offeringId); const service = services.find((item) => item.id === offering?.serviceId); const pillar = pillars.find((item) => item.id === service?.pillarId); return <div key={selection.id} className="rounded-md border border-line bg-sheet p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-brand">{pillar?.code ?? 'SERVICE'}</p><h3 className="mt-1 font-semibold">{service?.name ?? 'Selected service'}</h3><p className="mt-1 text-sm text-soft">{offering?.name ?? 'Offering'}</p></div><Badge tone={statusTone(selection.status)}>{selection.status === 'REQUESTED' ? 'Requested' : selection.status}</Badge></div><p className="mt-3 text-sm text-soft">Next step: review the proposal when it is issued.</p></div>; })}</div> : <EmptyState title="Choose a service to begin" message={canManage ? 'Select an available service, then select Request service.' : 'No service has been requested for this project yet.'} />}
     </>}
-  </Card>{commercialData ? <><Card className="xl:col-span-2 border-cyan-300/20 bg-cyan-300/[0.04]"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Your next steps</p><h2 className="mt-2 text-xl font-semibold text-slate-50">Services -&gt; Proposal -&gt; Payment -&gt; Delivery</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Request the services you need, review the proposal from BlockWaveLab, pay securely when payment is ready, then follow delivery progress here.</p></Card><SalesPanel key={selectedServices.length} project={project} isStaff={commercialData.isStaff} isOwner={isOwner} onPaymentCreated={() => setPaymentRefresh((value) => value + 1)} /><PaymentObligationPanel project={project} data={commercialData} refreshKey={paymentRefresh} /><EntitlementPanel project={project} /><DeliveryActivationPanel project={project} /><ImplementationPanel project={project} /><DeploymentPanel project={project} /><ObservationPanel project={project} /><StabilizationPanel project={project} /><HandoverPanel project={project} /><OngoingServicePanel project={project} /></> : null}</>;
+  </Card>{commercialData ? <><SalesPanel key={selectedServices.length} project={project} isStaff={commercialData.isStaff} isOwner={isOwner} onPaymentCreated={() => setPaymentRefresh((value) => value + 1)} /><PaymentObligationPanel project={project} data={commercialData} refreshKey={paymentRefresh} /><DeliveryPanel projectId={project.id} /></> : null}</>;
 }
 
 function PaymentObligationPanel({ project, data, refreshKey }: { project: Project; data: PlatformData; refreshKey: number }) {
@@ -472,12 +458,11 @@ function PaymentObligationPanel({ project, data, refreshKey }: { project: Projec
   };
 
   return (
-    <Card className="xl:col-span-2">
+    <Card>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Payment</p>
           <h2 className="mt-2 text-xl font-semibold">Complete your payment</h2>
-          <p className="mt-2 max-w-3xl text-sm text-slate-400">Pay the amounts from your agreement here. A payment shows as complete when our payment provider confirms it.</p>
+          <p className="mt-2 max-w-3xl text-sm text-soft">Pay the amounts from your agreement here. A payment shows as complete when our payment provider confirms it.</p>
         </div>
         <div className="flex gap-2">
           <Badge tone="info">Secure checkout</Badge>
@@ -493,12 +478,12 @@ function PaymentObligationPanel({ project, data, refreshKey }: { project: Projec
             const isPaid = paidIds.includes(obligation.id);
             const paymentLabel = paymentStateLabel(obligation, obligationAttempts, isPaid);
             return (
-            <div key={obligation.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+            <div key={obligation.id} className="rounded-md border border-line bg-sheet p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-cyan-300">{obligation.paymentPurpose === 'ONGOING_SERVICE' ? 'Ongoing service' : 'Implementation'}</p>
-                  <p className="mt-1 text-2xl font-semibold text-slate-100">{formatMinorAmount(obligation.amountMinor, obligation.currency)}</p>
-                  {obligation.dueAt ? <p className="mt-1 text-sm text-slate-400">Due {new Date(obligation.dueAt).toLocaleDateString()}</p> : null}
+                  <p className="text-sm text-brand">{obligation.paymentPurpose === 'ONGOING_SERVICE' ? 'Ongoing service' : 'Implementation'}</p>
+                  <p className="mt-1 text-2xl font-semibold">{formatMinorAmount(obligation.amountMinor, obligation.currency)}</p>
+                  {obligation.dueAt ? <p className="mt-1 text-sm text-soft">Due {new Date(obligation.dueAt).toLocaleDateString()}</p> : null}
                 </div>
                 <Badge tone={isPaid ? 'success' : statusTone(obligation.status)}>{paymentLabel}</Badge>
               </div>
@@ -514,22 +499,22 @@ function PaymentObligationPanel({ project, data, refreshKey }: { project: Projec
                 </div>
               ) : null}
 
-              <div className="mt-4 border-t border-slate-800 pt-3">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Payment activity</p>
+              <div className="mt-4 border-t border-line pt-3">
+                <p className="text-sm text-soft">Payment activity</p>
                 {obligationAttempts.length ? (
                   <div className="mt-2 space-y-2">
                     {obligationAttempts.map((attempt) => (
-                      <div key={attempt.id} className="rounded-lg border border-slate-800 bg-slate-900/60 p-2">
+                      <div key={attempt.id} className="rounded-lg border border-line bg-sheet p-2">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs text-slate-300">Payment attempt</p>
+                          <p className="text-sm">Payment attempt</p>
                           <Badge tone={statusTone(attempt.status)}>{attempt.status === 'CREATED' || attempt.status === 'PROCESSING' ? 'Processing' : attempt.status === 'FAILED' ? 'Failed' : attempt.status === 'CANCELLED' ? 'Cancelled' : 'Expired'}</Badge>
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">{formatMinorAmount(attempt.amountMinor, attempt.currency)} · {attempt.createdAt ? new Date(attempt.createdAt).toLocaleString() : 'timestamp unknown'}</p>
+                        <p className="mt-1 text-sm text-soft">{formatMinorAmount(attempt.amountMinor, attempt.currency)} · {attempt.createdAt ? new Date(attempt.createdAt).toLocaleString() : 'timestamp unknown'}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-slate-500">No payment has been started yet.</p>
+                  <p className="mt-2 text-sm text-soft">No payment has been started yet.</p>
                 )}
               </div>
             </div>
@@ -541,132 +526,6 @@ function PaymentObligationPanel({ project, data, refreshKey }: { project: Projec
       )}
     </Card>
   );
-}
-
-function EntitlementPanel({ project }: { project: Project }) {
-  const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectEntitlements(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setEntitlements(result.entitlements);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Entitlements</p><h2 className="mt-2 text-xl font-semibold">Authorized service access</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Entitlements represent a future validated right to receive a scoped service. They do not start delivery, implementation, deployment, observation, or ongoing service.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Entitlements unavailable" tone="danger">{error}</Alert></div> : null}{entitlements.length ? <div className="mt-6 space-y-3">{entitlements.map((entitlement) => <div key={entitlement.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{entitlement.id.slice(0, 8)} · service {entitlement.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Source obligation {entitlement.paymentObligationId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">Starts {new Date(entitlement.startsAt).toLocaleString()}{entitlement.endsAt ? ` · Ends ${new Date(entitlement.endsAt).toLocaleString()}` : ' · No end recorded'}</p><p className="mt-1 text-xs text-slate-500">Created {new Date(entitlement.createdAt).toLocaleString()} · {entitlement.activationReference}</p></div><Badge tone={statusTone(entitlement.status)}>{entitlement.status}</Badge></div>{entitlement.statusReason ? <p className="mt-3 text-xs text-slate-400">{entitlement.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No entitlements" message="No validated commercial event has created an entitlement for this project." />}</Card>;
-}
-
-function DeliveryActivationPanel({ project }: { project: Project }) {
-  const [activations, setActivations] = useState<DeliveryActivation[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectDeliveryActivations(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setActivations(result.activations);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Delivery activation</p><h2 className="mt-2 text-xl font-semibold">Delivery lifecycle admission</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Activation admits an active entitlement into delivery. It does not mean payment settlement, deployment, observation completion, handover, or ongoing service.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Delivery activations unavailable" tone="danger">{error}</Alert></div> : null}{activations.length ? <div className="mt-6 space-y-3">{activations.map((activation) => <div key={activation.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{activation.id.slice(0, 8)} · service {activation.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Entitlement {activation.entitlementId.slice(0, 8)} · {activation.deliveryStage}</p><p className="mt-1 text-xs text-slate-500">Activated {new Date(activation.activatedAt).toLocaleString()}{activation.completedAt ? ` · Completed ${new Date(activation.completedAt).toLocaleString()}` : ''}</p><p className="mt-1 text-xs text-slate-500">{activation.activationReference}{activation.statusReason ? ` · ${activation.statusReason}` : ''}</p></div><Badge tone={statusTone(activation.status)}>{activation.status}</Badge></div></div>)}</div> : <EmptyState title="No delivery activations" message="No active entitlement has been admitted into this project's delivery lifecycle." />}</Card>;
-}
-
-function ImplementationPanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<ImplementationRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectImplementationRecords(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setRecords(result.records);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Implementation</p><h2 className="mt-2 text-xl font-semibold">Implementation workspace</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Implementation records represent work after delivery activation. This view is read-only and does not start infrastructure work or advance later delivery stages.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Implementation records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Activation {record.deliveryActivationId.slice(0, 8)} · Entitlement {record.entitlementId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.implementationReference} · Started {new Date(record.startedAt).toLocaleString()}{record.completedAt ? ` · Completed ${new Date(record.completedAt).toLocaleString()}` : ''}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="Implementation not initialized" message="No trusted implementation workspace has been initialized for this project." />}</Card>;
-}
-
-function DeploymentPanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<DeploymentRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectDeploymentRecords(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setRecords(result.records);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Deployment</p><h2 className="mt-2 text-xl font-semibold">Deployment foundation</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Deployment records represent a future deployment state after implementation. This view is read-only and does not execute infrastructure or provider actions.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Deployment records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Implementation {record.implementationRecordId.slice(0, 8)} · Activation {record.deliveryActivationId.slice(0, 8)} · Entitlement {record.entitlementId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.deploymentReference} · Started {new Date(record.startedAt).toLocaleString()}{record.completedAt ? ` · Completed ${new Date(record.completedAt).toLocaleString()}` : ''}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No deployment records" message="Deployment has not been initialized for this project." />}</Card>;
-}
-
-function ObservationPanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<ObservationRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectObservationRecords(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setRecords(result.records);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Observation</p><h2 className="mt-2 text-xl font-semibold">Paid implementation observation</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Observation is a downstream implementation stage after active deployment. This view is read-only and does not create monitoring, timers, or stabilization automation.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Observation records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Deployment {record.deploymentRecordId.slice(0, 8)} · Implementation {record.implementationRecordId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.observationReference} · Started {new Date(record.startedAt).toLocaleString()}{record.completedAt ? ` · Completed ${new Date(record.completedAt).toLocaleString()}` : ''}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No observation records" message="Observation has not been initialized for this project." />}</Card>;
-}
-
-function StabilizationPanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<StabilizationRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectStabilizationRecords(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setRecords(result.records);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Stabilization</p><h2 className="mt-2 text-xl font-semibold">Paid implementation stabilization</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Stabilization is downstream of active observation within the paid implementation lifecycle. This view is read-only and does not add monitoring, remediation, or handover automation.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Stabilization records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Observation {record.observationRecordId.slice(0, 8)} · Deployment {record.deploymentRecordId.slice(0, 8)} · Implementation {record.implementationRecordId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.stabilizationReference} · Started {new Date(record.startedAt).toLocaleString()}{record.completedAt ? ` · Completed ${new Date(record.completedAt).toLocaleString()}` : ''}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No stabilization records" message="Stabilization has not been initialized for this project." />}</Card>;
-}
-
-function HandoverPanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<HandoverRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void listProjectHandoverRecords(project.id).then((result) => {
-      if (cancelled) return;
-      if (result.error) setError(result.error.message);
-      else setRecords(result.records);
-    });
-    return () => { cancelled = true; };
-  }, [project.id]);
-
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Handover</p><h2 className="mt-2 text-xl font-semibold">Handover foundation</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Handover is the downstream implementation lifecycle boundary after active documentation. This view is read-only and does not transfer files, signatures, credentials, or infrastructure ownership.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Handover records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Documentation {record.documentationRecordId.slice(0, 8)} · Stabilization {record.stabilizationRecordId.slice(0, 8)} · Observation {record.observationRecordId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.handoverReference} · Started {new Date(record.startedAt).toLocaleString()}{record.completedAt ? ` · Completed ${new Date(record.completedAt).toLocaleString()}` : ''}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No handover records" message="Handover has not been initialized for this project." />}</Card>;
-}
-
-function OngoingServicePanel({ project }: { project: Project }) {
-  const [records, setRecords] = useState<OngoingServiceRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { let cancelled = false; void listProjectOngoingServiceRecords(project.id).then((result) => { if (cancelled) return; if (result.error) setError(result.error.message); else setRecords(result.records); }); return () => { cancelled = true; }; }, [project.id]);
-  return <Card className="xl:col-span-2"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Ongoing service</p><h2 className="mt-2 text-xl font-semibold">Optional post-handover service</h2><p className="mt-2 max-w-3xl text-sm text-slate-400">Ongoing service is optional and separately paid. This read-only foundation does not execute billing, subscriptions, or payment collection.</p></div><Badge tone="info">Read only</Badge></div>{error ? <div className="mt-4"><Alert title="Ongoing service records unavailable" tone="danger">{error}</Alert></div> : null}{records.length ? <div className="mt-6 space-y-3">{records.map((record) => <div key={record.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)} · service {record.projectServiceId.slice(0, 8)}</p><p className="mt-1 text-sm text-slate-200">Handover {record.handoverRecordId.slice(0, 8)} · Entitlement {record.entitlementId.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">{record.ongoingServiceReference} · {record.billingMode} · Started {new Date(record.startedAt).toLocaleString()}</p></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div>{record.statusReason ? <p className="mt-3 text-xs text-slate-400">{record.statusReason}</p> : null}</div>)}</div> : <EmptyState title="No ongoing service records" message="Optional ongoing service has not been initialized after handover." />}</Card>;
 }
 
 function CommercialRecordsPage({ data, onNavigate, kind, resourceId }: { data: PlatformData; onNavigate: (target: string) => void; kind: 'proposal' | 'agreement'; resourceId?: string }) {
@@ -713,15 +572,15 @@ function CommercialRecordsPage({ data, onNavigate, kind, resourceId }: { data: P
     return () => { cancelled = true; };
   }, [kind, organization, resourceId]);
 
-  if (!organization) return <ErrorState title="Commercial records unavailable" message="Select an organization before opening commercial records." />;
+  if (!organization) return <ErrorState title="Could not load the records" message="Create or choose an organization first." />;
   if (loading) return <LoadingState label="Loading commercial records…" />;
-  if (error) return <ErrorState title="Commercial records unavailable" message={error} />;
+  if (error) return <ErrorState title="Could not load the records" message={error} />;
 
   const records = kind === 'proposal' ? proposals : agreements;
   const selectedRecord = records.find((record) => record.id === resourceId);
   const title = kind === 'proposal' ? 'Proposals' : 'Agreements';
   const basePath = kind === 'proposal' ? '/proposals' : '/agreements';
-  return <><PageHeader eyebrow="Your organization" title={resourceId ? `${title} detail` : title} description="Open a record to see its details." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} />{resourceId && !selectedRecord ? <ErrorState title={`${title.slice(0, -1)} not found`} message="This record is unavailable in the selected organization or you do not have access." /> : null}{!resourceId ? <>{records.length ? <div className="grid gap-4 md:grid-cols-2">{records.map((record) => <Card key={record.id} interactive className="cursor-pointer" onClick={() => onNavigate(`${basePath}/${record.id}`)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{record.id.slice(0, 8)}</p><h2 className="mt-2 text-lg font-semibold">{kind === 'proposal' ? 'Proposal' : 'Agreement'}</h2></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div><p className="mt-4 text-sm text-slate-400">{record.projectId ? 'Project-scoped commercial record' : 'Organization-scoped commercial record'}</p></Card>)}</div> : <EmptyState title={`No ${title.toLowerCase()} yet`} message="Commercial records will appear here when created through the authenticated project workflow." />}</> : null}{resourceId && selectedRecord && kind === 'proposal' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Proposal {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Proposal details</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><div className="mt-6">{proposalVersions[0] ? <ProposalView version={proposalVersions[0]} items={proposalItems} /> : null}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}{resourceId && selectedRecord && kind === 'agreement' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-wide text-cyan-300">Agreement {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Agreement history</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><p className="mt-4 text-sm text-slate-400">Your organization's agreement with BlockWaveLab.</p><div className="mt-6 space-y-3">{agreementVersions.map((version) => <div key={version.id} className="rounded-xl border border-slate-800 p-4"><div className="flex items-center justify-between"><p className="font-medium">Version {version.versionNumber}</p><Badge>{version.status}</Badge></div><p className="mt-3 whitespace-pre-wrap leading-7 text-slate-300 [overflow-wrap:anywhere]">{typeof version.termsSnapshot.text === 'string' ? version.termsSnapshot.text : 'No terms were recorded.'}</p></div>)}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}</>;
+  return <><PageHeader title={resourceId ? `${title} detail` : title} description="Open a record to see its details." action={<OrganizationPicker data={data} onNavigate={onNavigate} />} />{resourceId && !selectedRecord ? <ErrorState title={`${title.slice(0, -1)} not found`} message="It does not exist in this organization, or you do not have access." /> : null}{!resourceId ? <>{records.length ? <div className="grid gap-4 md:grid-cols-2">{records.map((record) => <Card key={record.id} interactive className="cursor-pointer" onClick={() => onNavigate(`${basePath}/${record.id}`)}><div className="flex items-start justify-between gap-3"><div><p className="text-sm text-brand">{record.id.slice(0, 8)}</p><h2 className="mt-2 text-lg font-semibold">{kind === 'proposal' ? 'Proposal' : 'Agreement'}</h2></div><Badge tone={statusTone(record.status)}>{record.status}</Badge></div><p className="mt-4 text-sm text-soft">{record.projectId ? 'Project-scoped commercial record' : 'Organization-scoped commercial record'}</p></Card>)}</div> : <EmptyState title={`No ${title.toLowerCase()} yet`} message="Your proposals and agreements appear here after you request a service." />}</> : null}{resourceId && selectedRecord && kind === 'proposal' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm text-brand">Proposal {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Proposal details</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><div className="mt-6">{proposalVersions[0] ? <ProposalView version={proposalVersions[0]} items={proposalItems} /> : null}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}{resourceId && selectedRecord && kind === 'agreement' ? <Card><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm text-brand">Agreement {selectedRecord.id.slice(0, 8)}</p><h2 className="mt-2 text-2xl font-semibold">Agreement history</h2></div><Badge tone={statusTone(selectedRecord.status)}>{selectedRecord.status}</Badge></div><p className="mt-4 text-sm text-soft">Your organization's agreement with BlockWaveLab.</p><div className="mt-6 space-y-3">{agreementVersions.map((version) => <div key={version.id} className="rounded-md border border-line p-4"><div className="flex items-center justify-between"><p className="font-medium">Version {version.versionNumber}</p><Badge>{version.status}</Badge></div><p className="mt-3 whitespace-pre-wrap leading-7 [overflow-wrap:anywhere]">{typeof version.termsSnapshot.text === 'string' ? version.termsSnapshot.text : 'No terms were recorded.'}</p></div>)}</div>{selectedRecord.projectId ? <Button className="mt-6" variant="outline" onClick={() => onNavigate(`/projects/${selectedRecord.projectId}`)}>Open the project <ArrowRight size={15} /></Button> : null}</Card> : null}</>;
 }
 
 function ProjectDetail({ project, data, onNavigate }: { project: Project; data: PlatformData; onNavigate: (target: string) => void }) {
@@ -738,7 +597,7 @@ function ProjectDetail({ project, data, onNavigate }: { project: Project; data: 
     const result = await updateProjectMembership({ membershipId: membership.id, role, status });
     if (result.error) setError(result.error.message); else await loadMembers();
   };
-  return <><PageHeader eyebrow="Project" title={project.name} description={project.description || 'Delivery workspace'} action={<Button variant="outline" onClick={() => onNavigate('/projects')}>Back to projects</Button>} /><div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-cyan-300">{project.slug}</p><h2 className="mt-2 text-2xl font-semibold">Project workspace</h2></div><div className="flex gap-2"><Badge tone={statusTone(project.status)}>{project.status}</Badge><Badge>{project.deliveryStage.replace(/_/g, ' ')}</Badge></div></div><div className="mt-8 grid gap-4 sm:grid-cols-2"><div className="rounded-xl border border-slate-800 p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Lifecycle</p><p className="mt-2 text-sm text-slate-100">Implementation → Deployment → Observation → Stabilization → Documentation → Handover</p></div><div className="rounded-xl border border-slate-800 p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Access</p><p className="mt-2 text-sm text-slate-100">Organization membership plus project role</p></div></div></Card><Card><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Project members</h2><p className="mt-1 text-sm text-slate-400">{memberships.length} assigned members</p></div><button className="bw-focus rounded-lg p-2 text-cyan-300" aria-label="Open project members" onClick={() => onNavigate(`/projects/${project.id}/members`)}><Users size={19} /></button></div>{canManage ? <form onSubmit={addMember} className="mt-5 space-y-3"><label className="block"><span className="mb-2 block text-sm font-medium text-slate-200">Organization member</span><select className={fieldClass} value={memberUser} onChange={(event) => setMemberUser(event.target.value)}><option value="">Choose a member</option>{data.memberships.filter((item) => item.status === 'ACTIVE').map((item) => <option key={item.userId} value={item.userId}>{item.userId === data.selectedOrganization?.ownerId ? 'Organization owner' : item.userId}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-medium text-slate-200">Project role</span><select className={fieldClass} value={memberRole} onChange={(event) => setMemberRole(event.target.value as ProjectRole)}><option value="PROJECT_MANAGER">PROJECT_MANAGER</option><option value="CONTRIBUTOR">CONTRIBUTOR</option><option value="VIEWER">VIEWER</option></select></label><Button type="submit">Add member <Plus size={16} /></Button></form> : null}{error ? <div className="mt-4"><Alert title="Project member request failed" tone="danger">{error}</Alert></div> : null}<div className="mt-5 space-y-2">{memberships.map((membership) => <div key={membership.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-3"><div><p className="text-sm text-slate-100">{membership.userId}</p><div className="mt-1 flex gap-2"><Badge tone={roleTone(membership.role)}>{membership.role}</Badge><Badge tone={statusTone(membership.status)}>{membership.status}</Badge></div></div>{canManage ? <div className="flex gap-2"><select className={`${fieldClass} w-auto`} value={membership.role} onChange={(event) => changeMember(membership, event.target.value as ProjectRole, membership.status)}><option value="PROJECT_MANAGER">PROJECT_MANAGER</option><option value="CONTRIBUTOR">CONTRIBUTOR</option><option value="VIEWER">VIEWER</option></select><select className={`${fieldClass} w-auto`} value={membership.status} onChange={(event) => changeMember(membership, membership.role, event.target.value as ProjectMembership['status'])}><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option><option value="REMOVED">REMOVED</option></select>{membership.status !== 'REMOVED' ? <button className="bw-focus rounded px-2 py-1 text-xs text-rose-300" onClick={async () => { const result = await removeProjectMember(membership.id); if (result.error) setError(result.error.message); else await loadMembers(); }}>Remove</button> : null}</div> : null}</div>)}</div></Card></div><ProjectServicesPanel project={project} canManage={canManage} /></>;
+  return <><PageHeader title={project.name} description={project.description || 'Delivery workspace'} action={<Button variant="outline" onClick={() => onNavigate('/projects')}>Back to projects</Button>} /><div className="grid max-w-5xl gap-6 [&>*]:min-w-0"><ProjectServicesPanel project={project} canManage={canManage} /><Card><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">People in this project</h2><p className="mt-1 text-sm text-soft">{memberships.length} {memberships.length === 1 ? 'person' : 'people'}</p></div><button className="bw-focus rounded-lg p-2 text-brand" aria-label="Open project members" onClick={() => onNavigate(`/projects/${project.id}/members`)}><Users size={19} /></button></div>{canManage ? <form onSubmit={addMember} className="mt-5 space-y-3"><label className="block"><span className="mb-2 block text-sm font-medium">Organization member</span><select className={fieldClass} value={memberUser} onChange={(event) => setMemberUser(event.target.value)}><option value="">Choose a member</option>{data.memberships.filter((item) => item.status === 'ACTIVE').map((item) => <option key={item.userId} value={item.userId}>{item.userId === data.selectedOrganization?.ownerId ? 'Organization owner' : item.userId}</option>)}</select></label><label className="block"><span className="mb-2 block text-sm font-medium">Project role</span><select className={fieldClass} value={memberRole} onChange={(event) => setMemberRole(event.target.value as ProjectRole)}><option value="PROJECT_MANAGER">Project manager</option><option value="CONTRIBUTOR">Contributor</option><option value="VIEWER">Viewer</option></select></label><Button type="submit">Add member <Plus size={16} /></Button></form> : null}{error ? <div className="mt-4"><Alert title="Project member request failed" tone="danger">{error}</Alert></div> : null}<div className="mt-5 space-y-2">{memberships.map((membership) => <div key={membership.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-3"><div><p className="break-all text-sm">{membership.userId}</p><div className="mt-1 flex gap-2"><Badge tone={roleTone(membership.role)}>{membership.role}</Badge><Badge tone={statusTone(membership.status)}>{membership.status}</Badge></div></div>{canManage ? <div className="flex flex-wrap gap-2"><select aria-label="Role" className={selectClass} value={membership.role} onChange={(event) => changeMember(membership, event.target.value as ProjectRole, membership.status)}><option value="PROJECT_MANAGER">Project manager</option><option value="CONTRIBUTOR">Contributor</option><option value="VIEWER">Viewer</option></select><select aria-label="Status" className={selectClass} value={membership.status} onChange={(event) => changeMember(membership, membership.role, event.target.value as ProjectMembership['status'])}><option value="ACTIVE">Active</option><option value="SUSPENDED">Suspended</option><option value="REMOVED">Removed</option></select>{membership.status !== 'REMOVED' ? <button className="bw-focus rounded px-2 py-1 text-sm text-risk" onClick={async () => { const result = await removeProjectMember(membership.id); if (result.error) setError(result.error.message); else await loadMembers(); }}>Remove</button> : null}</div> : null}</div>)}</div></Card></div></>;
 }
 
 function PlatformContent({ route, data, onNavigate }: { route: RouteState; data: PlatformData; onNavigate: (target: string) => void }) {
@@ -750,7 +609,7 @@ function PlatformContent({ route, data, onNavigate }: { route: RouteState; data:
   if (route.page === 'agreements' || route.page === 'agreement') return <CommercialRecordsPage data={data} onNavigate={onNavigate} kind="agreement" resourceId={route.resourceId} />;
   if (route.page === 'project' || route.page === 'project-members') {
     const project = data.projects.find((item) => item.id === route.resourceId);
-    return project ? <ProjectDetail project={project} data={data} onNavigate={onNavigate} /> : <ErrorState title="Project not found" message="This project is unavailable or you do not have access." />;
+    return project ? <ProjectDetail project={project} data={data} onNavigate={onNavigate} /> : <ErrorState title="Project not found" message="It does not exist, or you do not have access." />;
   }
   return <ProfilePage onNavigate={onNavigate} />;
 }
@@ -807,7 +666,7 @@ export default function PlatformApp({ route, onNavigate }: PlatformAppProps) {
     if (!isLoading && !user) onNavigate('/login');
   }, [isLoading, user, onNavigate]);
 
-  if (isLoading || !user) return <div className="min-h-screen bg-[#080d18] px-5 py-20 text-center text-slate-300">Loading secure workspace…</div>;
+  if (isLoading || !user) return <div className="min-h-screen bg-paper px-5 py-20 text-center">Loading secure workspace…</div>;
   if (loading) return <PlatformShell active={route.path} onNavigate={onNavigate}><Container><LoadingState label="Loading your workspace…" /></Container></PlatformShell>;
   if (loadError && !organizations.length) return <PlatformShell active={route.path} onNavigate={onNavigate}><Container><ErrorState title="Workspace unavailable" message={loadError} /></Container></PlatformShell>;
   return <PlatformShell active={route.path} onNavigate={onNavigate}><PlatformContent route={route} data={data} onNavigate={onNavigate} /></PlatformShell>;

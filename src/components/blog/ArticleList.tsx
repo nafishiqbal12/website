@@ -5,15 +5,15 @@ type ArticleListProps = { posts: Post[]; onNavigate: (target: string) => void; h
 
 export function ArticleList({ posts, onNavigate, heading: Heading = 'h2' }: ArticleListProps) {
   return (
-    <ul className="mt-8 divide-y divide-slate-800 border-y border-slate-800">
+    <ul className="mt-8 divide-y divide-line border-y border-line">
       {posts.map((post) => (
         <li key={post.slug} className="grid gap-2 py-7 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
           <PostMeta post={post} />
           <div className="max-w-2xl">
             <Heading className="text-xl font-semibold leading-snug sm:text-2xl">
-              <Link href={`/blog/${post.slug}`} targetPath={`/blog/${post.slug}`} onNavigate={onNavigate} className="text-slate-50 hover:text-cyan-200">{post.title}</Link>
+              <Link href={`/blog/${post.slug}`} targetPath={`/blog/${post.slug}`} onNavigate={onNavigate} className="hover:underline">{post.title}</Link>
             </Heading>
-            <p className="mt-2 leading-7 text-slate-300">{post.description}</p>
+            <p className="mt-2 leading-7">{post.description}</p>
           </div>
         </li>
       ))}
@@ -23,10 +23,10 @@ export function ArticleList({ posts, onNavigate, heading: Heading = 'h2' }: Arti
 
 function PostMeta({ post }: { post: Post }) {
   return (
-    <p className="flex flex-wrap gap-x-3 text-sm leading-7 text-slate-400 md:block">
+    <p className="flex flex-wrap gap-x-3 text-sm leading-7 text-soft md:block">
       <time dateTime={post.publishedAt} className="block">{formatPostDate(post.publishedAt)}</time>
       <span className="block">{post.readingMinutes} min read</span>
-      <span className="block text-cyan-200">{post.tags[0]}</span>
+      <span className="block text-brand">{post.tags[0]}</span>
     </p>
   );
 }

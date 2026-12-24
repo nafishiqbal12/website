@@ -10,5 +10,5 @@ export { Container } from './Container';
 export { Grid } from './Grid';
 export { Alert } from './Alert';
 export { Modal } from './Modal';
-export { TextField, TextAreaField } from './Field';
+export { TextField, SelectField, TextAreaField } from './Field';
 export { LoadingState, EmptyState, ErrorState } from './StateViews';

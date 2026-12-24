@@ -2,10 +2,6 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import Home from '../modules/home/HomePage';
-import BuildPage from '../pages/BuildPage';
-import AutomatePage from '../pages/AutomatePage';
-import OperatePage from '../pages/OperatePage';
-import GrowPage from '../pages/GrowPage';
 import PricingPage from '../pages/PricingPage';
 import InquiryPage from '../pages/InquiryPage';
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '../pages/AuthPages';
@@ -16,11 +12,13 @@ import BlogPostNotFound from '../pages/BlogPostNotFound';
 import { getSeoForRoute } from './seoConfig';
 import {
   SITE_URL,
+  type PageKey,
   type RouteState,
   resolveNavigationTarget,
   getRouteFromPath,
   getNavPage,
 } from './routeConfig';
+const ServicePage = lazy(() => import('../modules/services/ServicePage'));
 const DocsPage = lazy(() => import('../modules/docs/DocsPage'));
 const NotFound = lazy(() => import('../pages/NotFound'));
 const ScanPage = lazy(() => import('../modules/watch/ScanPage'));
@@ -29,6 +27,11 @@ const BlogPostPage = lazy(() => import('../pages/BlogPost') as Promise<{ default
 const BlogTag = lazy(() => import('../pages/BlogTag') as Promise<{ default: ComponentType<{ tag: string; onNavigate: (target: string) => void }> }>);
 const CaseStudies = lazy(() => import('../pages/CaseStudies') as Promise<{ default: ComponentType<{ onNavigate: (target: string) => void }> }>);
 const CaseStudyPage = lazy(() => import('../pages/CaseStudyPage') as Promise<{ default: ComponentType<{ caseStudy: any; onNavigate: (target: string) => void }> }>);
+
+const APP_PAGES = new Set<PageKey>([
+  'profile', 'dashboard', 'organizations', 'organization', 'organization-members', 'organization-invitations',
+  'projects', 'project', 'project-members', 'proposals', 'proposal', 'agreements', 'agreement',
+]);
 
 function upsertMeta(selector: string, attribute: 'name' | 'property', key: string, content: string) {
   let meta = document.head.querySelector<HTMLMetaElement>(selector);
@@ -306,13 +309,10 @@ export default function AppRouter() {
       case 'home':
         return <Home onNavigate={navigate} />;
       case 'build':
-        return <BuildPage onNavigate={navigate} />;
       case 'automate':
-        return <AutomatePage onNavigate={navigate} />;
       case 'operate':
-        return <OperatePage onNavigate={navigate} />;
       case 'grow':
-        return <GrowPage onNavigate={navigate} />;
+        return <ServicePage service={route.page} onNavigate={navigate} />;
       case 'docs':
         return <DocsPage path={route.path} onNavigate={navigate} />;
       case 'pricing':
@@ -335,20 +335,6 @@ export default function AppRouter() {
         return <PaymentResult kind="success" />;
       case 'payment-cancel':
         return <PaymentResult kind="cancel" />;
-      case 'profile':
-      case 'dashboard':
-      case 'organizations':
-      case 'organization':
-      case 'organization-members':
-      case 'organization-invitations':
-      case 'projects':
-      case 'project':
-      case 'project-members':
-      case 'proposals':
-      case 'proposal':
-      case 'agreements':
-      case 'agreement':
-        return <PlatformApp route={route} onNavigate={navigate} />;
       case 'cases':
         return <CaseStudies onNavigate={navigate} />;
       case 'case-study':
@@ -371,24 +357,18 @@ export default function AppRouter() {
     }
   };
 
-  // The new home page has its own light header and footer.
-  if (route.page === 'home') return <Home onNavigate={navigate} />;
-
-  const navPage = getNavPage(route.page);
+  // The client workspace has its own header and menu.
+  if (APP_PAGES.has(route.page)) return <PlatformApp route={route} onNavigate={navigate} />;
 
   return (
-    <div className="min-h-screen bg-[#0B0E14]">
-      <header>
-        <Navigation currentPage={navPage} onNavigate={navigate} />
-      </header>
-      <main role="main">
-        <Suspense fallback={<div className="py-20 text-center">Loading…</div>}>
+    <div className="flex min-h-screen flex-col">
+      <Navigation currentPage={getNavPage(route.page)} onNavigate={navigate} />
+      <main className="flex-1">
+        <Suspense fallback={<div className="min-h-[70vh]" role="status"><span className="sr-only">Loading</span></div>}>
           {renderPage()}
         </Suspense>
       </main>
-      <footer>
-        <Footer onNavigate={navigate} />
-      </footer>
+      <Footer onNavigate={navigate} />
     </div>
   );
 }

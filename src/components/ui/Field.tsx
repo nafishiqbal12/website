@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
 type BaseFieldProps = {
@@ -21,19 +21,19 @@ function FieldShell({
 }: BaseFieldProps & { children: React.ReactNode }) {
   return (
     <label className={cn('block', className)}>
-      <span className="mb-2 block text-sm font-medium text-slate-200">{label}</span>
+      <span className="mb-2 block font-semibold">{label}</span>
       {children}
       {error ? (
-        <span className="mt-2 block text-xs text-rose-300">{error}</span>
+        <span className="mt-2 block font-medium text-risk">{error}</span>
       ) : hint ? (
-        <span className="mt-2 block text-xs text-slate-400">{hint}</span>
+        <span className="mt-2 block text-[0.9375rem] text-soft">{hint}</span>
       ) : null}
     </label>
   );
 }
 
 const baseInputClass =
-  'w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+  'bw-focus block w-full min-h-12 rounded-md border-[1.5px] border-ink bg-sheet px-3.5 py-2.5 text-base placeholder:text-soft';
 
 export function TextField({ label, hint, error, className, ...props }: TextFieldProps) {
   return (
@@ -47,6 +47,14 @@ export function TextAreaField({ label, hint, error, className, rows = 4, ...prop
   return (
     <FieldShell label={label} hint={hint} error={error} className={className}>
       <textarea className={baseInputClass} rows={rows} {...props} />
+    </FieldShell>
+  );
+}
+
+export function SelectField({ label, hint, error, className, children, ...props }: BaseFieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <FieldShell label={label} hint={hint} error={error} className={className}>
+      <select className={baseInputClass} {...props}>{children}</select>
     </FieldShell>
   );
 }

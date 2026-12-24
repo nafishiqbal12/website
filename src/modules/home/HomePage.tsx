@@ -1,27 +1,16 @@
-import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
-import { ArrowRight, Menu, RotateCcw, X } from 'lucide-react';
-import '@fontsource-variable/archivo/wdth.css';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { normalizeAddress } from '../../../supabase/functions/_shared/scanner.ts';
-import { useAuth } from '../../lib/auth/useAuth';
 import { getAllPosts } from '../../lib/blog';
+import { Closing } from '../site/Closing';
+import { Go, type Navigate } from '../site/Go';
 import { ControlDemo } from './ControlDemo';
-import './home.css';
-
-type Navigate = (target: string) => void;
-
-const NAV = [
-  ['Scanner', '/scan'],
-  ['Services', '/docs/services'],
-  ['How we work', '/docs/lifecycle'],
-  ['Guides', '/blog'],
-  ['Docs', '/docs'],
-] as const;
 
 const SERVICES = [
-  { verb: 'Build', path: '/docs/services/build', text: 'We set up your cloud, access and release pipeline.', result: 'Any teammate can release, and roll back.' },
-  { verb: 'Automate', path: '/docs/services/automate', text: 'We take one repeated task and automate it, with limits.', result: 'A person still approves what cannot be undone.' },
-  { verb: 'Operate', path: '/docs/services/operate', text: 'We coordinate releases and incidents with your team.', result: 'Every change has a record and an owner.' },
-  { verb: 'Grow', path: '/docs/services/grow', text: 'We connect your content and community to the real product.', result: 'You say only what the product can do.' },
+  { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', result: 'Any teammate can release, and roll back.' },
+  { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', result: 'A person still approves what cannot be undone.' },
+  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', result: 'Every change has a record and an owner.' },
+  { verb: 'Grow', path: '/grow', text: 'We connect your content and community to the real product.', result: 'You say only what the product can do.' },
 ];
 
 const PHASES = [
@@ -40,21 +29,10 @@ const RELEASE_STEPS = [
   { name: 'Health check', note: 'Must pass before we keep it' },
 ];
 
-function Go({ to, onNavigate, className, children }: { to: string; onNavigate: Navigate; className?: string; children: ReactNode }) {
-  const follow = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    onNavigate(to);
-  };
-  return <a href={to} onClick={follow} className={className}>{children}</a>;
-}
-
 export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
   const guides = getAllPosts().slice(0, 3);
   return (
     <div className="hx">
-      <Header onNavigate={onNavigate} />
-      <main>
         <section className="hx-hero hx-wrap">
           <div>
             <h1>Know who can take over your smart contract</h1>
@@ -125,18 +103,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <Go to="/blog" onNavigate={onNavigate} className="hx-more">All guides <ArrowRight size={18} aria-hidden="true" /></Go>
         </section>
 
-        <section className="hx-cta" aria-labelledby="hx-cta">
-          <div className="hx-wrap">
-            <h2 id="hx-cta">What are you about to release?</h2>
-            <div>
-              <p>Tell us in a few lines. We reply with questions or a proposal. A request costs nothing.</p>
-              <button type="button" className="hx-button" onClick={() => onNavigate('/contact')}>Discuss your project</button>
-              <a href="mailto:hello@blockwavelab.com">hello@blockwavelab.com</a>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer onNavigate={onNavigate} />
+        <Closing title="What are you about to release?" onNavigate={onNavigate} />
     </div>
   );
 }
@@ -161,47 +128,5 @@ function ScanForm({ onNavigate }: { onNavigate: Navigate }) {
         {error ? 'Enter 0x followed by 40 characters.' : 'Free. No account and no wallet connection.'}
       </p>
     </form>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="hx-logo">
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" /><path d="M6 12q5-5 10 0t10 0M6 20q5-5 10 0t10 0" fill="none" stroke="var(--hx-accent)" strokeWidth="3" strokeLinecap="round" /></svg>
-      BlockWaveLab
-    </span>
-  );
-}
-
-function Header({ onNavigate }: { onNavigate: Navigate }) {
-  const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="hx-header">
-      <div className="hx-wrap">
-        <Go to="/" onNavigate={onNavigate}><Logo /></Go>
-        <button type="button" className="hx-menu" aria-expanded={open} aria-controls="hx-nav" onClick={() => setOpen(!open)}>{open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}<span className="sr-only">Menu</span></button>
-        <nav id="hx-nav" aria-label="Main" data-open={open}>
-          {NAV.map(([label, path]) => <Go key={path} to={path} onNavigate={onNavigate}>{label}</Go>)}
-          <Go to={user ? '/dashboard' : '/login'} onNavigate={onNavigate} className="hx-login">{user ? 'Dashboard' : 'Log in'}</Go>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-function Footer({ onNavigate }: { onNavigate: Navigate }) {
-  return (
-    <footer className="hx-footer">
-      <div className="hx-wrap">
-        <Logo />
-        <nav aria-label="Footer">
-          {NAV.map(([label, path]) => <Go key={path} to={path} onNavigate={onNavigate}>{label}</Go>)}
-          <a href="https://twitter.com/Blockwavelab" target="_blank" rel="noopener noreferrer">X</a>
-          <a href="https://t.me/Alex_TNH" target="_blank" rel="noopener noreferrer">Telegram</a>
-        </nav>
-        <p>© {new Date().getFullYear()} BlockWaveLab</p>
-      </div>
-    </footer>
   );
 }

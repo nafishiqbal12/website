@@ -9,20 +9,15 @@ export default function PaymentResult({ kind }: PaymentResultProps) {
   const isSuccessRedirect = kind === 'success';
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-24 text-center lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">Payment</p>
-      <h1 className="mt-4 text-3xl font-semibold text-slate-50">
-        {isSuccessRedirect ? 'Payment submitted' : 'Payment cancelled'}
-      </h1>
-      <p className="mx-auto mt-4 max-w-xl text-slate-400">
+    <section className="mx-auto w-[calc(100%-2.5rem)] max-w-2xl pb-28 pt-16">
+      <h1 className="text-4xl font-bold sm:text-5xl">{isSuccessRedirect ? 'We received your payment request' : 'Payment cancelled'}</h1>
+      <p className="mt-5 text-lg leading-8">
         {isSuccessRedirect
-          ? 'The provider redirect was received. Payment status is confirmed only after the trusted webhook reconciliation completes.'
-          : 'No payment settlement was created. You can return to the authenticated workspace and retry when ready.'}
+          ? 'Your project shows the payment as complete when our payment provider confirms it. This can take a few minutes.'
+          : 'You were not charged. You can try again from your project.'}
       </p>
-      {checkoutId ? <p className="mt-6 text-xs text-slate-500">Checkout reference: {checkoutId}</p> : null}
-      <Link className="mt-8 inline-flex" href={isSuccessRedirect ? '/dashboard' : '/dashboard'}>
-        Return to dashboard
-      </Link>
+      {checkoutId ? <p className="mt-4 break-all text-soft">Reference: {checkoutId}</p> : null}
+      <Link className="mt-8 inline-flex font-semibold" href="/dashboard">Go to your dashboard</Link>
     </section>
   );
 }
