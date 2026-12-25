@@ -12,6 +12,8 @@ export type DocBlock =
 
 export type DocGroup = 'Start here' | 'Tools' | 'Services' | 'Your workspace' | 'Help';
 
+const CONTACT_US = CONTACT_EMAIL ? `write to ${CONTACT_EMAIL}` : 'use the contact page';
+
 /** Blocks and rows that only make sense while client accounts are open. */
 const withAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? items : []);
 const withoutAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? [] : items);
@@ -364,7 +366,7 @@ export const DOC_PAGES: DocPage[] = [
         ],
       },
       { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
-      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, contact us at ${CONTACT_EMAIL}.` },
+      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, ${CONTACT_US}.` },
     ],
   }),
   ...withoutAccounts<DocPage>({
@@ -385,7 +387,7 @@ export const DOC_PAGES: DocPage[] = [
         ],
       },
       { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
-      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, or if payment details change, contact us at ${CONTACT_EMAIL} before you pay.` },
+      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, or if payment details change, ${CONTACT_US} before you pay.` },
     ],
   }),
   {
@@ -417,7 +419,7 @@ export const DOC_PAGES: DocPage[] = [
           ...withoutAccounts('Remove our access when a project ends.', 'Check the sender before you open a link or pay an invoice.'),
         ],
       },
-      { type: 'note', title: 'Report a security problem', text: `Email ${CONTACT_EMAIL} with the steps to reproduce it. Please do not test on accounts or data that are not yours.` },
+      { type: 'note', title: 'Report a security problem', text: `Please ${CONTACT_US} and tell us how to reproduce it. Please do not test on accounts or data that are not yours.` },
       { type: 'text', heading: 'Limits', text: 'No system is free of risk. We do not hold a security certification, and this page is not a security guarantee.' },
     ],
   },
@@ -506,13 +508,14 @@ export const DOC_PAGES: DocPage[] = [
         items: [
           ACCOUNTS_OPEN ? 'Supabase runs our database and login.' : 'Supabase runs the contract scanner.',
           ...withAccounts('Polar handles payments. We never see or store your full card number.'),
-          'Netlify delivers the website and stores the request form. It can see your IP address in its logs.',
+          'Cloudflare delivers the website. It can see your IP address in its logs.',
+          'Telegram delivers your request, and any crash report, to our team chat.',
           'A Base network provider receives the contract address you scan, but not who you are.',
         ],
       },
       { type: 'text', heading: 'What we do not do', text: 'We do not sell your data. We share it with others only when they provide a service listed above, when you ask us to, or when the law requires it.' },
       { type: 'text', heading: 'How long we keep it', text: ACCOUNTS_OPEN ? 'We keep account and project data while you have an account. We may keep payment and agreement records for longer when tax or other laws require it.' : 'We keep a request while we discuss it and for up to 12 months after our last message. We may keep payment and agreement records for longer when tax or other laws require it.' },
-      { type: 'text', heading: 'Your choices', text: `You can ask us for a copy of your data, a correction or a deletion. Write to ${CONTACT_EMAIL} from the email address you used with us.` },
+      { type: 'text', heading: 'Your choices', text: `You can ask us for a copy of your data, a correction or a deletion. To ask, ${CONTACT_US} and give the email address you used with us.` },
       { type: 'text', heading: 'Children', text: 'Our services are for businesses and adults. Do not send us a request if you are under 18.' },
       { type: 'text', heading: 'Changes', text: 'If we change this policy, we update the date at the top of this page.' },
     ],
@@ -542,7 +545,7 @@ export const DOC_PAGES: DocPage[] = [
       { type: 'text', heading: 'Availability', text: 'We work to keep the website running, but we do not promise that it is always available or free of errors.' },
       { type: 'text', heading: 'Our responsibility', text: 'As far as the law allows, we are not responsible for losses that come from using the free parts of this website, including the scanner. Nothing here limits rights that the law does not let us limit.' },
       ...withAccounts<DocBlock>({ type: 'text', heading: 'Closing an account', text: 'You can ask us to close your account at any time. We can suspend an account that breaks these terms.' }),
-      { type: 'text', heading: 'Changes and questions', text: `If we change these terms, we update the date at the top of this page. Questions: ${CONTACT_EMAIL}.` },
+      { type: 'text', heading: 'Changes and questions', text: `If we change these terms, we update the date at the top of this page. For questions, ${CONTACT_US}.` },
     ],
   },
 ];

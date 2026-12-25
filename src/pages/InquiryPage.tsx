@@ -35,7 +35,7 @@ export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
     <div className="hx hx-wrap">
       <div className="hx-page-head">
         <h1>Tell us what you are building</h1>
-        <p className="hx-lead">A few lines are enough. You can also write to <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a>.</p>
+        <p className="hx-lead">A few lines are enough.{CONTACT_EMAIL ? <> You can also write to <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a>.</> : null}</p>
       </div>
       <div className="hx-two hx-form-grid pb-28">
         {state === 'sent' ? (
@@ -57,11 +57,11 @@ export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
               <option value="Grow">Grow: content and community</option>
               <option value="More than one">More than one</option>
             </SelectField>
-            <TextAreaField label="Your project" name="details" maxLength={5000} value={fields.details} onChange={(event) => update({ details: event.target.value })} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
+            <TextAreaField label="Your project" name="details" maxLength={3000} value={fields.details} onChange={(event) => update({ details: event.target.value })} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
             {/* People never see this field. A program that fills it in is ignored. */}
             <div hidden><label>Leave this empty <input name="website" tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => update({ website: event.target.value })} /></label></div>
             <div>
-              {state === 'failed' ? <div role="alert" className="mb-4 font-semibold text-risk">We could not send it. Your text is still here. Try again, or <a className="underline underline-offset-4" href={mailLink}>send it by email</a>.</div> : null}
+              {state === 'failed' ? <div role="alert" className="mb-4 font-semibold text-risk">We could not send it. Your text is still here. {CONTACT_EMAIL ? <>Try again, or <a className="underline underline-offset-4" href={mailLink}>send it by email</a>.</> : 'Try again in a few minutes.'}</div> : null}
               <button type="submit" className="hx-button" aria-disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'}</button>
               <p className="mt-3 text-soft">We use this only to answer you. <Go to="/docs/privacy" onNavigate={onNavigate} className="underline underline-offset-4">Privacy policy</Go></p>
             </div>

@@ -1,0 +1,17 @@
+# Each public page is a file, made by scripts/generate-pages.mjs. Other addresses get 404.html.
+/cases /case-studies 301
+/login / 200
+/signup / 200
+/forgot-password / 200
+/reset-password / 200
+/profile / 200
+/dashboard / 200
+/organizations/* / 200
+/organizations / 200
+/projects/* / 200
+/projects / 200
+/proposals/* / 200
+/proposals / 200
+/agreements/* / 200
+/agreements / 200
+/payment/* / 200

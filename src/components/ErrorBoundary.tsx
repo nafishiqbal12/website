@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return (
       <main className="mx-auto w-[calc(100%-2.5rem)] max-w-2xl py-24" role="alert">
         <h1 className="text-4xl font-bold">Something broke on our side</h1>
-        <p className="mt-4 text-lg leading-8">Reload the page and try again. If it still fails, write to <a className="font-semibold underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+        <p className="mt-4 text-lg leading-8">Reload the page and try again.{CONTACT_EMAIL ? <> If it still fails, write to <a className="font-semibold underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</> : ' If it still fails, come back in a few minutes.'}</p>
         <div className="mt-8 flex flex-wrap items-center gap-6">
           <button type="button" className="hx-button" onClick={() => window.location.reload()}>Reload the page</button>
           <a className="font-semibold underline underline-offset-4" href="/">Go to the home page</a>

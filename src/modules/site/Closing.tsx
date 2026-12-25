@@ -10,7 +10,7 @@ export function Closing({ title, onNavigate }: { title: string; onNavigate: Navi
         <div>
           <p>Tell us in a few lines. We reply with questions or a proposal. A request costs nothing.</p>
           <button type="button" className="hx-button" onClick={() => onNavigate('/contact')}>Discuss your project</button>
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : null}
         </div>
       </div>
     </section>
