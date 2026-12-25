@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blockwavelab.com/sitemap.xml
+Sitemap: https://blockwavelab.pages.dev/sitemap.xml

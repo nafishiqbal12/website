@@ -1,5 +1,5 @@
 // Change the domain or the contact email here. The website, sitemap and share images all use these values.
-export const SITE_URL = 'https://blockwavelab.com';
+export const SITE_URL = 'https://blockwavelab.pages.dev';
 // Leave the email empty while no mailbox works. The website then points to the contact form instead.
 export const CONTACT_EMAIL = '';
 

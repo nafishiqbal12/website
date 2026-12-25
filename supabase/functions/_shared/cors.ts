@@ -1,5 +1,5 @@
 // Browser-callable functions must answer the CORS preflight and echo an allowed origin.
-const DEFAULT_ORIGINS = ['https://blockwavelab.com', 'https://www.blockwavelab.com', 'http://localhost:5173'];
+const DEFAULT_ORIGINS = ['https://blockwavelab.pages.dev', 'http://localhost:5173'];
 
 export function parseAllowedOrigins(value: string | undefined): string[] {
   const origins = (value ?? '').split(',').map((origin) => origin.trim()).filter(Boolean);

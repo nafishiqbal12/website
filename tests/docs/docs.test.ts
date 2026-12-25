@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SITE_URL } from '../../src/config/site.js';
 import { DOC_ALIASES, DOC_PAGES, PILLARS, resolveDoc, searchDocs } from '../../src/modules/docs/content';
 import { getRouteFromPath } from '../../src/routes/routeConfig';
 
@@ -34,8 +35,9 @@ describe('documentation', () => {
   it('is complete in the sitemap', () => {
     const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
     for (const path of ['/docs', '/docs/services', ...PILLARS.map((pillar) => pillar.path), ...DOC_PAGES.map((page) => page.path)]) {
-      expect(sitemap).toContain(`<loc>https://blockwavelab.com${path}</loc>`);
+      expect(sitemap).toContain(`<loc>${SITE_URL}${path}</loc>`);
     }
+    expect(fs.readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
   it('finds text inside pages and ranks titles first', () => {

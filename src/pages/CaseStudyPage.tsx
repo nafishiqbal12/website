@@ -1,4 +1,5 @@
 import SEO from '../lib/seo/SEO';
+import { SITE_URL } from '../config/site.js';
 import { generateCaseStudySchema } from '../lib/seo/schema';
 import { getRelatedCaseStudies, mapRelatedServices, type CaseStudy } from '../lib/caseStudies';
 
@@ -16,7 +17,7 @@ export default function CaseStudyPage({ caseStudy, onNavigate }: Props) {
       <SEO
         title={`${caseStudy.client} — ${caseStudy.title}`}
         description={caseStudy.summary}
-        canonical={`https://blockwavelab.com/case-studies/${caseStudy.slug}`}
+        canonical={`${SITE_URL}/case-studies/${caseStudy.slug}`}
         image={caseStudy.screenshots && caseStudy.screenshots[0]}
         type="article"
         publishedTime={caseStudy.publishedAt}

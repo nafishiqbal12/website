@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { SITE_URL } from '../../config/site.js';
 import { getOgImageAltText, resolveOgImageUrl } from '../../assets/og/routes';
 import { generateBlogPostingSchema, generateServiceSchema } from './schema';
 
@@ -18,7 +19,6 @@ type SEOProps = {
 };
 
 const SITE_NAME = 'BlockWaveLab';
-const SITE_URL = 'https://blockwavelab.com';
 
 function buildTitle(title?: string) {
   if (!title) return `${SITE_NAME} | AI Automation and DevOps Partner for Web3 Projects`;

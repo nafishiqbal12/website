@@ -1,5 +1,6 @@
+import { SITE_URL } from '../../config/site.js';
+
 const SITE_NAME = 'BlockWaveLab';
-const SITE_URL = 'https://blockwavelab.com';
 
 export type SchemaProps = {
   title?: string;
