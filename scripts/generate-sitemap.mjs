@@ -1,4 +1,4 @@
-import { SITE_URL } from '../src/config/site.js';
+import { ACCOUNTS_OPEN, SITE_URL } from '../src/config/site.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -12,6 +12,8 @@ const requiredPaths = [
   '/operate',
   '/grow',
   '/scan',
+  '/pricing',
+  '/contact',
   '/docs',
   '/docs/services',
   '/docs/services/build',
@@ -27,8 +29,7 @@ const requiredPaths = [
   '/docs/services/automate/automation-workflow-foundation',
   '/docs/services/operate/managed-release-operations',
   '/docs/services/grow/technical-readiness-trust-systems',
-  '/docs/account',
-  '/docs/projects',
+  ...(ACCOUNTS_OPEN ? ['/docs/account', '/docs/projects'] : []),
   '/docs/payments',
   '/docs/security',
   '/docs/faq',

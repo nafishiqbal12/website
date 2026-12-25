@@ -56,7 +56,7 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   },
   docs: {
     title: 'Documentation | BlockWaveLab',
-    description: 'How to work with us, use your workspace and check a smart contract.',
+    description: 'How to work with us and check a smart contract.',
     path: '/docs',
     keywords: TARGET_KEYWORDS,
   },

@@ -16,7 +16,63 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 
+# Each public page is a file, made by scripts/generate-pages.mjs. Other addresses get 404.html.
 [[redirects]]
-  from = "/*"
+  from = "/cases"
+  to = "/case-studies"
+  status = 301
+
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/signup"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/forgot-password"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/organizations/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/projects/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/proposals/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/agreements/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/payment/*"
   to = "/index.html"
   status = 200

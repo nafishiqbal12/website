@@ -6,13 +6,17 @@ import '@fontsource-variable/archivo/wdth.css';
 import './index.css';
 import './modules/site/site.css';
 import { AuthProvider } from './lib/auth/AuthProvider';
+import { ErrorBoundary, reloadOnMissingFile } from './components/ErrorBoundary';
+import { ACCOUNTS_OPEN } from './config/site.js';
+
+reloadOnMissingFile();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HelmetProvider>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <HelmetProvider>
+        {ACCOUNTS_OPEN ? <AuthProvider><App /></AuthProvider> : <App />}
+      </HelmetProvider>
+    </ErrorBoundary>
   </StrictMode>
 );

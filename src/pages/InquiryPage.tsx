@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { SelectField, TextAreaField, TextField } from '../components/ui';
 import { CONTACT_EMAIL } from '../config/site.js';
+import { sendForm } from '../lib/forms';
 import { Go, type Navigate } from '../modules/site/Go';
 
 const NEXT = [
@@ -9,17 +10,26 @@ const NEXT = [
   ['You decide', 'Nothing starts, and nothing is due, before you accept.'],
 ];
 
-export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
-  const [name, setName] = useState('');
-  const [service, setService] = useState('');
-  const [details, setDetails] = useState('');
+const EMPTY = { name: '', email: '', service: '', details: '', website: '' };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
+  const [fields, setFields] = useState(EMPTY);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const update = (change: Partial<typeof EMPTY>) => setFields((current) => ({ ...current, ...change }));
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const subject = `Project request from ${name}`;
-    const body = [`Name: ${name}`, `Service: ${service || 'Not sure yet'}`, '', details].join('\n');
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (state === 'sending') return;
+    setState('sending');
+    try {
+      await sendForm('project-request', { ...fields, service: fields.service || 'Not sure yet' });
+      setState('sent');
+    } catch {
+      setState('failed');
+    }
   };
+
+  const mailLink = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Project request from ${fields.name}`)}&body=${encodeURIComponent(`Service: ${fields.service || 'Not sure yet'}\n\n${fields.details}`)}`;
 
   return (
     <div className="hx hx-wrap">
@@ -28,22 +38,35 @@ export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
         <p className="hx-lead">A few lines are enough. You can also write to <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a>.</p>
       </div>
       <div className="hx-two hx-form-grid pb-28">
-        <form onSubmit={submit} className="hx-form" aria-label="Project request">
-          <TextField label="Your name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
-          <SelectField label="Service" name="service" value={service} onChange={(event) => setService(event.target.value)}>
-            <option value="">I am not sure yet</option>
-            <option value="Build">Build: cloud and releases</option>
-            <option value="Automate">Automate: routine work</option>
-            <option value="Operate">Operate: releases and incidents</option>
-            <option value="Grow">Grow: content and community</option>
-            <option value="More than one">More than one</option>
-          </SelectField>
-          <TextAreaField label="Your project" name="details" value={details} onChange={(event) => setDetails(event.target.value)} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
-          <div>
-            <button type="submit" className="hx-button">Open the email</button>
-            <p className="mt-3 text-soft">Your email app opens with this text. You check it and send it. This website does not store it.</p>
+        {state === 'sent' ? (
+          <div className="hx-form content-start" role="status">
+            <h2>We have your request</h2>
+            <p>We will answer at <strong className="break-all">{fields.email}</strong>. If you do not see a reply, check your spam folder.</p>
+            <div><button type="button" className="hx-button" onClick={() => { setFields(EMPTY); setState('idle'); }}>Send another request</button></div>
           </div>
-        </form>
+        ) : (
+          <form onSubmit={submit} className="hx-form" aria-label="Project request">
+            <TextField label="Your name" name="name" autoComplete="name" maxLength={100} value={fields.name} onChange={(event) => update({ name: event.target.value })} required />
+            <TextField label="Your email" name="email" type="email" autoComplete="email" maxLength={200} value={fields.email} onChange={(event) => update({ email: event.target.value })} required />
+            <SelectField label="Service" name="service" value={fields.service} onChange={(event) => update({ service: event.target.value })}>
+              <option value="">I am not sure yet</option>
+              <option value="Contract Control Check">Contract Control Check</option>
+              <option value="Build">Build: cloud and releases</option>
+              <option value="Automate">Automate: routine work</option>
+              <option value="Operate">Operate: releases and incidents</option>
+              <option value="Grow">Grow: content and community</option>
+              <option value="More than one">More than one</option>
+            </SelectField>
+            <TextAreaField label="Your project" name="details" maxLength={5000} value={fields.details} onChange={(event) => update({ details: event.target.value })} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
+            {/* People never see this field. A program that fills it in is ignored. */}
+            <div hidden><label>Leave this empty <input name="website" tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => update({ website: event.target.value })} /></label></div>
+            <div>
+              {state === 'failed' ? <div role="alert" className="mb-4 font-semibold text-risk">We could not send it. Your text is still here. Try again, or <a className="underline underline-offset-4" href={mailLink}>send it by email</a>.</div> : null}
+              <button type="submit" className="hx-button" aria-disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'}</button>
+              <p className="mt-3 text-soft">We use this only to answer you. <Go to="/docs/privacy" onNavigate={onNavigate} className="underline underline-offset-4">Privacy policy</Go></p>
+            </div>
+          </form>
+        )}
         <section aria-labelledby="contact-next">
           <h2 id="contact-next">What happens next</h2>
           <ol className="hx-next">{NEXT.map(([title, text]) => <li key={title}><strong>{title}</strong>{text}</li>)}</ol>

@@ -4,9 +4,7 @@ import Footer from '../components/Footer';
 import Home from '../modules/home/HomePage';
 import PricingPage from '../pages/PricingPage';
 import InquiryPage from '../pages/InquiryPage';
-import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from '../pages/AuthPages';
-import PaymentResult from '../pages/PaymentResult';
-import PlatformApp from '../pages/platform/PlatformApp';
+import { ACCOUNTS_OPEN } from '../config/site.js';
 import { getPostBySlug, type Post } from '../lib/blog';
 import BlogPostNotFound from '../pages/BlogPostNotFound';
 import { getSeoForRoute } from './seoConfig';
@@ -18,6 +16,13 @@ import {
   getRouteFromPath,
   getNavPage,
 } from './routeConfig';
+const LoginPage = lazy(() => import('../pages/AuthPages').then((page) => ({ default: page.LoginPage })));
+const SignupPage = lazy(() => import('../pages/AuthPages').then((page) => ({ default: page.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('../pages/AuthPages').then((page) => ({ default: page.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('../pages/AuthPages').then((page) => ({ default: page.ResetPasswordPage })));
+const PaymentResult = lazy(() => import('../pages/PaymentResult'));
+const PlatformApp = lazy(() => import('../pages/platform/PlatformApp'));
+const AccountsClosed = lazy(() => import('../pages/AccountsClosed'));
 const ServicePage = lazy(() => import('../modules/services/ServicePage'));
 const DocsPage = lazy(() => import('../modules/docs/DocsPage'));
 const NotFound = lazy(() => import('../pages/NotFound'));
@@ -33,6 +38,8 @@ const APP_PAGES = new Set<PageKey>([
   'profile', 'dashboard', 'organizations', 'organization', 'organization-members', 'organization-invitations',
   'projects', 'project', 'project-members', 'proposals', 'proposal', 'agreements', 'agreement',
 ]);
+
+const ACCOUNT_PAGES = new Set<PageKey>([...APP_PAGES, 'login', 'signup', 'forgot-password', 'reset-password', 'payment-success', 'payment-cancel']);
 
 function upsertMeta(selector: string, attribute: 'name' | 'property', key: string, content: string) {
   let meta = document.head.querySelector<HTMLMetaElement>(selector);
@@ -218,7 +225,7 @@ export default function AppRouter() {
       logo: `${SITE_URL}/favicon.svg`,
       sameAs: ['https://twitter.com/Blockwavelab', 'https://t.me/Alex_TNH'],
       description:
-        'BlockWaveLab is an AI automation and DevOps partner for Web3 projects.',
+        'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
     });
 
     upsertJsonLd('website', {
@@ -226,7 +233,7 @@ export default function AppRouter() {
       '@type': 'WebSite',
       name: 'BlockWaveLab',
       url: SITE_URL,
-      description: 'Build. Automate. Operate. Grow. AI automation and DevOps support for Web3 teams.',
+      description: 'DevOps for Web3 teams: safe releases, cloud setup on AWS, and contract control checks.',
     });
 
     if (route.page === 'home') {
@@ -306,6 +313,7 @@ export default function AppRouter() {
   }, [route, currentBlogPost, currentCaseStudy]);
 
   const renderPage = () => {
+    if (!ACCOUNTS_OPEN && ACCOUNT_PAGES.has(route.page)) return <AccountsClosed onNavigate={navigate} />;
     switch (route.page) {
       case 'home':
         return <Home onNavigate={navigate} />;
@@ -361,7 +369,9 @@ export default function AppRouter() {
   };
 
   // The client workspace has its own header and menu.
-  if (APP_PAGES.has(route.page)) return <PlatformApp route={route} onNavigate={navigate} />;
+  if (ACCOUNTS_OPEN && APP_PAGES.has(route.page)) {
+    return <Suspense fallback={<div className="min-h-screen" role="status"><span className="sr-only">Loading</span></div>}><PlatformApp route={route} onNavigate={navigate} /></Suspense>;
+  }
 
   return (
     <div className="flex min-h-screen flex-col">

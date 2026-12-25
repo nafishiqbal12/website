@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { ACCOUNTS_OPEN } from '../config/site.js';
 import { useAuth } from '../lib/auth/useAuth';
 import { Go, type Navigate } from '../modules/site/Go';
 import { Logo } from '../modules/site/Logo';
@@ -12,8 +13,12 @@ const LINKS = [
   { label: 'Docs', path: '/docs', pages: ['docs'] },
 ];
 
-export default function Navigation({ currentPage, onNavigate }: { currentPage: string; onNavigate: Navigate }) {
+function AccountLink({ onNavigate }: { onNavigate: Navigate }) {
   const { user } = useAuth();
+  return <Go to={user ? '/dashboard' : '/login'} onNavigate={onNavigate} className="hx-login">{user ? 'Dashboard' : 'Log in'}</Go>;
+}
+
+export default function Navigation({ currentPage, onNavigate }: { currentPage: string; onNavigate: Navigate }) {
   const [open, setOpen] = useState(false);
   const go: Navigate = (target) => {
     setOpen(false);
@@ -30,7 +35,7 @@ export default function Navigation({ currentPage, onNavigate }: { currentPage: s
         </button>
         <nav id="hx-nav" aria-label="Main" data-open={open}>
           {LINKS.map(({ label, path, pages }) => <Go key={path} to={path} onNavigate={go} current={pages.includes(currentPage)}>{label}</Go>)}
-          <Go to={user ? '/dashboard' : '/login'} onNavigate={go} className="hx-login">{user ? 'Dashboard' : 'Log in'}</Go>
+          {ACCOUNTS_OPEN ? <AccountLink onNavigate={go} /> : <Go to="/contact" onNavigate={go} className="hx-login">Contact</Go>}
         </nav>
       </div>
     </header>

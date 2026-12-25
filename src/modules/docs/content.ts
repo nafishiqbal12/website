@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from '../../config/site.js';
+import { ACCOUNTS_OPEN, CONTACT_EMAIL } from '../../config/site.js';
 
 export type DocBlock =
   | { type: 'text'; heading?: string; text: string }
@@ -12,6 +12,10 @@ export type DocBlock =
 
 export type DocGroup = 'Start here' | 'Tools' | 'Services' | 'Your workspace' | 'Help';
 
+/** Blocks and rows that only make sense while client accounts are open. */
+const withAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? items : []);
+const withoutAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? [] : items);
+
 export type DocPage = {
   path: string;
   title: string;
@@ -23,7 +27,7 @@ export type DocPage = {
   blocks: DocBlock[];
 };
 
-export const DOC_GROUPS: DocGroup[] = ['Start here', 'Tools', 'Services', 'Your workspace', 'Help'];
+export const DOC_GROUPS: DocGroup[] = ['Start here', 'Tools', 'Services', ...withAccounts<DocGroup>('Your workspace'), 'Help'];
 
 type ServiceInput = {
   path: string;
@@ -60,7 +64,28 @@ function servicePage(service: ServiceInput): DocPage {
 }
 
 export const DOC_PAGES: DocPage[] = [
-  {
+  ...withoutAccounts<DocPage>({
+    path: '/docs/getting-started',
+    title: 'Getting started',
+    summary: 'Send a request, read the proposal and decide. You do not need an account.',
+    group: 'Start here',
+    blocks: [
+      {
+        type: 'steps',
+        heading: 'Start a project',
+        items: [
+          { title: 'Send a request', text: 'Open the contact page and tell us what you are building, in a few lines.' },
+          { title: 'Answer our questions', text: 'We write to your email. Often one or two emails are enough.' },
+          { title: 'Review the proposal', text: 'It has the scope, a price for each service and the total. No payment is due before you accept it.' },
+          { title: 'Accept the agreement', text: 'It has the payment schedule and the other terms.' },
+        ],
+      },
+      { type: 'action', label: 'Send a request', target: '/contact' },
+      { type: 'note', title: 'Not sure where to begin?', text: 'Scan your contract first. It is free, and it shows who controls the contract.' },
+      { type: 'links', heading: 'Read next', paths: ['/docs/lifecycle', '/docs/client-guide', '/docs/services'] },
+    ],
+  }),
+  ...withAccounts<DocPage>({
     path: '/docs/getting-started',
     title: 'Getting started',
     summary: 'Create an account, set up a project and request your first service.',
@@ -80,7 +105,7 @@ export const DOC_PAGES: DocPage[] = [
       { type: 'note', title: 'Not sure which service fits?', text: 'You do not need an account to ask. Send us your project context from the contact page.' },
       { type: 'links', heading: 'Read next', paths: ['/docs/lifecycle', '/docs/client-guide', '/docs/services'] },
     ],
-  },
+  }),
   {
     path: '/docs/lifecycle',
     title: 'How a project works',
@@ -252,7 +277,7 @@ export const DOC_PAGES: DocPage[] = [
     acceptance: 'You have the findings and the workflow, and your team can use them.',
     after: 'Your team runs the workflow. Recurring work needs a separate scope.',
   }),
-  {
+  ...withAccounts<DocPage>({
     path: '/docs/account',
     title: 'Account and team',
     summary: 'Manage your login, your organization and the people in it.',
@@ -280,8 +305,8 @@ export const DOC_PAGES: DocPage[] = [
       },
       { type: 'text', heading: 'Reset your password', text: 'Select the reset link on the login page and enter your email. Open the link we send to set a new password.' },
     ],
-  },
-  {
+  }),
+  ...withAccounts<DocPage>({
     path: '/docs/projects',
     title: 'Projects',
     summary: 'Create a project, request services and follow the delivery.',
@@ -320,8 +345,8 @@ export const DOC_PAGES: DocPage[] = [
         ],
       },
     ],
-  },
-  {
+  }),
+  ...withAccounts<DocPage>({
     path: '/docs/payments',
     title: 'Pricing and payments',
     summary: 'You pay the amount in your accepted proposal. There is no charge for a request.',
@@ -341,7 +366,28 @@ export const DOC_PAGES: DocPage[] = [
       { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
       { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, contact us at ${CONTACT_EMAIL}.` },
     ],
-  },
+  }),
+  ...withoutAccounts<DocPage>({
+    path: '/docs/payments',
+    title: 'Pricing and payments',
+    summary: 'You pay the amount in your accepted proposal. There is no charge for a request.',
+    group: 'Help',
+    blocks: [
+      { type: 'text', heading: 'How we price work', text: 'The pricing page has fixed starting prices for small jobs. Your proposal has the final price for your scope. Project work and monthly service are priced separately.' },
+      {
+        type: 'steps',
+        heading: 'From proposal to start',
+        items: [
+          { title: 'Accept the proposal', text: 'It shows a price for each service and the total. Reply to our email to accept it.' },
+          { title: 'Accept the agreement', text: 'It has the payment schedule, the payment method and the other terms.' },
+          { title: 'Pay the invoice', text: 'We send it to the email in your agreement. The invoices together are never higher than the total you accepted.' },
+          { title: 'Wait for confirmation', text: 'We tell you when the payment arrives. Then we start the work.' },
+        ],
+      },
+      { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
+      { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, or if payment details change, contact us at ${CONTACT_EMAIL} before you pay.` },
+    ],
+  }),
   {
     path: '/docs/security',
     title: 'Security',
@@ -352,9 +398,10 @@ export const DOC_PAGES: DocPage[] = [
         type: 'list',
         heading: 'What we do',
         items: [
-          'Each organization is separate. The database checks membership on every request.',
-          'Automated tests check that one organization cannot read or change the data of another.',
-          'Important changes to members and projects are kept in an audit record.',
+          ...withAccounts('Each organization is separate. The database checks membership on every request.'),
+          ...withAccounts('Automated tests check that one organization cannot read or change the data of another.'),
+          ...withAccounts('Important changes to members and projects are kept in an audit record.'),
+          ...withoutAccounts('We ask for access through named accounts, with only the permissions the work needs.', 'We never ask for a private key or seed phrase.'),
           'Secret keys stay on the server and are never sent to your browser.',
           'The contract scanner only reads public blockchain data.',
         ],
@@ -363,10 +410,11 @@ export const DOC_PAGES: DocPage[] = [
         type: 'list',
         heading: 'What you can do',
         items: [
-          'Use a password that you do not use anywhere else.',
-          'Give the admin role only to people who need it.',
-          'Remove a teammate from the organization when they leave.',
+          ...withAccounts('Use a password that you do not use anywhere else.'),
+          ...withAccounts('Give the admin role only to people who need it.'),
+          ...withAccounts('Remove a teammate from the organization when they leave.'),
           'Keep contract ownership in a multisig, not in one wallet.',
+          ...withoutAccounts('Remove our access when a project ends.', 'Check the sender before you open a link or pay an invoice.'),
         ],
       },
       { type: 'note', title: 'Report a security problem', text: `Email ${CONTACT_EMAIL} with the steps to reproduce it. Please do not test on accounts or data that are not yours.` },
@@ -398,10 +446,10 @@ export const DOC_PAGES: DocPage[] = [
   {
     path: '/docs/troubleshooting',
     title: 'Troubleshooting',
-    summary: 'Fix common problems with login, projects, payments and the scanner.',
+    summary: ACCOUNTS_OPEN ? 'Fix common problems with login, projects, payments and the scanner.' : 'Fix common problems with the contract scanner.',
     group: 'Help',
     blocks: [
-      {
+      ...withAccounts<DocBlock>({
         type: 'table',
         heading: 'Login and workspace',
         columns: ['Problem', 'What to try'],
@@ -412,7 +460,8 @@ export const DOC_PAGES: DocPage[] = [
           ['My project slug is refused', 'Use lowercase letters, numbers and single hyphens, such as northstar-launch.'],
           ['I cannot see an organization', 'Ask its owner whether your membership is active, and check which email you logged in with.'],
         ],
-      },
+      }),
+
       {
         type: 'table',
         heading: 'Contract scanner',
@@ -441,29 +490,30 @@ export const DOC_PAGES: DocPage[] = [
         heading: 'What we store',
         columns: ['When you', 'We store', 'Why'],
         rows: [
-          ['Create an account', 'Your email, a protected form of your password, and the profile details you add', 'To log you in'],
-          ['Use the workspace', 'Your organization, projects, service requests, proposals, agreements, and a record of important changes', 'To do the work and to show who changed what'],
+          ...withAccounts(['Create an account', 'Your email, a protected form of your password, and the profile details you add', 'To log you in']),
+          ...withAccounts(['Use the workspace', 'Your organization, projects, service requests, proposals, agreements, and a record of important changes', 'To do the work and to show who changed what']),
           ['Pay', 'The amount, currency, status and payment reference', 'To match the payment to your project'],
           ['Scan a contract', 'A scrambled form of your IP address', 'To limit how many scans one person can run'],
-          ['Email us', 'Your message and email address', 'To answer you'],
+          ['Send a request or email us', 'Your name, email address, the service you choose and your message', 'To answer you'],
+          ['See a page crash', 'The error message, the page address and your browser version', 'To fix it'],
         ],
       },
       { type: 'text', heading: 'Contract scans', text: 'We do not save the address you scan in our database. The address becomes part of the page link, so you can share the result. The scrambled IP address is deleted when the scanner is next used after about 10 minutes.' },
-      { type: 'text', heading: 'Cookies', text: 'We use cookies only to keep you logged in. This website has no advertising or analytics trackers.' },
+      { type: 'text', heading: 'Cookies', text: ACCOUNTS_OPEN ? 'We use cookies only to keep you logged in. This website has no advertising or analytics trackers.' : 'We do not set cookies. This website has no advertising or analytics trackers.' },
       {
         type: 'list',
         heading: 'Who else handles your data',
         items: [
-          'Supabase runs our database and login.',
-          'Polar handles payments. We never see or store your full card number.',
-          'Our hosting provider delivers the website and can see your IP address in its logs.',
+          ACCOUNTS_OPEN ? 'Supabase runs our database and login.' : 'Supabase runs the contract scanner.',
+          ...withAccounts('Polar handles payments. We never see or store your full card number.'),
+          'Netlify delivers the website and stores the request form. It can see your IP address in its logs.',
           'A Base network provider receives the contract address you scan, but not who you are.',
         ],
       },
       { type: 'text', heading: 'What we do not do', text: 'We do not sell your data. We share it with others only when they provide a service listed above, when you ask us to, or when the law requires it.' },
-      { type: 'text', heading: 'How long we keep it', text: 'We keep account and project data while you have an account. We may keep payment and agreement records for longer when tax or other laws require it.' },
-      { type: 'text', heading: 'Your choices', text: `You can ask us for a copy of your data, a correction or a deletion. Write to ${CONTACT_EMAIL} from the email address of your account.` },
-      { type: 'text', heading: 'Children', text: 'Our services are for businesses and adults. Do not create an account if you are under 18.' },
+      { type: 'text', heading: 'How long we keep it', text: ACCOUNTS_OPEN ? 'We keep account and project data while you have an account. We may keep payment and agreement records for longer when tax or other laws require it.' : 'We keep a request while we discuss it and for up to 12 months after our last message. We may keep payment and agreement records for longer when tax or other laws require it.' },
+      { type: 'text', heading: 'Your choices', text: `You can ask us for a copy of your data, a correction or a deletion. Write to ${CONTACT_EMAIL} from the email address you used with us.` },
+      { type: 'text', heading: 'Children', text: 'Our services are for businesses and adults. Do not send us a request if you are under 18.' },
       { type: 'text', heading: 'Changes', text: 'If we change this policy, we update the date at the top of this page.' },
     ],
   },
@@ -471,11 +521,11 @@ export const DOC_PAGES: DocPage[] = [
     path: '/docs/terms',
     title: 'Terms of use',
     navTitle: 'Terms',
-    summary: 'The rules for this website, the scanner and your workspace. Last updated 25 December 2026.',
+    summary: 'The rules for this website and the scanner. Last updated 25 December 2026.',
     group: 'Help',
     blocks: [
-      { type: 'note', title: 'Paid work has its own agreement', text: 'These terms cover the website, the scanner and your account. If you buy a service, the agreement that you accept for it comes first where the two differ.' },
-      { type: 'text', heading: 'Your account', text: 'Give correct details and keep your password private. You are responsible for what happens in your account. Tell us quickly if someone else gets into it.' },
+      { type: 'note', title: 'Paid work has its own agreement', text: 'These terms cover the website and the scanner. If you buy a service, the agreement that you accept for it comes first where the two differ.' },
+      ...withAccounts<DocBlock>({ type: 'text', heading: 'Your account', text: 'Give correct details and keep your password private. You are responsible for what happens in your account. Tell us quickly if someone else gets into it.' }),
       {
         type: 'list',
         heading: 'You must not',
@@ -491,7 +541,7 @@ export const DOC_PAGES: DocPage[] = [
       { type: 'text', heading: 'Our content', text: 'You can read, link to and quote our guides with a link to the source. Do not copy a full guide or the website design without permission.' },
       { type: 'text', heading: 'Availability', text: 'We work to keep the website running, but we do not promise that it is always available or free of errors.' },
       { type: 'text', heading: 'Our responsibility', text: 'As far as the law allows, we are not responsible for losses that come from using the free parts of this website, including the scanner. Nothing here limits rights that the law does not let us limit.' },
-      { type: 'text', heading: 'Closing an account', text: 'You can ask us to close your account at any time. We can suspend an account that breaks these terms.' },
+      ...withAccounts<DocBlock>({ type: 'text', heading: 'Closing an account', text: 'You can ask us to close your account at any time. We can suspend an account that breaks these terms.' }),
       { type: 'text', heading: 'Changes and questions', text: `If we change these terms, we update the date at the top of this page. Questions: ${CONTACT_EMAIL}.` },
     ],
   },
@@ -500,7 +550,7 @@ export const DOC_PAGES: DocPage[] = [
 export const DOCS_HOME = {
   path: '/docs',
   title: 'BlockWaveLab documentation',
-  summary: 'Learn how to work with us, use your workspace and check a smart contract.',
+  summary: ACCOUNTS_OPEN ? 'Learn how to work with us, use your workspace and check a smart contract.' : 'Learn how to work with us and check a smart contract.',
 };
 
 export const SERVICES_HOME = {
@@ -518,7 +568,7 @@ export const PILLARS = [
 
 /** Addresses of pages that were merged. Old links keep working. */
 export const DOC_ALIASES: Record<string, string> = {
-  '/docs/platform': '/docs/account',
+  '/docs/platform': ACCOUNTS_OPEN ? '/docs/account' : '/docs/getting-started',
   '/docs/how-it-works': '/docs/lifecycle',
 };
 
