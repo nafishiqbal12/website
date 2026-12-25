@@ -1,17 +1,18 @@
-import type { ScanReport } from './scanner';
+import { createRpc, RpcUnavailable, scanContract, withFailover, type ScanReport } from './scanner';
 
 export type ScanOutcome = { ok: true; report: ScanReport } | { ok: false; message: string };
 
-/** functions/api/scan.ts answers this request. */
+/**
+ * Public Base nodes. The visitor's browser reads them directly: they limit each IP address, and the shared addresses
+ * of our host are always over that limit. A new node must also go in connect-src in public/_headers.
+ */
+export const BASE_NODES = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'];
+
 export async function requestScan(address: string, send: typeof fetch = fetch): Promise<ScanOutcome> {
-  const response = await send('/api/scan', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ address }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  // A host without the function can answer with a normal page, so the answer itself is checked.
-  const answer = await response.json().catch(() => null);
-  if (answer?.ok === true && answer.report) return { ok: true, report: answer.report };
-  return { ok: false, message: typeof answer?.message === 'string' ? answer.message : 'The scan did not finish. Try again soon.' };
+  try {
+    return { ok: true, report: await scanContract(withFailover(BASE_NODES.map((url) => createRpc(url, send))), address) };
+  } catch (error) {
+    if (error instanceof RpcUnavailable) return { ok: false, message: 'We could not read the Base network. Wait a minute and try again.' };
+    throw error;
+  }
 }

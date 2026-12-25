@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createRpc, normalizeAddress, RpcCallReverted, RpcUnavailable, scanContract, withFailover, type RpcRequest,
 } from '../../src/modules/watch/scanner';
 import { createLimit } from '../../functions/_lib/http';
-import { onRequestPost } from '../../functions/api/scan';
-import { requestScan } from '../../src/modules/watch/scanClient';
+import { BASE_NODES, requestScan } from '../../src/modules/watch/scanClient';
 import { parseAllowedOrigins, withCors } from '../../supabase/functions/_shared/cors.ts';
 
 const addr = (digit: string) => `0x${digit.repeat(40)}`;
@@ -118,14 +118,11 @@ describe('RPC client', () => {
   });
 });
 
-describe('scan handler', () => {
-  let visitors = 0;
-  const post = (body: unknown, { env = {}, ip = `10.1.0.${visitors += 1}`, origin = 'https://site.test' } = {}) =>
-    onRequestPost({ env, request: new Request('https://site.test/api/scan', { method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }) });
-  /** Plays the network: `down` lists the providers that do not answer. */
-  function mockNodes(down: string[] = []) {
+describe('scan in the browser', () => {
+  /** Plays the network: `down` lists the nodes that do not answer. */
+  function nodes(down: string[] = []) {
     const rpc = fakeRpc({ code: { [TARGET]: '0x60' } });
-    const send = vi.fn(async (url: string, options: RequestInit) => {
+    return vi.fn(async (url: string, options: RequestInit) => {
       if (down.includes(url)) return new Response('busy', { status: 429 });
       const body = JSON.parse(options.body as string);
       const answers = await Promise.all([body].flat().map(async ({ id, method, params }) => {
@@ -137,61 +134,36 @@ describe('scan handler', () => {
       }));
       return Response.json(Array.isArray(body) ? answers.reverse() : answers[0]);
     });
-    vi.stubGlobal('fetch', send);
-    return send;
   }
-  afterEach(() => { vi.unstubAllGlobals(); });
+  const scan = (send: ReturnType<typeof nodes>) => requestScan(TARGET, send as unknown as typeof fetch);
 
-  it('refuses other websites and bad addresses before it reads the network', async () => {
-    const send = mockNodes();
-    expect((await post({ address: TARGET }, { origin: 'https://evil.test' })).status).toBe(403);
-    for (const body of [null, {}, { address: 'nope' }, { address: TARGET, more: 'x'.repeat(2000) }]) expect((await post(body)).status).toBe(422);
-    expect(send).not.toHaveBeenCalled();
-    expect(normalizeAddress(` ${TARGET.toUpperCase().replace('0X', '0x')} `)).toBe(TARGET);
-  });
-
-  it('returns a report, and uses the private provider first when there is one', async () => {
-    const send = mockNodes();
-    const response = await post({ address: TARGET }, { env: { BASE_RPC_URL: 'https://private.test' } });
-    expect(await response.json()).toMatchObject({ ok: true, report: { address: TARGET } });
-    expect(new Set(send.mock.calls.map(([url]) => url))).toEqual(new Set(['https://private.test']));
-  });
-
-  it('moves to the next provider once, and sends few requests', async () => {
-    const send = mockNodes(['https://mainnet.base.org']);
-    expect((await post({ address: TARGET })).status).toBe(200);
-    expect(send.mock.calls.filter(([url]) => url === 'https://mainnet.base.org')).toHaveLength(1);
+  it('moves to the next node once, and sends few requests', async () => {
+    const send = nodes([BASE_NODES[0]]);
+    expect(await scan(send)).toMatchObject({ ok: true, report: { address: TARGET } });
+    expect(send.mock.calls.filter(([url]) => url === BASE_NODES[0])).toHaveLength(1);
     expect(send.mock.calls.length).toBeLessThan(6);
   });
 
-  it('says so when no provider answers', async () => {
-    mockNodes(['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base']);
-    const response = await post({ address: TARGET });
-    expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ ok: false, message: 'We could not read the Base network. Try again soon.' });
+  it('says so when no node answers', async () => {
+    expect(await scan(nodes(BASE_NODES))).toEqual({ ok: false, message: 'We could not read the Base network. Wait a minute and try again.' });
   });
 
-  it('allows ten scans a minute for one visitor', async () => {
-    mockNodes();
-    const codes = [];
-    for (let count = 0; count < 11; count += 1) codes.push((await post({ address: TARGET }, { ip: '192.0.2.9' })).status);
-    expect(codes).toEqual([...Array(10).fill(200), 429]);
-    expect((await post({ address: TARGET })).status).toBe(200);
+  it('is allowed to reach every node by the security headers', () => {
+    const allowed = fs.readFileSync('public/_headers', 'utf8').match(/connect-src ([^;]+)/)?.[1].split(' ');
+    for (const url of BASE_NODES) expect(allowed).toContain(new URL(url).origin);
   });
 
+  it('accepts only a full address', () => {
+    expect(normalizeAddress(` ${TARGET.toUpperCase().replace('0X', '0x')} `)).toBe(TARGET);
+    for (const value of [null, 'nope', `${TARGET}0`]) expect(normalizeAddress(value)).toBeNull();
+  });
+});
+
+describe('form limit', () => {
   it('limits everyone together, and starts again in the next window', () => {
     const allow = createLimit({ perVisitor: 2, total: 3, windowMs: 1000 });
     expect(['a', 'a', 'a', 'b', 'c'].map((key) => allow(key, 5000))).toEqual([true, true, false, true, false]);
     expect(allow('a', 6000)).toBe(true);
-  });
-});
-
-describe('scan request in the browser', () => {
-  const answer = (response: Response) => requestScan(TARGET, (async () => response) as typeof fetch);
-  it('shows the message of the server, and never treats a normal page as a result', async () => {
-    expect(await answer(Response.json({ ok: false, message: 'Too many scans.' }, { status: 429 }))).toEqual({ ok: false, message: 'Too many scans.' });
-    expect(await answer(new Response('<!doctype html>'))).toEqual({ ok: false, message: 'The scan did not finish. Try again soon.' });
-    expect((await answer(Response.json({ ok: true, report: { address: TARGET } }))).ok).toBe(true);
   });
 });
 
