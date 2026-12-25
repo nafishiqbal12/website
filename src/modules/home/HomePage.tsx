@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
-import { normalizeAddress } from '../../../supabase/functions/_shared/scanner.ts';
+import { normalizeAddress } from '../watch/scanner';
 import { getAllPosts } from '../../lib/blog';
 import { CONTROL_CHECK, priceText } from '../offers/offers';
 import { Closing } from '../site/Closing';

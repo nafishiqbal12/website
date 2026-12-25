@@ -1,21 +1,17 @@
-import type { ScanReport } from '../../../supabase/functions/_shared/scanner.ts';
-import { supabase } from '../../lib/supabase/client';
+import type { ScanReport } from './scanner';
 
 export type ScanOutcome = { ok: true; report: ScanReport } | { ok: false; message: string };
 
-const FALLBACK_MESSAGE = 'The scan did not finish. Try again soon.';
-
-export async function requestScan(address: string): Promise<ScanOutcome> {
-  if (!supabase) return { ok: false, message: 'The scanner is not connected in this environment.' };
-
-  const { data, error } = await supabase.functions.invoke('scan', { body: { address } });
-  if (!error && data?.ok) return { ok: true, report: data.report as ScanReport };
-
-  // Error responses carry a safe message in the body.
-  const response = (error as { context?: unknown } | null)?.context;
-  if (response instanceof Response) {
-    const body = await response.json().catch(() => null);
-    if (typeof body?.error?.message === 'string') return { ok: false, message: body.error.message };
-  }
-  return { ok: false, message: FALLBACK_MESSAGE };
+/** functions/api/scan.ts answers this request. */
+export async function requestScan(address: string, send: typeof fetch = fetch): Promise<ScanOutcome> {
+  const response = await send('/api/scan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ address }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  // A host without the function can answer with a normal page, so the answer itself is checked.
+  const answer = await response.json().catch(() => null);
+  if (answer?.ok === true && answer.report) return { ok: true, report: answer.report };
+  return { ok: false, message: typeof answer?.message === 'string' ? answer.message : 'The scan did not finish. Try again soon.' };
 }

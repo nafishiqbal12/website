@@ -202,22 +202,3 @@ describe('seller actions', () => {
     await expect(as('authenticated', STAFF, `select public.update_project($1, 'Changed', null, '{}'::jsonb)`, [aliceProject])).rejects.toThrow(/owner or admin/);
   });
 });
-
-describe('scan quota', () => {
-  const key = (digit: string) => digit.repeat(64);
-  it('is callable by the server only', async () => {
-    await expect(as('anon', null, `select public.consume_scan_quota($1)`, [key('1')])).rejects.toThrow(/permission denied/);
-    await expect(as('authenticated', ALICE, `select public.consume_scan_quota($1)`, [key('1')])).rejects.toThrow(/permission denied/);
-  });
-  it('stops one client and then everyone at the limits', async () => {
-    // One transaction keeps now() fixed, so the test cannot straddle a minute.
-    const results = await db.transaction(async (tx) => {
-      const allowed: boolean[] = [];
-      for (const client of ['1', '1', '1', '2', '3']) {
-        allowed.push((await tx.query<{ ok: boolean }>(`select public.consume_scan_quota($1, 2, 3) as ok`, [key(client)])).rows[0].ok);
-      }
-      return allowed;
-    });
-    expect(results).toEqual([true, true, false, true, false]);
-  });
-});

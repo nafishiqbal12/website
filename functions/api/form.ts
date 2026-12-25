@@ -1,6 +1,8 @@
 // Runs on Cloudflare at /api/form. It checks a website form and sends it to our Telegram chat.
 // Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as secrets in the Cloudflare dashboard. Never put them in this repository.
 
+import { createLimit, isSameOrigin, visitor } from '../_lib/http';
+
 type Env = { TELEGRAM_BOT_TOKEN?: string; TELEGRAM_CHAT_ID?: string };
 
 /** The longest text we accept for each field. Together they stay below Telegram's limit of 4,096 characters. */
@@ -10,24 +12,12 @@ export const FORMS: Record<string, Record<string, { max: number; required?: bool
 };
 
 const TITLES: Record<string, string> = { 'project-request': 'New project request', 'site-error': 'A page crashed' };
-const WINDOW_MS = 10 * 60_000;
-const MAX_PER_WINDOW = 5;
-const recent = new Map<string, number[]>();
-
-/** A simple brake for one visitor. Each Cloudflare server counts for itself, so this slows abuse but does not stop all of it. */
-function tooMany(key: string, now: number) {
-  if (recent.size > 5000) recent.clear();
-  const times = (recent.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (times.length >= MAX_PER_WINDOW) return true;
-  recent.set(key, [...times, now]);
-  return false;
-}
+const allow = createLimit({ perVisitor: 5, total: 50, windowMs: 10 * 60_000 });
 
 const reply = (status: number, result: string) => new Response(JSON.stringify({ result }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
-  // Other websites cannot send this form from a visitor's browser.
-  if (request.headers.get('Origin') !== new URL(request.url).origin) return reply(403, 'wrong origin');
+  if (!isSameOrigin(request)) return reply(403, 'wrong origin');
 
   let input: Record<string, unknown>;
   try {
@@ -59,7 +49,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     console.error('Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.');
     return reply(503, 'not ready');
   }
-  if (tooMany(`${name} ${request.headers.get('CF-Connecting-IP') ?? ''}`, Date.now())) return reply(429, 'too many');
+  if (!allow(`${name} ${visitor(request)}`)) return reply(429, 'too many');
 
   try {
     // No parse_mode: the text of a visitor is never read as formatting.

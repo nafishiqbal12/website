@@ -3,6 +3,8 @@
 
 export const BASE_CHAIN_ID = 8453;
 
+const BLOCKS_BEHIND = 3;
+
 const ZERO_ADDRESS = `0x${'0'.repeat(40)}`;
 
 const SLOTS = {
@@ -88,16 +90,18 @@ export function createRpc(url: string, fetchImpl: typeof fetch = fetch, timeoutM
   };
 }
 
-/** Tries each provider in turn. A revert is a real answer, so it does not trigger failover. */
+/** Uses the first provider until it fails, then stays with the next one. A revert is a real answer, so it does not trigger failover. */
 export function withFailover(providers: RpcRequest[]): RpcRequest {
+  let current = 0;
   return async (method, params) => {
-    let lastError: unknown = new RpcUnavailable('No RPC provider is configured.');
-    for (const provider of providers) {
+    let lastError: unknown = new RpcUnavailable('No RPC provider is available.');
+    for (let index = current; index < providers.length; index += 1) {
       try {
-        return await provider(method, params);
+        return await providers[index](method, params);
       } catch (error) {
         if (error instanceof RpcCallReverted) throw error;
         lastError = error;
+        current = Math.max(current, index + 1);
       }
     }
     throw lastError;
@@ -126,7 +130,10 @@ export async function scanContract(rpc: RpcRequest, address: string): Promise<Sc
   if (chainId !== BASE_CHAIN_ID) throw new RpcUnavailable('RPC is connected to the wrong chain.');
 
   // Every read uses the same block, so the report describes one moment.
-  const block = String(await rpc('eth_blockNumber', []));
+  // It is a few seconds old, because some nodes of a provider can be slightly behind.
+  const latest = Number(await rpc('eth_blockNumber', []));
+  if (!Number.isSafeInteger(latest) || latest < BLOCKS_BEHIND) throw new RpcUnavailable('RPC returned no block number.');
+  const block = `0x${(latest - BLOCKS_BEHIND).toString(16)}`;
 
   const call = async (to: string, data: string): Promise<string | null> => {
     try {

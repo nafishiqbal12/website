@@ -484,7 +484,7 @@ export const DOC_PAGES: DocPage[] = [
     path: '/docs/privacy',
     title: 'Privacy policy',
     navTitle: 'Privacy',
-    summary: 'What we store, why we need it, and how to have it deleted. Last updated 25 December 2026.',
+    summary: 'What we store, why we need it, and how to have it deleted. Last updated 26 December 2026.',
     group: 'Help',
     blocks: [
       {
@@ -495,20 +495,20 @@ export const DOC_PAGES: DocPage[] = [
           ...withAccounts(['Create an account', 'Your email, a protected form of your password, and the profile details you add', 'To log you in']),
           ...withAccounts(['Use the workspace', 'Your organization, projects, service requests, proposals, agreements, and a record of important changes', 'To do the work and to show who changed what']),
           ['Pay', 'The amount, currency, status and payment reference', 'To match the payment to your project'],
-          ['Scan a contract', 'A scrambled form of your IP address', 'To limit how many scans one person can run'],
+          ['Scan a contract or send a form', 'Your IP address, for a short time and in memory only', 'To limit how often one person can use them'],
           ['Send a request or email us', 'Your name, email address, the service you choose and your message', 'To answer you'],
           ['See a page crash', 'The error message, the page address and your browser version', 'To fix it'],
         ],
       },
-      { type: 'text', heading: 'Contract scans', text: 'We do not save the address you scan in our database. The address becomes part of the page link, so you can share the result. The scrambled IP address is deleted when the scanner is next used after about 10 minutes.' },
+      { type: 'text', heading: 'Contract scans', text: 'We do not save the address you scan. The address becomes part of the page link, so you can share the result.' },
       { type: 'text', heading: 'Cookies', text: ACCOUNTS_OPEN ? 'We use cookies only to keep you logged in. This website has no advertising or analytics trackers.' : 'We do not set cookies. This website has no advertising or analytics trackers.' },
       {
         type: 'list',
         heading: 'Who else handles your data',
         items: [
-          ACCOUNTS_OPEN ? 'Supabase runs our database and login.' : 'Supabase runs the contract scanner.',
+          ...withAccounts('Supabase runs our database and login.'),
           ...withAccounts('Polar handles payments. We never see or store your full card number.'),
-          'Cloudflare delivers the website. It can see your IP address in its logs.',
+          'Cloudflare delivers the website and runs the contract scanner. It can see your IP address in its logs.',
           'Telegram delivers your request, and any crash report, to our team chat.',
           'A Base network provider receives the contract address you scan, but not who you are.',
         ],

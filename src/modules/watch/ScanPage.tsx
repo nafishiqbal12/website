@@ -8,7 +8,7 @@ import {
   type FindingSeverity,
   type ProxyKind,
   type ScanReport,
-} from '../../../supabase/functions/_shared/scanner.ts';
+} from './scanner';
 import { requestScan, type ScanOutcome } from './scanClient';
 
 type ScanPageProps = { search: string; onNavigate: (target: string) => void };
