@@ -72,7 +72,7 @@ function settle(call: WaitingCall, answer: RpcAnswer | undefined) {
   if (answer?.error) {
     const callFailed = answer.error.code === 3 || /revert|invalid opcode|out of gas|stack underflow|bad jump/i.test(answer.error.message ?? '');
     if (call.method === 'eth_call' && callFailed) return call.reject(new RpcCallReverted('Call reverted.'));
-    return call.reject(new RpcUnavailable('RPC returned an error.'));
+    return call.reject(new RpcUnavailable(`code ${answer.error.code}: ${String(answer.error.message).slice(0, 80)}`));
   }
   if (answer?.result === undefined || answer.result === null) return call.reject(new RpcUnavailable('RPC returned no result.'));
   return call.resolve(answer.result);
@@ -86,6 +86,7 @@ export function createRpc(url: string, fetchImpl: typeof fetch = fetch, timeoutM
     const calls = waiting;
     waiting = [];
     const messages = calls.map(({ method, params }, id) => ({ jsonrpc: '2.0', id, method, params }));
+    let status = 'no answer';
     try {
       const response = await fetchImpl(url, {
         method: 'POST',
@@ -93,11 +94,13 @@ export function createRpc(url: string, fetchImpl: typeof fetch = fetch, timeoutM
         body: JSON.stringify(calls.length === 1 ? messages[0] : messages),
         signal: AbortSignal.timeout(timeoutMs),
       });
+      status = `HTTP ${response.status}`;
       const payload = (await response.json()) as RpcAnswer | RpcAnswer[] | null;
       // The answers of a batch can come in any order. One answer to a batch means that the node refused all of it.
       calls.forEach((call, id) => settle(call, Array.isArray(payload) ? payload.find((answer) => answer?.id === id) : calls.length === 1 ? payload ?? undefined : undefined));
-    } catch {
-      for (const call of calls) call.reject(new RpcUnavailable('RPC request failed.'));
+    } catch (error) {
+      const reason = `${status}, ${error instanceof Error ? error.name : 'error'}`;
+      for (const call of calls) call.reject(new RpcUnavailable(reason));
     }
   }
 
@@ -120,7 +123,7 @@ export function withFailover(providers: RpcRequest[]): RpcRequest {
         if (error instanceof RpcCallReverted) throw error;
         lastError = error;
         current = Math.max(current, index + 1);
-        console.warn(`Base provider ${index + 1} of ${providers.length} failed for ${method}.`);
+        console.warn(`Base provider ${index + 1} of ${providers.length} failed for ${method}: ${error instanceof Error ? error.message : 'unknown'}`);
       }
     }
     throw lastError;
