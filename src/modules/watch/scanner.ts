@@ -65,29 +65,47 @@ export function normalizeAddress(value: unknown): string | null {
   return /^0x[0-9a-fA-F]{40}$/.test(trimmed) ? trimmed.toLowerCase() : null;
 }
 
+type RpcAnswer = { id?: unknown; result?: unknown; error?: { code?: number; message?: string } };
+type WaitingCall = { method: string; params: unknown[]; resolve: (value: unknown) => void; reject: (error: Error) => void };
+
+function settle(call: WaitingCall, answer: RpcAnswer | undefined) {
+  if (answer?.error) {
+    const callFailed = answer.error.code === 3 || /revert|invalid opcode|out of gas|stack underflow|bad jump/i.test(answer.error.message ?? '');
+    if (call.method === 'eth_call' && callFailed) return call.reject(new RpcCallReverted('Call reverted.'));
+    return call.reject(new RpcUnavailable('RPC returned an error.'));
+  }
+  if (answer?.result === undefined || answer.result === null) return call.reject(new RpcUnavailable('RPC returned no result.'));
+  return call.resolve(answer.result);
+}
+
+/** Calls made at the same moment travel in one request, because public nodes refuse many requests at once. */
 export function createRpc(url: string, fetchImpl: typeof fetch = fetch, timeoutMs = 8000): RpcRequest {
-  return async (method, params) => {
-    let payload: { result?: unknown; error?: { code?: number; message?: string } };
+  let waiting: WaitingCall[] = [];
+
+  async function send() {
+    const calls = waiting;
+    waiting = [];
+    const messages = calls.map(({ method, params }, id) => ({ jsonrpc: '2.0', id, method, params }));
     try {
       const response = await fetchImpl(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        body: JSON.stringify(calls.length === 1 ? messages[0] : messages),
         signal: AbortSignal.timeout(timeoutMs),
       });
-      payload = await response.json();
+      const payload = (await response.json()) as RpcAnswer | RpcAnswer[] | null;
+      // The answers of a batch can come in any order. One answer to a batch means that the node refused all of it.
+      calls.forEach((call, id) => settle(call, Array.isArray(payload) ? payload.find((answer) => answer?.id === id) : calls.length === 1 ? payload ?? undefined : undefined));
     } catch {
-      throw new RpcUnavailable('RPC request failed.');
+      for (const call of calls) call.reject(new RpcUnavailable('RPC request failed.'));
     }
-    if (payload?.error) {
-      const message = payload.error.message ?? '';
-      const callFailed = payload.error.code === 3 || /revert|invalid opcode|out of gas|stack underflow|bad jump/i.test(message);
-      if (method === 'eth_call' && callFailed) throw new RpcCallReverted('Call reverted.');
-      throw new RpcUnavailable('RPC returned an error.');
-    }
-    if (payload?.result === undefined || payload.result === null) throw new RpcUnavailable('RPC returned no result.');
-    return payload.result;
-  };
+  }
+
+  return (method, params) =>
+    new Promise((resolve, reject) => {
+      if (waiting.length === 0) setTimeout(() => void send(), 0);
+      waiting.push({ method, params, resolve, reject });
+    });
 }
 
 /** Uses the first provider until it fails, then stays with the next one. A revert is a real answer, so it does not trigger failover. */
@@ -102,6 +120,7 @@ export function withFailover(providers: RpcRequest[]): RpcRequest {
         if (error instanceof RpcCallReverted) throw error;
         lastError = error;
         current = Math.max(current, index + 1);
+        console.warn(`Base provider ${index + 1} of ${providers.length} failed for ${method}.`);
       }
     }
     throw lastError;
@@ -126,12 +145,13 @@ function wordToNumber(value: string | null): number | null {
 }
 
 export async function scanContract(rpc: RpcRequest, address: string): Promise<ScanReport> {
-  const chainId = Number(await rpc('eth_chainId', []));
+  const [chain, newest] = await Promise.all([rpc('eth_chainId', []), rpc('eth_blockNumber', [])]);
+  const chainId = Number(chain);
   if (chainId !== BASE_CHAIN_ID) throw new RpcUnavailable('RPC is connected to the wrong chain.');
 
   // Every read uses the same block, so the report describes one moment.
   // It is a few seconds old, because some nodes of a provider can be slightly behind.
-  const latest = Number(await rpc('eth_blockNumber', []));
+  const latest = Number(newest);
   if (!Number.isSafeInteger(latest) || latest < BLOCKS_BEHIND) throw new RpcUnavailable('RPC returned no block number.');
   const block = `0x${(latest - BLOCKS_BEHIND).toString(16)}`;
 

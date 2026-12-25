@@ -99,6 +99,14 @@ describe('RPC client', () => {
     await expect(createRpc('http://x', reply({ error: { code: 3, message: 'execution reverted' } }))('eth_call', [])).rejects.toBeInstanceOf(RpcCallReverted);
     await expect(createRpc('http://x', reply({ error: { code: -32005, message: 'rate limit' } }))('eth_call', [])).rejects.toBeInstanceOf(RpcUnavailable);
   });
+  it('sends calls of the same moment together, and matches each answer by its id', async () => {
+    const send = vi.fn(async (_url: string, options: RequestInit) => Response.json(JSON.parse(options.body as string).map((call: { id: number; method: string }) => ({ id: call.id, result: call.method })).reverse()));
+    const rpc = createRpc('http://x', send as unknown as typeof fetch);
+    expect(await Promise.all([rpc('a', []), rpc('b', []), rpc('c', [])])).toEqual(['a', 'b', 'c']);
+    expect(send).toHaveBeenCalledTimes(1);
+    const refused = createRpc('http://x', reply({ error: { code: 31, message: 'batch too large' } }));
+    for (const result of await Promise.allSettled([refused('eth_call', []), refused('eth_call', [])])) expect(result).toMatchObject({ status: 'rejected', reason: expect.any(RpcUnavailable) });
+  });
   it('fails over on an outage but not on a revert', async () => {
     const down: RpcRequest = async () => { throw new RpcUnavailable(); };
     const revert: RpcRequest = async () => { throw new RpcCallReverted(); };
@@ -119,12 +127,15 @@ describe('scan handler', () => {
     const rpc = fakeRpc({ code: { [TARGET]: '0x60' } });
     const send = vi.fn(async (url: string, options: RequestInit) => {
       if (down.includes(url)) return new Response('busy', { status: 429 });
-      const { method, params } = JSON.parse(options.body as string);
-      try {
-        return Response.json({ result: await rpc(method, params) });
-      } catch {
-        return Response.json({ error: { code: 3, message: 'execution reverted' } });
-      }
+      const body = JSON.parse(options.body as string);
+      const answers = await Promise.all([body].flat().map(async ({ id, method, params }) => {
+        try {
+          return { id, result: await rpc(method, params) };
+        } catch {
+          return { id, error: { code: 3, message: 'execution reverted' } };
+        }
+      }));
+      return Response.json(Array.isArray(body) ? answers.reverse() : answers[0]);
     });
     vi.stubGlobal('fetch', send);
     return send;
@@ -146,15 +157,15 @@ describe('scan handler', () => {
     expect(new Set(send.mock.calls.map(([url]) => url))).toEqual(new Set(['https://private.test']));
   });
 
-  it('moves to the next provider once, and stays below the limit of 50 requests', async () => {
+  it('moves to the next provider once, and sends few requests', async () => {
     const send = mockNodes(['https://mainnet.base.org']);
     expect((await post({ address: TARGET })).status).toBe(200);
     expect(send.mock.calls.filter(([url]) => url === 'https://mainnet.base.org')).toHaveLength(1);
-    expect(send.mock.calls.length).toBeLessThan(25);
+    expect(send.mock.calls.length).toBeLessThan(6);
   });
 
   it('says so when no provider answers', async () => {
-    mockNodes(['https://mainnet.base.org', 'https://base-rpc.publicnode.com']);
+    mockNodes(['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base']);
     const response = await post({ address: TARGET });
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ ok: false, message: 'We could not read the Base network. Try again soon.' });

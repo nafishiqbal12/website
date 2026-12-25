@@ -5,7 +5,7 @@ import { createLimit, isSameOrigin, visitor } from '../_lib/http';
 
 type Env = { BASE_RPC_URL?: string };
 
-const PUBLIC_NODES = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'];
+const PUBLIC_NODES = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'];
 const allow = createLimit({ perVisitor: 10, total: 100, windowMs: 60_000 });
 
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -24,8 +24,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!address) return fail(422, 'Enter a valid address: 0x followed by 40 characters.');
   if (!allow(visitor(request))) return fail(429, 'Too many scans. Wait a minute and try again.');
 
-  // Two providers at most: Cloudflare allows 50 outside requests for each scan.
-  const providers = [env.BASE_RPC_URL, ...PUBLIC_NODES].filter((url): url is string => Boolean(url)).slice(0, 2);
+  const providers = [env.BASE_RPC_URL, ...PUBLIC_NODES].filter((url): url is string => Boolean(url));
   try {
     return reply(200, { ok: true, report: await scanContract(withFailover(providers.map((url) => createRpc(url))), address) });
   } catch (error) {
