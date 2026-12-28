@@ -6,7 +6,7 @@ import { CONTROL_CHECK, priceText } from '../offers/offers';
 import { Closing } from '../site/Closing';
 import { Go, type Navigate } from '../site/Go';
 import photo from '../site/nafish-iqbal.jpg';
-import { ControlDemo } from './ControlDemo';
+import { RealScan, USDC } from './RealScan';
 
 const SERVICES = [
   { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', price: 'From $600' },
@@ -14,6 +14,8 @@ const SERVICES = [
   { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', price: 'From $350' },
   { verb: 'Grow', path: '/grow', text: 'An optional extra: guides, updates and community answers.', price: 'From $99 a month' },
 ];
+
+const TOOLS = ['Base', 'AWS', 'Terraform', 'GitHub Actions', 'Docker'];
 
 const RELEASE_STEPS = [
   { name: 'Push to main', note: 'Only this branch can deploy' },
@@ -27,13 +29,23 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
   const guides = getAllPosts().slice(0, 3);
   return (
     <div className="hx">
-        <section className="hx-hero hx-wrap">
-          <div>
-            <h1>Know who can take over your smart contract</h1>
-            <p className="hx-lead">Paste a contract address on Base. We show who owns it and whether its code can change.</p>
-            <ScanForm onNavigate={onNavigate} />
+        <div className="hx-top">
+          <section className="hx-hero hx-wrap">
+            <div>
+              <p className="hx-eyebrow">Free contract scanner + DevOps for Web3 teams</p>
+              <h1>Know who can take over your smart contract</h1>
+              <p className="hx-lead">Paste a contract address on Base. We show who owns it and whether its code can change. Then we help you fix it.</p>
+              <ScanForm onNavigate={onNavigate} />
+            </div>
+            <RealScan onNavigate={onNavigate} />
+          </section>
+        </div>
+
+        <section className="hx-tools" aria-labelledby="hx-tools">
+          <div className="hx-wrap">
+            <h2 id="hx-tools">Tools we work with</h2>
+            <ul>{TOOLS.map((tool) => <li key={tool}>{tool}</li>)}</ul>
           </div>
-          <ControlDemo />
         </section>
 
         <section className="hx-wrap hx-section hx-check" aria-labelledby="hx-check">
@@ -95,7 +107,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
             <h2 id="hx-person">Talk to the person who does the work</h2>
             <p>I am Nafish Iqbal, a DevOps and cloud engineer in Dhaka. I lead the technical work at BlockWaveLab. I came to DevOps from telecom and networking, so I look for a problem from the network up.</p>
             <p>BlockWaveLab started as a Web3 marketing agency. Today the team does mostly DevOps, and we still help with content and community when a client asks.</p>
-            <p>We are new to client DevOps work. That is why our first jobs are small, have a fixed price, and leave you with something you can check.</p>
+            <p>Your first job with us is small and has a fixed price. You can check everything we deliver before you commit to more.</p>
             <div className="hx-actions">
               <a href="https://www.linkedin.com/in/nafishiqbal12" target="_blank" rel="noopener noreferrer">LinkedIn</a>
               <a href="https://github.com/nafishiqbal12" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -137,6 +149,7 @@ function ScanForm({ onNavigate }: { onNavigate: Navigate }) {
       <p id="hx-address-note" role={error ? 'alert' : undefined} data-error={error}>
         {error ? 'Enter 0x followed by 40 characters.' : 'Free. No account and no wallet connection.'}
       </p>
+      <Go to={`/scan?address=${USDC}`} onNavigate={onNavigate}>No address? Try it with USDC</Go>
     </form>
   );
 }

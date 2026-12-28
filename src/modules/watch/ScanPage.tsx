@@ -9,6 +9,7 @@ import {
   type ProxyKind,
   type ScanReport,
 } from './scanner';
+import { ControlDemo } from '../home/ControlDemo';
 import { requestScan, type ScanOutcome } from './scanClient';
 
 type ScanPageProps = { search: string; onNavigate: (target: string) => void };
@@ -111,6 +112,11 @@ export default function ScanPage({ search, onNavigate }: ScanPageProps) {
           {outcome && !outcome.ok ? <Alert tone="danger" title="Scan not completed">{outcome.message}</Alert> : null}
           {outcome?.ok ? <ScanResult report={outcome.report} onNavigate={onNavigate} /> : null}
         </div>
+
+        <section className="hx mt-16" aria-labelledby="scan-demo">
+          <h2 id="scan-demo" className="mb-6">Why the owner matters</h2>
+          <ControlDemo />
+        </section>
       </Container>
     </PageShell>
   );

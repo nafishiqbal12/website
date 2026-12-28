@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { ACCOUNTS_OPEN } from '../config/site.js';
 import { useAuth } from '../lib/auth/useAuth';
+import { CONTROL_CHECK, priceText } from '../modules/offers/offers';
 import { Go, type Navigate } from '../modules/site/Go';
 import { Logo } from '../modules/site/Logo';
 
@@ -26,16 +27,18 @@ export default function Navigation({ currentPage, onNavigate }: { currentPage: s
   };
 
   return (
-    <header className="hx-header">
+    <header className="hx-header" data-dark={currentPage === 'home'}>
       <div className="hx-wrap">
         <Go to="/" onNavigate={go}><Logo /></Go>
+        <Go to="/contact" onNavigate={go} className="hx-order">Order a check<span>, {priceText(CONTROL_CHECK)}</span></Go>
         <button type="button" className="hx-menu" aria-expanded={open} aria-controls="hx-nav" onClick={() => setOpen(!open)}>
           {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           <span className="sr-only">Menu</span>
         </button>
         <nav id="hx-nav" aria-label="Main" data-open={open}>
           {LINKS.map(({ label, path, pages }) => <Go key={path} to={path} onNavigate={go} current={pages.includes(currentPage)}>{label}</Go>)}
-          {ACCOUNTS_OPEN ? <AccountLink onNavigate={go} /> : <Go to="/contact" onNavigate={go} className="hx-login">Contact</Go>}
+          <Go to="/contact" onNavigate={go} current={currentPage === 'contact'}>Contact</Go>
+          {ACCOUNTS_OPEN ? <AccountLink onNavigate={go} /> : null}
         </nav>
       </div>
     </header>
