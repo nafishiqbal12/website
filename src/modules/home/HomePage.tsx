@@ -7,6 +7,7 @@ import { SERVICE_KEYS, SERVICES } from '../services/services';
 import { Closing } from '../site/Closing';
 import { Go, type Navigate } from '../site/Go';
 import photo from '../site/nafish-iqbal.jpg';
+import { Film } from './Film';
 import { RealScan, USDC } from './RealScan';
 
 const TOOLS = ['Base', 'AWS', 'Terraform', 'GitHub Actions', 'Docker'];
@@ -40,6 +41,14 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
             <h2 id="hx-tools">Tools we work with</h2>
             <ul>{TOOLS.map((tool) => <li key={tool}>{tool}</li>)}</ul>
           </div>
+        </section>
+
+        <section className="hx-wrap hx-section" aria-labelledby="hx-film">
+          <div className="hx-intro">
+            <h2 id="hx-film">Understand it in two minutes</h2>
+            <p>For founders and managers. No technical words: the risk, our four services, what you get from each one and how you get your money back.</p>
+          </div>
+          <Film />
         </section>
 
         <section className="hx-wrap hx-section hx-check" aria-labelledby="hx-check">

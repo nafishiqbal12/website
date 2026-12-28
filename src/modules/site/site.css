@@ -60,6 +60,14 @@
 .hx-tools .hx-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2.75rem; padding-block: 1.5rem; }
 .hx .hx-tools h2 { font-size: 1.0625rem; font-weight: 500; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; color: var(--hx-soft); }
 .hx-tools ul { display: flex; flex-wrap: wrap; gap: 0.35rem 2.75rem; font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.01em; }
+.hx-film { position: relative; overflow: hidden; border-radius: 10px; background: var(--hx-ink); }
+.hx-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.hx-film > button { position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr; align-content: end; align-items: center; column-gap: 1.25rem; width: 100%; padding: clamp(0.9rem, 3vw, 2.5rem); text-align: left; color: #fff; }
+.hx-film > button:focus-visible { outline-offset: -4px; outline-color: var(--hx-accent); }
+.hx-film > button span { display: grid; place-items: center; grid-row: span 2; width: clamp(3.25rem, 7vw, 5.5rem); height: clamp(3.25rem, 7vw, 5.5rem); padding-left: 4px; border-radius: 50%; background: var(--hx-accent); color: var(--hx-on-accent); transition: transform 0.2s; }
+.hx-film > button:hover span { transform: scale(1.08); }
+.hx-film > button strong { align-self: end; font-size: clamp(1.125rem, 2.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.2; }
+.hx-film > button small { align-self: start; font-size: 0.9375rem; }
 .hx-scan { margin-top: 2.25rem; max-width: 36rem; }
 .hx-scan label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
 .hx-scan > div { display: flex; gap: 0.6rem; }
@@ -294,7 +302,15 @@
   .hx-top .hx-hero { padding-top: 0.75rem; }
   .hx-top .hx-eyebrow { margin-bottom: 0.75rem; font-size: 0.9375rem; }
   .hx-top .hx-lead { margin-top: 1rem; }
-  .hx-top .hx-scan { margin-top: 1.35rem; }
+  .hx-top .hx-film { position: relative; overflow: hidden; border-radius: 10px; background: var(--hx-ink); }
+.hx-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.hx-film > button { position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr; align-content: end; align-items: center; column-gap: 1.25rem; width: 100%; padding: clamp(0.9rem, 3vw, 2.5rem); text-align: left; color: #fff; }
+.hx-film > button:focus-visible { outline-offset: -4px; outline-color: var(--hx-accent); }
+.hx-film > button span { display: grid; place-items: center; grid-row: span 2; width: clamp(3.25rem, 7vw, 5.5rem); height: clamp(3.25rem, 7vw, 5.5rem); padding-left: 4px; border-radius: 50%; background: var(--hx-accent); color: var(--hx-on-accent); transition: transform 0.2s; }
+.hx-film > button:hover span { transform: scale(1.08); }
+.hx-film > button strong { align-self: end; font-size: clamp(1.125rem, 2.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.2; }
+.hx-film > button small { align-self: start; font-size: 0.9375rem; }
+.hx-scan { margin-top: 1.35rem; }
   .hx-tools ul { gap: 0.35rem 1.5rem; }
   .hx-scan > div { flex-direction: column; }
   .hx-scan input { flex: none; }

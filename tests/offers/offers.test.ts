@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DOC_PAGES } from '../../src/modules/docs/content';
-import { OFFERS, offersFor, PLANS, planRequest } from '../../src/modules/offers/offers';
+import { money, OFFERS, offersFor, PLANS, planRequest } from '../../src/modules/offers/offers';
 import { SERVICE_KEYS, SERVICES } from '../../src/modules/services/services';
 import { LOCAL_RATE, MARKET, MONTHLY_MARKET } from './market';
 
@@ -39,6 +39,15 @@ describe('offers', () => {
 
   it('sends service names that the form accepts', () => {
     for (const value of [...OFFERS.map((offer) => offer.name), ...PLANS.map(planRequest)]) expect(value.length).toBeLessThanOrEqual(60);
+  });
+
+  it('says the same prices in the film', () => {
+    const film = fs.readFileSync('video/film.ts', 'utf8');
+    for (const plan of PLANS) expect(film).toContain(`['${plan.name}', '${money(plan.price)}', '${plan.hours} hours']`);
+    expect(film).toContain(`Full refund up to ${PLANS[0].refundHours}, ${PLANS[1].refundHours} or ${PLANS[2].refundHours} hours`);
+    expect(film).toContain(`text('${money(OFFERS[0].from)}'`);
+    // Cloudflare Pages refuses larger files.
+    expect(fs.statSync('public/film/blockwavelab.mp4').size).toBeLessThan(25 * 1024 * 1024);
   });
 
   it('refunds a plan only while a small part of its hours is used', () => {
