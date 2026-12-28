@@ -327,7 +327,7 @@ export default function AppRouter() {
       case 'pricing':
         return <PricingPage onNavigate={navigate} />;
       case 'contact':
-        return <InquiryPage onNavigate={navigate} />;
+        return <InquiryPage key={route.search} search={route.search ?? window.location.search} onNavigate={navigate} />;
       case 'not-found':
         return <NotFound onNavigate={navigate} />;
       case 'sample-report':

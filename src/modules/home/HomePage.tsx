@@ -10,9 +10,9 @@ import { ControlDemo } from './ControlDemo';
 
 const SERVICES = [
   { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', price: 'From $600' },
-  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', price: 'From $250 a month' },
+  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', price: 'From $99 a month' },
   { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', price: 'From $350' },
-  { verb: 'Grow', path: '/grow', text: 'An optional extra: guides, updates and community answers.', price: 'From $250 a month' },
+  { verb: 'Grow', path: '/grow', text: 'An optional extra: guides, updates and community answers.', price: 'From $99 a month' },
 ];
 
 const RELEASE_STEPS = [
@@ -55,7 +55,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
         <section className="hx-wrap hx-section" aria-labelledby="hx-services">
           <div className="hx-intro">
             <h2 id="hx-services">Then we help you fix it</h2>
-            <p>Our main work is DevOps: cloud, releases and operations. You see a fixed price before we start.</p>
+            <p>Our main work is DevOps: cloud, releases and operations. You see the price before we start, and a monthly plan has a 7-day money-back guarantee.</p>
           </div>
           <ul className="hx-services">
             {SERVICES.map((service) => (

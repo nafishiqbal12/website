@@ -1,4 +1,5 @@
 import { ACCOUNTS_OPEN, CONTACT_EMAIL } from '../../config/site.js';
+import { PLANS } from '../offers/offers';
 
 export type DocBlock =
   | { type: 'text'; heading?: string; text: string }
@@ -17,6 +18,24 @@ const CONTACT_US = CONTACT_EMAIL ? `write to ${CONTACT_EMAIL}` : 'use the contac
 /** Blocks and rows that only make sense while client accounts are open. */
 const withAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? items : []);
 const withoutAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? [] : items);
+
+const [STARTER, PRO, SCALE] = PLANS;
+
+/** The refund rules. The payments page and the terms show the same text. */
+const REFUNDS: DocBlock[] = [
+  {
+    type: 'table',
+    heading: 'Money back',
+    columns: ['You bought', 'When you get your money back'],
+    rows: [
+      ['A monthly plan', `Ask within 7 days of your first payment. You get a full refund if we used no more than ${STARTER.refundHours} hour on Starter, ${PRO.refundHours} on Pro or ${SCALE.refundHours} on Scale. If we used more, you get back the hours that are left.`],
+      ['A project', 'You pay 30% in advance. If you do not like the work of the first 7 days, tell us and we refund that advance.'],
+      ['A Contract Control Check', 'If the report does not show who controls your contract, we refund the full $150.'],
+    ],
+  },
+  { type: 'text', heading: 'Limits of the plan refund', text: `It covers the first month only, and each company can use it once. One hour is worth the plan price divided by its hours. For example, if we used 4 of the ${PRO.hours} hours on Pro, you get back ${PRO.hours - 4} hours, which is $${((PRO.price / PRO.hours) * (PRO.hours - 4)).toFixed(0)}.` },
+  { type: 'text', heading: 'Cancel a plan', text: 'You can cancel at any time. You do not pay for the next month.' },
+];
 
 export type DocPage = {
   path: string;
@@ -210,7 +229,7 @@ export const DOC_PAGES: DocPage[] = [
           'Anything about contracts on other networks. Only Base is supported.',
         ],
       },
-      { type: 'text', heading: 'Limits', text: 'The scanner uses free public Base nodes, which limit how often you can read them. If a scan does not finish, wait a minute, then try again.' },
+      { type: 'text', heading: 'Limits', text: 'We set no limit on scans. The scanner uses free public Base nodes, and they can slow you down if you scan very often. If a scan does not finish, wait a minute, then try again.' },
       { type: 'note', title: 'The scanner never asks for your wallet', text: 'It does not need a wallet connection, a signature, a private key or a seed phrase. If a page with our name asks for one, close it.' },
     ],
   },
@@ -354,7 +373,7 @@ export const DOC_PAGES: DocPage[] = [
     summary: 'You pay the amount in your accepted proposal. There is no charge for a request.',
     group: 'Your workspace',
     blocks: [
-      { type: 'text', heading: 'How we price work', text: 'The pricing page has fixed starting prices for small jobs. Your proposal has the final price for your scope. Project work and monthly service are priced separately.' },
+      { type: 'text', heading: 'How we price work', text: 'You can choose a monthly plan with a number of hours, or one-time work with one price. The pricing page has both. Your proposal has the final price for your scope.' },
       {
         type: 'steps',
         heading: 'From proposal to start',
@@ -365,7 +384,8 @@ export const DOC_PAGES: DocPage[] = [
           { title: 'Wait for confirmation', text: 'We match the payment to your project. Then we activate the work.' },
         ],
       },
-      { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
+      ...REFUNDS,
+      { type: 'text', heading: 'Taxes', text: 'They are in your agreement. Read it before you accept, and ask us if anything is unclear.' },
       { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, ${CONTACT_US}.` },
     ],
   }),
@@ -375,18 +395,19 @@ export const DOC_PAGES: DocPage[] = [
     summary: 'You pay the amount in your accepted proposal. There is no charge for a request.',
     group: 'Help',
     blocks: [
-      { type: 'text', heading: 'How we price work', text: 'The pricing page has fixed starting prices for small jobs. Your proposal has the final price for your scope. Project work and monthly service are priced separately.' },
+      { type: 'text', heading: 'How we price work', text: 'You can choose a monthly plan with a number of hours, or one-time work with one price. The pricing page has both. Your proposal has the final price for your scope.' },
       {
         type: 'steps',
         heading: 'From proposal to start',
         items: [
           { title: 'Accept the proposal', text: 'It shows a price for each service and the total. Reply to our email to accept it.' },
           { title: 'Accept the agreement', text: 'It has the payment schedule, the payment method and the other terms.' },
-          { title: 'Pay the invoice', text: 'We send it to the email in your agreement. The invoices together are never higher than the total you accepted.' },
+          { title: 'Pay the invoice', text: 'We send it to the email in your agreement. A plan is one invoice each month. For a project, the invoices together are never higher than the total you accepted.' },
           { title: 'Wait for confirmation', text: 'We tell you when the payment arrives. Then we start the work.' },
         ],
       },
-      { type: 'text', heading: 'Taxes, refunds and cancellation', text: 'These terms are in your agreement. Read them before you accept, and ask us if anything is unclear.' },
+      ...REFUNDS,
+      { type: 'text', heading: 'Taxes', text: 'They are in your agreement. Read it before you accept, and ask us if anything is unclear.' },
       { type: 'note', title: 'Check before you pay', text: `We never ask for payment to a personal wallet by chat or direct message. If you get such a message, or if payment details change, ${CONTACT_US} before you pay.` },
     ],
   }),
@@ -434,7 +455,8 @@ export const DOC_PAGES: DocPage[] = [
         type: 'questions',
         items: [
           { question: 'Do I pay when I request a service?', answer: 'No. A request starts a discussion. You pay only after you accept a proposal.' },
-          { question: 'How much does a project cost?', answer: 'A contract control check costs $150, and a release pipeline starts at $600. See the pricing page for the full list.' },
+          { question: 'How much does a project cost?', answer: `Monthly plans start at $${STARTER.price}. A contract control check costs $150, and a release pipeline starts at $600. See the pricing page for the full list.` },
+          { question: 'Can I get my money back?', answer: 'Yes. Your first month on a plan has a 7-day money-back guarantee. The pricing and payments page has the exact rules.' },
           { question: 'Does work start as soon as I pay?', answer: 'Not immediately. We first confirm the payment and check that we have the access and approvals we need.' },
           { question: 'Do you offer 24/7 support or an uptime guarantee?', answer: 'Not by default. Coverage and response times apply only if your agreement includes them.' },
           { question: 'Can your automation change my production system by itself?', answer: 'No. A person approves high-impact actions, and each workflow has written limits.' },
@@ -523,7 +545,7 @@ export const DOC_PAGES: DocPage[] = [
     path: '/docs/terms',
     title: 'Terms of use',
     navTitle: 'Terms',
-    summary: 'The rules for this website and the scanner. Last updated 25 December 2026.',
+    summary: 'The rules for this website, the scanner and refunds. Last updated 28 December 2026.',
     group: 'Help',
     blocks: [
       { type: 'note', title: 'Paid work has its own agreement', text: 'These terms cover the website and the scanner. If you buy a service, the agreement that you accept for it comes first where the two differ.' },
@@ -539,7 +561,8 @@ export const DOC_PAGES: DocPage[] = [
         ],
       },
       { type: 'text', heading: 'The contract scanner', text: 'The scanner reads public data and reports what it finds at that moment. It is not a security audit, financial advice or a recommendation to use a contract. It can miss risks. Check important results yourself.' },
-      { type: 'text', heading: 'Prices and payments', text: 'A request is free. You pay only the amounts in an agreement that you accepted. Refund and cancellation terms are in that agreement.' },
+      { type: 'text', heading: 'Prices and payments', text: 'A request is free. You pay only the amounts in an agreement that you accepted.' },
+      ...REFUNDS,
       { type: 'text', heading: 'Our content', text: 'You can read, link to and quote our guides with a link to the source. Do not copy a full guide or the website design without permission.' },
       { type: 'text', heading: 'Availability', text: 'We work to keep the website running, but we do not promise that it is always available or free of errors.' },
       { type: 'text', heading: 'Our responsibility', text: 'As far as the law allows, we are not responsible for losses that come from using the free parts of this website, including the scanner. Nothing here limits rights that the law does not let us limit.' },

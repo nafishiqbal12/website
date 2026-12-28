@@ -2,18 +2,22 @@ import { useState, type FormEvent } from 'react';
 import { SelectField, TextAreaField, TextField } from '../components/ui';
 import { CONTACT_EMAIL } from '../config/site.js';
 import { sendForm } from '../lib/forms';
+import { PLANS, planRequest } from '../modules/offers/offers';
 import { Go, type Navigate } from '../modules/site/Go';
 
 const NEXT = [
   ['We read it and ask questions', 'Often one or two emails are enough to understand the problem.'],
-  ['We send a proposal', 'It has the scope, a price for each service and the total.'],
+  ['We send a proposal', 'It has the scope and the price. For a plan, we agree on the first task.'],
   ['You decide', 'Nothing starts, and nothing is due, before you accept.'],
 ];
 
 const EMPTY = { name: '', email: '', service: '', details: '', website: '' };
 
-export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
-  const [fields, setFields] = useState(EMPTY);
+export default function InquiryPage({ search = '', onNavigate }: { search?: string; onNavigate: Navigate }) {
+  const [fields, setFields] = useState(() => {
+    const plan = PLANS.find((item) => item.id === new URLSearchParams(search).get('plan'));
+    return { ...EMPTY, service: plan ? planRequest(plan) : '' };
+  });
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const update = (change: Partial<typeof EMPTY>) => setFields((current) => ({ ...current, ...change }));
 
@@ -48,8 +52,9 @@ export default function InquiryPage({ onNavigate }: { onNavigate: Navigate }) {
           <form onSubmit={submit} className="hx-form" aria-label="Project request">
             <TextField label="Your name" name="name" autoComplete="name" maxLength={100} value={fields.name} onChange={(event) => update({ name: event.target.value })} required />
             <TextField label="Your email" name="email" type="email" autoComplete="email" maxLength={200} value={fields.email} onChange={(event) => update({ email: event.target.value })} required />
-            <SelectField label="Service" name="service" value={fields.service} onChange={(event) => update({ service: event.target.value })}>
+            <SelectField label="Service or plan" name="service" value={fields.service} onChange={(event) => update({ service: event.target.value })}>
               <option value="">I am not sure yet</option>
+              {PLANS.map((plan) => <option key={plan.id} value={planRequest(plan)}>{planRequest(plan)}</option>)}
               <option value="Contract Control Check">Contract Control Check</option>
               <option value="Build">Build: cloud and releases</option>
               <option value="Automate">Automate: routine work</option>

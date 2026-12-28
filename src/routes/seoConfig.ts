@@ -62,7 +62,7 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   },
   pricing: {
     title: 'Pricing | BlockWaveLab',
-    description: 'Fixed starting prices for DevOps work: contract control check from $150, release pipeline from $600, AWS setup from $1,200.',
+    description: 'Monthly DevOps plans from $99 with a 7-day money-back guarantee. One-time work: contract control check $150, release pipeline from $600.',
     path: '/pricing',
     keywords: TARGET_KEYWORDS,
   },
