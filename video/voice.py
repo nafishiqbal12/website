@@ -39,10 +39,17 @@ L=[
 ('h1',"Know who is in control, before a thief is.",None,.4),
 ('h2',"Start with a free scan.",None,3.8)]
 SR=24000;t=.9;out=[np.zeros(int(t*SR))];cue=[]
+# Letters a second. About 14 is calm and easy to follow; the voice reads about 18 by itself.
+CALM=14.0
+def say(text):
+    def once(speed):
+        a,_=k.create(text,voice='af_heart',speed=speed,lang='en-us')
+        nz=np.where(np.abs(a)>.008)[0];return a[max(0,nz[0]-400):nz[-1]+1500]
+    a=once(1.0);speed=float(np.clip(CALM/(len(text)/(len(a)/SR)),.72,.95))
+    return once(speed),speed
 for i,txt,sp,p in L:
-    a,sr=k.create(sp or txt,voice='af_heart',speed=1.0,lang='en-us')
-    nz=np.where(np.abs(a)>.008)[0];a=a[max(0,nz[0]-400):nz[-1]+1500]
+    a,speed=say(sp or txt);p=p*1.3+.12
     cue.append(dict(id=i,text=txt,s=round(t,3),e=round(t+len(a)/SR,3)));out+=[a,np.zeros(int(p*SR))];t+=len(a)/SR+int(p*SR)/SR
+    print(i,round(speed,2),'speed',round(len(sp or txt)/(len(a)/SR),1),'letters/s')
 v=np.concatenate(out);sf.write(OUT+'/voice.wav',v,SR);json.dump(dict(dur=round(len(v)/SR,3),cue=cue),open(OUT+'/cues.json','w'),indent=0)
-for c in cue:print(c['id'],c['s'],c['e'],c['text'])
 print(len(v)/SR,np.abs(v).max())

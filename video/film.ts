@@ -357,4 +357,14 @@ function frame(t: number, words = true) {
   const dark = Math.max(1 - t / 0.5, (t - end + 0.6) / 0.6);
   if (dark > 0) { g.fillStyle = `rgba(4,16,11,${cl(dark)})`; g.fillRect(0, 0, W, H); }
 }
-Object.assign(window, { setFilm: (data: { cue: Cue[]; dur: number }) => { cues = data.cue; (window as unknown as { filmLength: number }).filmLength = data.dur; }, frame });
+type Timing = { cue: Cue[]; dur: number };
+const marks = (data: Timing) => [0, ...data.cue.flatMap((cue) => [cue.s, cue.e]), data.dur];
+/** The scenes follow timing.json. The voice can be slower or faster, so its clock is translated to theirs. */
+let clock = (t: number) => t;
+function setFilm(voice: Timing, scenes: Timing) {
+  cues = scenes.cue;
+  (window as unknown as { filmLength: number }).filmLength = scenes.dur;
+  const from = marks(voice), to = marks(scenes);
+  clock = (t) => { let i = 1; while (i < from.length - 1 && t > from[i]) i += 1; return to[i - 1] + (cl((t - from[i - 1]) / (from[i] - from[i - 1])) * (to[i] - to[i - 1])); };
+}
+Object.assign(window, { setFilm, frame: (t: number, words = true) => frame(clock(t), words), sceneFrame: frame });

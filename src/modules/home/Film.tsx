@@ -20,7 +20,7 @@ export function Film() {
         <button type="button" onClick={play}>
           <span><Play size={28} fill="currentColor" aria-hidden="true" /></span>
           <strong>Watch the film</strong>
-          <small>1:55, with sound</small>
+          <small>2:33, with sound</small>
         </button>
       )}
     </div>

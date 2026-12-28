@@ -45,7 +45,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
 
         <section className="hx-wrap hx-section" aria-labelledby="hx-film">
           <div className="hx-intro">
-            <h2 id="hx-film">Understand it in two minutes</h2>
+            <h2 id="hx-film">Understand it in one short film</h2>
             <p>For founders and managers. No technical words: the risk, our four services, what you get from each one and how you get your money back.</p>
           </div>
           <Film />

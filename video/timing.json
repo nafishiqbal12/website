@@ -1,0 +1,209 @@
+{
+"dur": 115.12,
+"cue": [
+{
+"id": "a1",
+"text": "Your customers' money sits inside a smart contract.",
+"s": 0.9,
+"e": 3.88
+},
+{
+"id": "a2",
+"text": "Think of it as a safe. Somebody holds the key.",
+"s": 4.23,
+"e": 6.778
+},
+{
+"id": "b1",
+"text": "If one person holds the only key,",
+"s": 7.278,
+"e": 9.344
+},
+{
+"id": "b2",
+"text": "one stolen key can open everything.",
+"s": 9.394,
+"e": 11.575
+},
+{
+"id": "b3",
+"text": "So, do you know who holds yours?",
+"s": 12.575,
+"e": 14.29
+},
+{
+"id": "c1",
+"text": "BlockWaveLab shows you.",
+"s": 15.29,
+"e": 16.774
+},
+{
+"id": "c2",
+"text": "Paste your contract address. The scan is free.",
+"s": 17.124,
+"e": 19.734
+},
+{
+"id": "c3",
+"text": "In seconds, you see who is in control, and whether the code can change.",
+"s": 20.634,
+"e": 24.52
+},
+{
+"id": "c4",
+"text": "In this example, a single wallet holds the power. That is the risk.",
+"s": 25.02,
+"e": 28.977
+},
+{
+"id": "d1",
+"text": "We tell you what to fix first.",
+"s": 29.677,
+"e": 31.21
+},
+{
+"id": "d2",
+"text": "For example, share the control between three people.",
+"s": 31.56,
+"e": 34.35
+},
+{
+"id": "d4",
+"text": "Then one stolen key is not enough.",
+"s": 35.05,
+"e": 36.953
+},
+{
+"id": "k1",
+"text": "After that, we can help you in four ways.",
+"s": 38.053,
+"e": 40.177
+},
+{
+"id": "e1",
+"text": "One: Build. We make your updates safe.",
+"s": 41.077,
+"e": 43.131
+},
+{
+"id": "e2",
+"text": "Every new version is tested before your customers see it.",
+"s": 43.531,
+"e": 46.625
+},
+{
+"id": "e3",
+"text": "If something breaks, the last good version comes back.",
+"s": 47.225,
+"e": 50.085
+},
+{
+"id": "m1",
+"text": "Two: Automate. We take a task your team repeats every week, and it runs by itself.",
+"s": 51.585,
+"e": 56.533
+},
+{
+"id": "m2",
+"text": "When money is involved, a person still decides.",
+"s": 57.033,
+"e": 59.802
+},
+{
+"id": "m3",
+"text": "Your team gets its hours back.",
+"s": 60.302,
+"e": 61.946
+},
+{
+"id": "o1",
+"text": "Three: Operate. Every important release has a plan, and a person who approves it.",
+"s": 63.046,
+"e": 67.91
+},
+{
+"id": "o2",
+"text": "When someone asks what changed, the answer is written down.",
+"s": 68.51,
+"e": 71.693
+},
+{
+"id": "w1",
+"text": "Four: Grow. We write clear guides and answers for your users.",
+"s": 72.993,
+"e": 76.569
+},
+{
+"id": "w2",
+"text": "Every claim has proof, so people can check what you say.",
+"s": 77.069,
+"e": 80.016
+},
+{
+"id": "p1",
+"text": "Each service starts with a small check, for one hundred and fifty dollars.",
+"s": 81.316,
+"e": 85.168
+},
+{
+"id": "p2",
+"text": "Or choose a monthly plan.",
+"s": 85.868,
+"e": 87.277
+},
+{
+"id": "p3",
+"text": "Try it for seven days. If it is not right for you, ask for your money back.",
+"s": 88.277,
+"e": 92.592
+},
+{
+"id": "g1",
+"text": "Working with us is simple.",
+"s": 94.192,
+"e": 95.564
+},
+{
+"id": "g2",
+"text": "You tell us the problem.",
+"s": 95.864,
+"e": 97.05
+},
+{
+"id": "g3",
+"text": "You see the price before we start.",
+"s": 97.35,
+"e": 99.077
+},
+{
+"id": "g4",
+"text": "We do the work, and write everything down.",
+"s": 99.377,
+"e": 101.628
+},
+{
+"id": "g5",
+"text": "Then your team can run it without us.",
+"s": 101.928,
+"e": 103.781
+},
+{
+"id": "g6",
+"text": "And we never ask for your private key.",
+"s": 104.381,
+"e": 106.232
+},
+{
+"id": "h1",
+"text": "Know who is in control, before a thief is.",
+"s": 107.232,
+"e": 109.675
+},
+{
+"id": "h2",
+"text": "Start with a free scan.",
+"s": 110.075,
+"e": 111.32
+}
+]
+}
