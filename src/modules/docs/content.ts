@@ -1,5 +1,5 @@
 import { ACCOUNTS_OPEN, CONTACT_EMAIL } from '../../config/site.js';
-import { PLANS } from '../offers/offers';
+import { OFFERS, PLANS, priceText } from '../offers/offers';
 
 export type DocBlock =
   | { type: 'text'; heading?: string; text: string }
@@ -30,7 +30,7 @@ const REFUNDS: DocBlock[] = [
     rows: [
       ['A monthly plan', `Ask within 7 days of your first payment. You get a full refund if we used no more than ${STARTER.refundHours} hour on Starter, ${PRO.refundHours} on Pro or ${SCALE.refundHours} on Scale. If we used more, you get back the hours that are left.`],
       ['A project', 'You pay 30% in advance. If you do not like the work of the first 7 days, tell us and we refund that advance.'],
-      ['A Contract Control Check', 'If the report does not show who controls your contract, we refund the full $150.'],
+      ['A Contract Control Check', 'If the report does not show who controls your contract, we refund the full $150. The other checks follow the rule for projects.'],
     ],
   },
   { type: 'text', heading: 'Limits of the plan refund', text: `It covers the first month only, and each company can use it once. One hour is worth the plan price divided by its hours. For example, if we used 4 of the ${PRO.hours} hours on Pro, you get back ${PRO.hours - 4} hours, which is $${((PRO.price / PRO.hours) * (PRO.hours - 4)).toFixed(0)}.` },
@@ -455,7 +455,7 @@ export const DOC_PAGES: DocPage[] = [
         type: 'questions',
         items: [
           { question: 'Do I pay when I request a service?', answer: 'No. A request starts a discussion. You pay only after you accept a proposal.' },
-          { question: 'How much does a project cost?', answer: `Monthly plans start at $${STARTER.price}. A contract control check costs $150, and a release pipeline starts at $600. See the pricing page for the full list.` },
+          { question: 'How much does a project cost?', answer: `Every service starts with a $150 check. Larger jobs start at ${priceText(OFFERS.find((offer) => offer.id === 'guide')!)}, and monthly plans start at $${STARTER.price}. See the pricing page for the full list.` },
           { question: 'Can I get my money back?', answer: 'Yes. Your first month on a plan has a 7-day money-back guarantee. The pricing and payments page has the exact rules.' },
           { question: 'Does work start as soon as I pay?', answer: 'Not immediately. We first confirm the payment and check that we have the access and approvals we need.' },
           { question: 'Do you offer 24/7 support or an uptime guarantee?', answer: 'Not by default. Coverage and response times apply only if your agreement includes them.' },

@@ -22,7 +22,7 @@ export type SeoResolution = {
 const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   home: {
     title: 'BlockWaveLab | Know who can take over your smart contract',
-    description: 'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
+    description: 'Free contract scanner for Base, and a small team that builds, automates, operates and explains Web3 products.',
     path: '/',
     keywords: TARGET_KEYWORDS,
   },
@@ -62,7 +62,7 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   },
   pricing: {
     title: 'Pricing | BlockWaveLab',
-    description: 'Monthly DevOps plans from $99 with a 7-day money-back guarantee. One-time work: contract control check $150, release pipeline from $600.',
+    description: 'Four services that each start with a $150 check. Monthly plans from $150 with a 7-day money-back guarantee.',
     path: '/pricing',
     keywords: TARGET_KEYWORDS,
   },

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
-import { OFFERS, PLANS, priceText } from '../modules/offers/offers';
+import { fullPrice, money, offersFor, PLANS } from '../modules/offers/offers';
+import { SERVICE_KEYS, SERVICES } from '../modules/services/services';
 import { Closing } from '../modules/site/Closing';
 import { Go, type Navigate } from '../modules/site/Go';
 
@@ -20,7 +21,8 @@ const QUESTIONS = [
   { question: 'Can I cancel a plan?', answer: 'Yes, at any time. You do not pay for the next month.' },
   { question: 'What can I use the hours for?', answer: 'Any of our work: releases, fixes, automation, records, or content and community. You choose the task, and we tell you how many hours it needs before we start.' },
   { question: 'Why do some one-time prices say "from"?', answer: 'They cover the scope in the list, for one app. A larger scope costs more, and you see the final price in the proposal.' },
-  { question: 'Why are your prices low?', answer: 'We are new to client DevOps work and have few public references. Small jobs at a fair price let you test us first. Prices will go up as our references grow.' },
+  { question: 'How do you set your prices?', answer: 'We compare the published prices of small DevOps, automation and Web3 content providers with the rates in Bangladesh, where we work. Our price is about the middle. We checked it in December 2026.' },
+  { question: 'Why should I trust a new team?', answer: 'You do not have to. We are new to client DevOps work and have few public references. That is why every service starts with a $150 check, and why the first month of a plan has a money-back guarantee.' },
   { question: 'What about taxes?', answer: 'They are in your agreement. Ask us before you accept if anything is unclear.' },
   { question: 'Do you guarantee uptime?', answer: 'No. The reply times on this page are for messages on working days. They are not 24/7 support or an uptime promise.' },
 ];
@@ -47,7 +49,7 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
             <li key={plan.id} data-best={plan.id === 'pro'}>
               <h3>{plan.name}{plan.id === 'pro' ? <span>Recommended</span> : null}</h3>
               <p>{plan.audience}</p>
-              <strong>${plan.price}<small> a month</small></strong>
+              <strong>{money(plan.price)}<small> a month</small></strong>
               <ul>
                 <li><Check size={19} aria-hidden="true" />{plan.hours} hours of work each month</li>
                 <li><Check size={19} aria-hidden="true" />{plan.reply}</li>
@@ -59,16 +61,19 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
         </ul>
         <p className="hx-plan-note">You pay nothing on this page. We answer your request, agree on the first task and send an invoice. <Go to="/docs/payments" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">How payments work</Go></p>
 
-        <div className="hx-intro mt-24"><h2>One-time work</h2><p>One job with one price. No monthly plan is needed.</p></div>
-        <ul className="hx-prices">
-          {OFFERS.map((offer) => (
-            <li key={offer.id}>
-              <h3>{offer.name}</h3>
-              <p>{offer.result} <span>About {offer.time}.</span>{offer.id === 'control-check' ? <> <Go to="/sample-report" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">Read a sample</Go></> : null}</p>
-              <strong>{offer.id === 'control-check' ? '' : 'From '}{priceText(offer)}</strong>
-            </li>
+        <div className="hx-intro mt-24"><h2>One-time work</h2><p>One job with one price. Every service starts with a $150 check, and you do not need a monthly plan.</p></div>
+        <div className="hx-groups">
+          {SERVICE_KEYS.map((key) => (
+            <section key={key} aria-labelledby={`price-${key}`}>
+              <div>
+                <h3 id={`price-${key}`}>{SERVICES[key].name}</h3>
+                <p>{SERVICES[key].short}</p>
+                <Go to={`/${key}`} onNavigate={onNavigate} className="font-semibold underline underline-offset-4">What is included</Go>
+              </div>
+              <ul>{offersFor(key).map((offer) => <li key={offer.id}><h4>{offer.name}</h4><strong>{fullPrice(offer)}</strong><p>{offer.result} <span>About {offer.time}.</span></p></li>)}</ul>
+            </section>
           ))}
-        </ul>
+        </div>
         <h2 className="mb-8 mt-24">When you pay</h2>
         <div className="hx-phases" role="table" aria-label="What you pay at each step">
           <div role="row" className="hx-phase-head"><span role="columnheader">Step</span><span role="columnheader">What happens</span><span role="columnheader">What you pay</span></div>

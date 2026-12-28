@@ -1,19 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { normalizeAddress } from '../watch/scanner';
 import { getAllPosts } from '../../lib/blog';
-import { CONTROL_CHECK, priceText } from '../offers/offers';
+import { CONTROL_CHECK, fullPrice, offersFor, priceText } from '../offers/offers';
+import { SERVICE_KEYS, SERVICES } from '../services/services';
 import { Closing } from '../site/Closing';
 import { Go, type Navigate } from '../site/Go';
 import photo from '../site/nafish-iqbal.jpg';
 import { RealScan, USDC } from './RealScan';
-
-const SERVICES = [
-  { verb: 'Build', path: '/build', text: 'We set up your cloud, access and release pipeline.', price: 'From $600' },
-  { verb: 'Operate', path: '/operate', text: 'We coordinate releases and incidents with your team.', price: 'From $99 a month' },
-  { verb: 'Automate', path: '/automate', text: 'We take one repeated task and automate it, with limits.', price: 'From $350' },
-  { verb: 'Grow', path: '/grow', text: 'An optional extra: guides, updates and community answers.', price: 'From $99 a month' },
-];
 
 const TOOLS = ['Base', 'AWS', 'Terraform', 'GitHub Actions', 'Docker'];
 
@@ -67,19 +61,24 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
         <section className="hx-wrap hx-section" aria-labelledby="hx-services">
           <div className="hx-intro">
             <h2 id="hx-services">Then we help you fix it</h2>
-            <p>Our main work is DevOps: cloud, releases and operations. You see the price before we start, and a monthly plan has a 7-day money-back guarantee.</p>
+            <p>Four services, with the same care. Each one starts with a {priceText(CONTROL_CHECK)} check, so you can test us before a larger job.</p>
           </div>
-          <ul className="hx-services">
-            {SERVICES.map((service) => (
-              <li key={service.verb}>
-                <Go to={service.path} onNavigate={onNavigate}>
-                  <h3>{service.verb}</h3>
-                  <p>{service.text}</p>
-                  <p className="hx-result">{service.price}</p>
-                  <ArrowRight size={26} aria-hidden="true" />
-                </Go>
-              </li>
-            ))}
+          <ul className="hx-four">
+            {SERVICE_KEYS.map((key) => {
+              const [first, project] = offersFor(key);
+              return (
+                <li key={key}>
+                  <h3>{SERVICES[key].name}</h3>
+                  <p>{SERVICES[key].short}</p>
+                  <ul>{SERVICES[key].points.map((point) => <li key={point}><Check size={19} aria-hidden="true" />{point}</li>)}</ul>
+                  <dl>
+                    <div><dt>{first.name}</dt><dd>{fullPrice(first)}</dd></div>
+                    <div><dt>{project.name}</dt><dd>{fullPrice(project)}</dd></div>
+                  </dl>
+                  <Go to={`/${key}`} onNavigate={onNavigate} className="hx-more">See {SERVICES[key].name} in detail <ArrowRight size={18} aria-hidden="true" /></Go>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
@@ -106,7 +105,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <div>
             <h2 id="hx-person">Talk to the person who does the work</h2>
             <p>I am Nafish Iqbal, a DevOps and cloud engineer in Dhaka. I lead the technical work at BlockWaveLab. I came to DevOps from telecom and networking, so I look for a problem from the network up.</p>
-            <p>BlockWaveLab started as a Web3 marketing agency. Today the team does mostly DevOps, and we still help with content and community when a client asks.</p>
+            <p>BlockWaveLab started as a Web3 marketing agency. Today the team covers four services, from cloud and releases to content and community.</p>
             <p>Your first job with us is small and has a fixed price. You can check everything we deliver before you commit to more.</p>
             <div className="hx-actions">
               <a href="https://www.linkedin.com/in/nafishiqbal12" target="_blank" rel="noopener noreferrer">LinkedIn</a>

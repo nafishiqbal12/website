@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { SelectField, TextAreaField, TextField } from '../components/ui';
 import { CONTACT_EMAIL } from '../config/site.js';
 import { sendForm } from '../lib/forms';
-import { PLANS, planRequest } from '../modules/offers/offers';
+import { OFFERS, offersFor, PLANS, planRequest } from '../modules/offers/offers';
+import { SERVICE_KEYS, SERVICES } from '../modules/services/services';
 import { Go, type Navigate } from '../modules/site/Go';
 
 const NEXT = [
@@ -15,8 +16,10 @@ const EMPTY = { name: '', email: '', service: '', details: '', website: '' };
 
 export default function InquiryPage({ search = '', onNavigate }: { search?: string; onNavigate: Navigate }) {
   const [fields, setFields] = useState(() => {
-    const plan = PLANS.find((item) => item.id === new URLSearchParams(search).get('plan'));
-    return { ...EMPTY, service: plan ? planRequest(plan) : '' };
+    const params = new URLSearchParams(search);
+    const plan = PLANS.find((item) => item.id === params.get('plan'));
+    const offer = OFFERS.find((item) => item.id === params.get('service'));
+    return { ...EMPTY, service: plan ? planRequest(plan) : offer?.name ?? '' };
   });
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const update = (change: Partial<typeof EMPTY>) => setFields((current) => ({ ...current, ...change }));
@@ -54,12 +57,8 @@ export default function InquiryPage({ search = '', onNavigate }: { search?: stri
             <TextField label="Your email" name="email" type="email" autoComplete="email" maxLength={200} value={fields.email} onChange={(event) => update({ email: event.target.value })} required />
             <SelectField label="Service or plan" name="service" value={fields.service} onChange={(event) => update({ service: event.target.value })}>
               <option value="">I am not sure yet</option>
-              {PLANS.map((plan) => <option key={plan.id} value={planRequest(plan)}>{planRequest(plan)}</option>)}
-              <option value="Contract Control Check">Contract Control Check</option>
-              <option value="Build">Build: cloud and releases</option>
-              <option value="Automate">Automate: routine work</option>
-              <option value="Operate">Operate: releases and incidents</option>
-              <option value="Grow">Grow: content and community</option>
+              <optgroup label="Monthly plans">{PLANS.map((plan) => <option key={plan.id} value={planRequest(plan)}>{planRequest(plan)}</option>)}</optgroup>
+              {SERVICE_KEYS.map((key) => <optgroup key={key} label={SERVICES[key].name}>{offersFor(key).map((offer) => <option key={offer.id} value={offer.name}>{offer.name}</option>)}</optgroup>)}
               <option value="More than one">More than one</option>
             </SelectField>
             <TextAreaField label="Your project" name="details" maxLength={3000} value={fields.details} onChange={(event) => update({ details: event.target.value })} hint="What are you building, and what is the problem? Never send a private key or seed phrase." required rows={7} />
