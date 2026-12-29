@@ -223,7 +223,7 @@ export default function AppRouter() {
       name: 'ControlKept',
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
-      sameAs: ['https://x.com/controlkept', 'https://t.me/Alex_TNH'],
+      sameAs: ['https://x.com/controlkept', 'https://www.linkedin.com/company/controlkept/', 'https://t.me/Alex_TNH'],
       description:
         'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
     });

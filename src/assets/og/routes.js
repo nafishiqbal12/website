@@ -62,6 +62,10 @@ export function resolveOgImageUrl({ canonical, type, title, tags = [] }) {
     return getStaticOgImageUrl('home');
   }
 
+  if (pathname === '/scan') {
+    return getStaticOgImageUrl('scan');
+  }
+
   if (pathname === '/blog') {
     return getStaticOgImageUrl('blog-index');
   }
