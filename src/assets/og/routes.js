@@ -100,7 +100,7 @@ export function resolveOgImageUrl({ canonical, type, title, tags = [] }) {
 }
 
 export function getOgImageAltText(title) {
-  return title ? `${title} | BlockWaveLab` : 'BlockWaveLab AI automation and DevOps partner';
+  return title ? `${title} | ControlKept` : 'ControlKept: know who can take over your smart contract';
 }
 
 export { SITE_URL, OG_BASE_URL, toSlug, normalizePath };

@@ -6,7 +6,7 @@ import { formatAmount, formatDay, isOutOfDate, itemPrice, proposalTotal } from '
 export function ProposalView({ version, items }: { version: ProposalVersion; items: ProposalItem[] }) {
   const total = proposalTotal(version);
   const notes = typeof version.scopeSnapshot.notes === 'string' ? version.scopeSnapshot.notes : '';
-  if (total === null) return <Alert tone="warning" title="This proposal has no price">Do not accept it. Ask BlockWaveLab for a new proposal.</Alert>;
+  if (total === null) return <Alert tone="warning" title="This proposal has no price">Do not accept it. Ask ControlKept for a new proposal.</Alert>;
 
   return (
     <div>

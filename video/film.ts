@@ -1,4 +1,4 @@
-import { drawBlockWave, keyIcon } from '../src/modules/home/drawBlockWave';
+import { drawBlocks, keyIcon } from '../src/modules/home/drawBlocks';
 
 type Cue = { id: string; text: string; s: number; e: number };
 const W = 1920, H = 1080, INK = '#0d2a20', LIME = '#b8f04a', RED = '#f05244', SOFT = '#bcd1c5', PAPER = '#f5f8f4', LINE = '#c4d1c7', GREY = '#465f54';
@@ -38,7 +38,7 @@ function tick(x: number, y: number, s: number, color: string, k = 1) {
 }
 function logo(x: number, y: number, s: number, back = '#12583b') {
   box(x, y, s, s, s * 0.22, back);
-  g.save(); g.translate(x, y); g.scale(s / 32, s / 32); g.strokeStyle = LIME; g.lineWidth = 3; g.lineCap = 'round'; g.stroke(new Path2D('M6 12q5-5 10 0t10 0M6 20q5-5 10 0t10 0')); g.restore();
+  g.save(); g.translate(x, y); g.scale(s / 32, s / 32); g.strokeStyle = g.fillStyle = LIME; g.lineWidth = 3.2; g.lineCap = 'round'; g.stroke(new Path2D('M22.9 9.6a9.4 9.4 0 1 0 0 12.8')); g.fill(new Path2D('M14.8 16.75a3 3 0 1 1 2.4 0l1.2 4.65h-4.8z')); g.restore();
 }
 function iso(x: number, y: number, w: number, h: number, colors: [string, string, string]) {
   const f = (p: number[], c: string) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -66,8 +66,8 @@ function chip(value: string, x: number, y: number, k: number, fill = '#fff', ink
 // Draws the wave on its own sheet first, so that blocks behind other blocks do not shine through.
 const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
 const sg = sheet.getContext('2d')!;
-function ghost(alpha: number, options: Parameters<typeof drawBlockWave>[1]) {
-  sg.clearRect(0, 0, W, H); drawBlockWave(sg, options);
+function ghost(alpha: number, options: Parameters<typeof drawBlocks>[1]) {
+  sg.clearRect(0, 0, W, H); drawBlocks(sg, options);
   g.save(); g.globalAlpha *= alpha; g.drawImage(sheet, 0, 0); g.restore();
 }
 
@@ -82,7 +82,7 @@ function sceneRisk(t: number) {
   const keys = io((t - a2 - 1.1) / 0.6), taken = io((t - steal) / 1.1), alarm = io((t - open) / 0.7);
   const push = 1 + 0.05 * io(t / 7) + 0.03 * alarm;
   layer(1, () => {
-    drawBlockWave(g, { x: CX, y: CY, size: S, reach: 9, time: t, shared: 0, keys: 0, alarm, calm: alarm === 0 });
+    drawBlocks(g, { x: CX, y: CY, size: S, reach: 9, time: t, shared: 0, keys: 0, alarm, calm: alarm === 0 });
     if (alarm > 0) { const glow = g.createRadialGradient(CX, CY - 90, 0, CX, CY - 90, 420); glow.addColorStop(0, `rgba(240,82,68,${0.35 * alarm})`); glow.addColorStop(1, 'rgba(240,82,68,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H); }
     const top = CY - S * 1.75;
     // The contract is a safe: a keyhole on its front.
@@ -130,7 +130,7 @@ function sceneScan(t: number) {
   layer(inn, () => {
     g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 80; g.shadowOffsetY = 36; box(x, y, w, h, 22, PAPER); g.restore();
     g.save(); g.beginPath(); g.roundRect(x, y, w, h, 22); g.clip();
-    logo(x + 44, y + 32, 48, INK); text('BlockWaveLab', x + 108, y + 67, 32, INK, { weight: 700, align: 'left' }); text('Free scan', x + w - 44, y + 66, 27, GREY, { align: 'right' });
+    logo(x + 44, y + 32, 48, INK); text('ControlKept', x + 108, y + 67, 32, INK, { weight: 700, align: 'left' }); text('Free scan', x + w - 44, y + 66, 27, GREY, { align: 'right' });
     g.fillStyle = LINE; g.fillRect(x, y + 108, w, 2);
     text('Contract address', x + 44, y + 165, 27, INK, { align: 'left' });
     box(x + 44, y + 186, 900, 78, 9, '#fff', INK, 3);
@@ -153,7 +153,7 @@ function sceneScan(t: number) {
 function sceneFix(t: number) {
   const d1 = at('d1').s, d2 = at('d2').s, d3 = d2 + 1.8, d4 = at('d4').s;
   const shared = cl((t - d2 - 0.5) / 1.1), k = ease((t - d1 + 0.2) / 0.8);
-  layer(k, () => drawBlockWave(g, { x: CX, y: CY + 20, size: S, reach: 9, time: t, shared, keys: 1, taken: io((t - d4 + 0.35) / 0.4) }), 0, (1 - k) * 60, 1.05, CX, CY);
+  layer(k, () => drawBlocks(g, { x: CX, y: CY + 20, size: S, reach: 9, time: t, shared, keys: 1, taken: io((t - d4 + 0.35) / 0.4) }), 0, (1 - k) * 60, 1.05, CX, CY);
   const agree = ease((t - d3 - 0.2) / 0.5);
   if (agree > 0 && t < d4) for (const [side, wait] of [[-1, 0], [0, 0.35]] as const) { const q = back((t - d3 - 0.3 - wait) / 0.45); if (t > d3 + 0.3 + wait) { const x = CX + side * S * 2.35 * 1.05, y = CY + 20 - S * (side ? 4.55 : 5.15) * 1.05 - 58; layer(1, () => { g.beginPath(); g.arc(x, y, 26, 0, 7); g.fillStyle = '#fff'; g.fill(); tick(x, y, 24, '#12583b'); }, 0, 0, q, x, y); } }
   chip('What to fix first', 960, 178, ease((t - d1 - 0.2) / 0.5) * (1 - io((t - d2 + 0.05) / 0.35)), LIME);
@@ -318,11 +318,12 @@ function sceneEnd(t: number) {
   const h1 = at('h1').s, h2 = at('h2').s, k = ease((t - h1 + 0.2) / 0.8), up = io((t - h2 + 0.15) / 0.8);
   ghost(k * (1 - 0.6 * up), { x: CX, y: CY + 40 + up * 470, size: S * (1.05 + 0.3 * up), reach: 9, time: t, shared: 1, keys: 1 - up });
   if (up > 0) layer(ease((t - h2 + 0.05) / 0.6), () => {
-    logo(CX - 218, 150, 72); text('BlockWaveLab', CX - 126, 205, 56, '#fff', { weight: 700, align: 'left' });
+    font(56, 700); const left = CX - (92 + g.measureText('ControlKept').width) / 2;
+    logo(left, 150, 72); text('ControlKept', left + 92, 205, 56, '#fff', { weight: 700, align: 'left' });
     text('Start with', CX, 390, 150, '#fff', { weight: 700, wide: true }); text('a free scan', CX, 540, 150, '#fff', { weight: 700, wide: true });
   }, 0, (1 - ease((t - h2 + 0.05) / 0.7)) * 50);
   const u = back((t - h2 - 0.75) / 0.5);
-  if (t > h2 + 0.75) layer(cl((t - h2 - 0.75) * 4), () => { box(CX - 380, 620, 760, 108, 14, LIME); text('blockwavelab.pages.dev', CX, 691, 54, INK, { weight: 700 }); }, 0, 0, 0.85 + 0.15 * u, CX, 674);
+  if (t > h2 + 0.75) layer(cl((t - h2 - 0.75) * 4), () => { box(CX - 380, 620, 760, 108, 14, LIME); text('controlkept.com', CX, 691, 54, INK, { weight: 700 }); }, 0, 0, 0.85 + 0.15 * u, CX, 674);
   text('Then try any of the four services from $150', CX, 806, 38, '#fff', { weight: 600, alpha: io((t - h2 - 1.4) / 0.5) });
 }
 

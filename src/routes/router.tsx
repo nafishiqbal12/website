@@ -157,7 +157,7 @@ export default function AppRouter() {
 
     if (route.page === 'blog-post' && currentBlogPost) {
       upsertMeta('meta[property="article:published_time"]', 'property', 'article:published_time', currentBlogPost.publishedAt);
-      upsertMeta('meta[property="article:author"]', 'property', 'article:author', currentBlogPost.author ?? 'BlockWaveLab');
+      upsertMeta('meta[property="article:author"]', 'property', 'article:author', currentBlogPost.author ?? 'ControlKept');
     } else {
       removeMeta('meta[property="article:published_time"]');
       removeMeta('meta[property="article:author"]');
@@ -167,12 +167,12 @@ export default function AppRouter() {
       upsertJsonLd('blog', {
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: 'BlockWaveLab Blog',
+        name: 'ControlKept Blog',
         url: `${SITE_URL}/blog`,
         description: seo.description,
         publisher: {
           '@type': 'Organization',
-          name: 'BlockWaveLab',
+          name: 'ControlKept',
           url: SITE_URL,
         },
       });
@@ -191,7 +191,7 @@ export default function AppRouter() {
         },
         publisher: {
           '@type': 'Organization',
-          name: 'BlockWaveLab',
+          name: 'ControlKept',
           url: SITE_URL,
         },
         mainEntityOfPage: {
@@ -220,7 +220,7 @@ export default function AppRouter() {
     upsertJsonLd('organization', {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'BlockWaveLab',
+      name: 'ControlKept',
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
       sameAs: ['https://twitter.com/Blockwavelab', 'https://t.me/Alex_TNH'],
@@ -231,7 +231,7 @@ export default function AppRouter() {
     upsertJsonLd('website', {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'BlockWaveLab',
+      name: 'ControlKept',
       url: SITE_URL,
       description: 'DevOps for Web3 teams: safe releases, cloud setup on AWS, and contract control checks.',
     });
@@ -240,7 +240,7 @@ export default function AppRouter() {
       upsertJsonLd('home-page', {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: 'BlockWaveLab Homepage',
+        name: 'ControlKept Homepage',
         url: SITE_URL,
         description: seo.description,
         about: [
@@ -299,7 +299,7 @@ export default function AppRouter() {
         name: seo.title,
         provider: {
           '@type': 'Organization',
-          name: 'BlockWaveLab',
+          name: 'ControlKept',
           url: SITE_URL,
         },
         serviceType: activeServiceTypes,

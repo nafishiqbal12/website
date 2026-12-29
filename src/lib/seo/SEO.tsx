@@ -18,7 +18,7 @@ type SEOProps = {
   jsonLd?: JsonLd;
 };
 
-const SITE_NAME = 'BlockWaveLab';
+const SITE_NAME = 'ControlKept';
 
 function buildTitle(title?: string) {
   if (!title) return `${SITE_NAME} | AI Automation and DevOps Partner for Web3 Projects`;
@@ -42,7 +42,7 @@ export default function SEO({
   const fullTitle = buildTitle(title);
   const metaDescription =
     description ||
-    'BlockWaveLab helps Web3 teams build infrastructure, automate workflows, operate production systems, and grow with practical execution support.';
+    'ControlKept helps Web3 teams build infrastructure, automate workflows, operate production systems, and grow with practical execution support.';
   const url = canonical ?? SITE_URL;
 
   const defaultImage = image ?? resolveOgImageUrl({ canonical: url, type, title, tags });

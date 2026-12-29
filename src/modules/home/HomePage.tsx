@@ -124,8 +124,8 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <img src={photo} alt="Nafish Iqbal" width="440" height="432" loading="lazy" />
           <div>
             <h2 id="hx-person">Talk to the person who does the work</h2>
-            <p>I am Nafish Iqbal, a DevOps and cloud engineer in Dhaka. I lead the technical work at BlockWaveLab. I came to DevOps from telecom and networking, so I look for a problem from the network up.</p>
-            <p>BlockWaveLab started as a Web3 marketing agency. Today the team covers four services, from cloud and releases to content and community.</p>
+            <p>I am Nafish Iqbal, a DevOps and cloud engineer in Dhaka. I lead the technical work at ControlKept. I came to DevOps from telecom and networking, so I look for a problem from the network up.</p>
+            <p>We started as BlockWaveLab, a Web3 marketing agency. Today the team covers four services, from cloud and releases to content and community.</p>
             <p>Your first job with us is small and has a fixed price. You can check everything we deliver before you commit to more.</p>
             <div className="hx-actions">
               <a href="https://www.linkedin.com/in/nafishiqbal12" target="_blank" rel="noopener noreferrer">LinkedIn</a>

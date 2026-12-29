@@ -2,7 +2,7 @@
 --
 -- Until now, the owner of a customer organization could create a proposal,
 -- choose its price, create the payment and mark the delivery as complete.
--- These actions now need a BlockWaveLab staff account. Customers can still
+-- These actions now need a ControlKept staff account. Customers can still
 -- request services, accept proposals and agreements, and pay.
 --
 -- Add the first staff member in the Supabase SQL editor:
@@ -18,7 +18,7 @@ alter table private.platform_staff enable row level security;
 revoke all on table private.platform_staff from public, anon, authenticated;
 
 comment on table private.platform_staff is
-  'BlockWaveLab staff. Change it only in the SQL editor. No API role can read or write it.';
+  'ControlKept staff. Change it only in the SQL editor. No API role can read or write it.';
 
 create or replace function public.is_platform_staff()
 returns boolean
@@ -121,7 +121,7 @@ begin
     if updated = definition then
       raise exception 'The owner check was not found in %.', function_name;
     end if;
-    updated := regexp_replace(updated, 'Only the (active )?organization owner', 'Only BlockWaveLab staff', 'g');
+    updated := regexp_replace(updated, 'Only the (active )?organization owner', 'Only ControlKept staff', 'g');
     execute updated;
   end loop;
 end;

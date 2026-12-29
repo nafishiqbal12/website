@@ -68,7 +68,7 @@ export function LoginPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <AuthFrame title="Log in to BlockWaveLab" description="Open your projects, proposals and payments.">
+    <AuthFrame title="Log in to ControlKept" description="Open your projects, proposals and payments.">
       {!isConfigured ? <ConfigurationNotice /> : null}
       <form className="space-y-4" onSubmit={submit} noValidate>
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
@@ -78,7 +78,7 @@ export function LoginPage({ onNavigate }: AuthPageProps) {
       </form>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/forgot-password')}>Forgot password?</button>
-        <span className="text-soft">New to BlockWaveLab? <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/signup')}>Create an account</button></span>
+        <span className="text-soft">New to ControlKept? <button className="bw-focus rounded font-semibold text-brand hover:underline" onClick={() => onNavigate('/signup')}>Create an account</button></span>
       </div>
     </AuthFrame>
   );
@@ -114,7 +114,7 @@ export function SignupPage({ onNavigate }: AuthPageProps) {
   };
 
   return (
-    <AuthFrame title="Create your BlockWaveLab account" description="You can request services and follow the work. It is free.">
+    <AuthFrame title="Create your ControlKept account" description="You can request services and follow the work. It is free.">
       {!isConfigured ? <ConfigurationNotice /> : null}
       {success ? (
         <Alert title="Check your email" tone="success">Open the link we sent you, then log in.</Alert>

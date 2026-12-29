@@ -47,7 +47,7 @@ describe('offers', () => {
     expect(film).toContain(`Full refund up to ${PLANS[0].refundHours}, ${PLANS[1].refundHours} or ${PLANS[2].refundHours} hours`);
     expect(film).toContain(`text('${money(OFFERS[0].from)}'`);
     // Cloudflare Pages refuses larger files.
-    expect(fs.statSync('public/film/blockwavelab.mp4').size).toBeLessThan(25 * 1024 * 1024);
+    expect(fs.statSync('public/film/controlkept.mp4').size).toBeLessThan(25 * 1024 * 1024);
   });
 
   it('refunds a plan only while a small part of its hours is used', () => {

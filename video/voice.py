@@ -9,7 +9,7 @@ L=[
 ('b1',"If one person holds the only key,",None,.05),
 ('b2',"one stolen key can open everything.",None,1.0),
 ('b3',"So, do you know who holds yours?",None,1.0),
-('c1',"BlockWaveLab shows you.","Block Wave Lab shows you.",.35),
+('c1',"ControlKept shows you.","Control Kept shows you.",.35),
 ('c2',"Paste your contract address. The scan is free.",None,.9),
 ('c3',"In seconds, you see who is in control, and whether the code can change.",None,.5),
 ('c4',"In this example, a single wallet holds the power. That is the risk.",None,.7),

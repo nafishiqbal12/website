@@ -64,7 +64,7 @@ export function createStripeProviderAdapter(): PaymentProviderAdapter {
                 currency,
                 unit_amount: Number.isFinite(amount) ? amount : 0,
                 product_data: {
-                  name: `BlockWaveLab payment obligation ${context.obligation.id.slice(0, 8)}`,
+                  name: `ControlKept payment obligation ${context.obligation.id.slice(0, 8)}`,
                   description: `Payment obligation for ${context.obligation.paymentPurpose.toLowerCase()} billing.`,
                 },
               },
@@ -79,8 +79,8 @@ export function createStripeProviderAdapter(): PaymentProviderAdapter {
             provider: providerKey,
           },
           client_reference_id: context.attempt.id,
-          success_url: `${typeof window !== 'undefined' ? window.location.origin : 'https://blockwavelab.com'}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${typeof window !== 'undefined' ? window.location.origin : 'https://blockwavelab.com'}/payment/cancel?session_id={CHECKOUT_SESSION_ID}`,
+          success_url: `${typeof window !== 'undefined' ? window.location.origin : 'https://controlkept.com'}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${typeof window !== 'undefined' ? window.location.origin : 'https://controlkept.com'}/payment/cancel?session_id={CHECKOUT_SESSION_ID}`,
         });
 
         return {

@@ -21,65 +21,65 @@ export type SeoResolution = {
 
 const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   home: {
-    title: 'BlockWaveLab | Know who can take over your smart contract',
+    title: 'ControlKept | Know who can take over your smart contract',
     description: 'Free contract scanner for Base, and a small team that builds, automates, operates and explains Web3 products.',
     path: '/',
     keywords: TARGET_KEYWORDS,
   },
   build: {
-    title: 'Build: cloud and release pipelines | BlockWaveLab',
+    title: 'Build: cloud and release pipelines | ControlKept',
     description: 'We set up your cloud, access and release pipeline, so any teammate can release and roll back.',
     path: '/build',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   automate: {
-    title: 'Automate: routine work with limits | BlockWaveLab',
+    title: 'Automate: routine work with limits | ControlKept',
     description: 'We automate one repeated task for your Web3 team. You decide what it can touch and when a person must approve.',
     path: '/automate',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   operate: {
-    title: 'Operate: releases and incidents | BlockWaveLab',
+    title: 'Operate: releases and incidents | ControlKept',
     description: 'We coordinate releases and incidents with your team. Every change has a plan, a record and an owner.',
     path: '/operate',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   grow: {
-    title: 'Grow: content your product can prove | BlockWaveLab',
+    title: 'Grow: content your product can prove | ControlKept',
     description: 'We connect content and community work to the real state of your product. No token promotion.',
     path: '/grow',
     keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   docs: {
-    title: 'Documentation | BlockWaveLab',
+    title: 'Documentation | ControlKept',
     description: 'How to work with us and check a smart contract.',
     path: '/docs',
     keywords: TARGET_KEYWORDS,
   },
   pricing: {
-    title: 'Pricing | BlockWaveLab',
+    title: 'Pricing | ControlKept',
     description: 'Four services that each start with a $150 check. Monthly plans from $150 with a 7-day money-back guarantee.',
     path: '/pricing',
     keywords: TARGET_KEYWORDS,
   },
   contact: {
-    title: 'Contact | BlockWaveLab',
+    title: 'Contact | ControlKept',
     description: 'Tell us what you are building. We reply with questions or a proposal.',
     path: '/contact',
     keywords: TARGET_KEYWORDS,
   },
   'sample-report': {
-    title: 'Sample report: who controls USDC on Base? | BlockWaveLab',
+    title: 'Sample report: who controls USDC on Base? | ControlKept',
     description: 'A real Contract Control Check of a public contract: who can change it, what each role can do, and what to fix first.',
     path: '/sample-report',
     keywords: TARGET_KEYWORDS,
   },
   scan: {
-    title: 'Free Base Contract Scanner | BlockWaveLab',
+    title: 'Free Base Contract Scanner | ControlKept',
     description: 'Check who controls a smart contract on Base: owner, upgrade proxy and paused state. Read-only, with no wallet connection.',
     path: '/scan',
     keywords: TARGET_KEYWORDS,
@@ -88,13 +88,13 @@ const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
 
 const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
   cases: {
-    title: 'Case studies | BlockWaveLab',
+    title: 'Case studies | ControlKept',
     description: 'We publish a case study only when a client agrees and the numbers can be checked.',
     path: '/case-studies',
     keywords: TARGET_KEYWORDS,
   },
   blog: {
-    title: 'Blog: Practical Guides for Web3 Teams | BlockWaveLab',
+    title: 'Blog: Practical Guides for Web3 Teams | ControlKept',
     description:
       'Guides on safe releases, contract ownership, front-end security, workflow automation and community support for Web3 teams.',
     path: '/blog',
@@ -103,11 +103,11 @@ const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
 };
 
 const SEO_BY_AUTH_PAGE: Record<AuthPage, SeoConfig> = {
-  login: { title: 'Log in | BlockWaveLab', description: 'Log in to your BlockWaveLab workspace.', path: '/login', keywords: TARGET_KEYWORDS, noIndex: true },
-  signup: { title: 'Create Account | BlockWaveLab', description: 'Create a BlockWaveLab account.', path: '/signup', keywords: TARGET_KEYWORDS, noIndex: true },
-  'forgot-password': { title: 'Reset Password | BlockWaveLab', description: 'Request a secure BlockWaveLab password reset link.', path: '/forgot-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  'reset-password': { title: 'Set New Password | BlockWaveLab', description: 'Set a new password for your BlockWaveLab profile.', path: '/reset-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  profile: { title: 'Profile | BlockWaveLab', description: 'Manage your BlockWaveLab profile.', path: '/profile', keywords: TARGET_KEYWORDS, noIndex: true },
+  login: { title: 'Log in | ControlKept', description: 'Log in to your ControlKept workspace.', path: '/login', keywords: TARGET_KEYWORDS, noIndex: true },
+  signup: { title: 'Create Account | ControlKept', description: 'Create a ControlKept account.', path: '/signup', keywords: TARGET_KEYWORDS, noIndex: true },
+  'forgot-password': { title: 'Reset Password | ControlKept', description: 'Request a secure ControlKept password reset link.', path: '/forgot-password', keywords: TARGET_KEYWORDS, noIndex: true },
+  'reset-password': { title: 'Set New Password | ControlKept', description: 'Set a new password for your ControlKept profile.', path: '/reset-password', keywords: TARGET_KEYWORDS, noIndex: true },
+  profile: { title: 'Profile | ControlKept', description: 'Manage your ControlKept profile.', path: '/profile', keywords: TARGET_KEYWORDS, noIndex: true },
 };
 
 function buildSeoResolution(seo: SeoConfig, ogInput: { canonical: string; type?: 'website' | 'article' | 'service'; title?: string; tags?: string[] }): SeoResolution {
@@ -127,7 +127,7 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
   if (route.page === 'docs') {
     const doc = resolveDoc(route.path);
     const seo = {
-      title: doc.kind === 'home' ? 'Documentation | BlockWaveLab' : `${doc.title} | BlockWaveLab Docs`,
+      title: doc.kind === 'home' ? 'Documentation | ControlKept' : `${doc.title} | ControlKept Docs`,
       description: doc.summary,
       path: doc.path,
       keywords: TARGET_KEYWORDS,
@@ -138,8 +138,8 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (['dashboard', 'organizations', 'organization', 'organization-members', 'organization-invitations', 'projects', 'project', 'project-members', 'proposals', 'proposal', 'agreements', 'agreement'].includes(route.page)) {
     const seo = {
-      title: 'Workspace | BlockWaveLab',
-      description: 'Your BlockWaveLab workspace.',
+      title: 'Workspace | ControlKept',
+      description: 'Your ControlKept workspace.',
       path: route.path,
       keywords: TARGET_KEYWORDS,
       noIndex: true,
@@ -154,7 +154,7 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'blog-post' && currentBlogPost) {
     const seo = {
-      title: `${currentBlogPost.title} | BlockWaveLab Blog`,
+      title: `${currentBlogPost.title} | ControlKept Blog`,
       description: currentBlogPost.description ?? currentBlogPost.title,
       path: `/blog/${currentBlogPost.slug}`,
       keywords: TARGET_KEYWORDS,
@@ -171,8 +171,8 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'blog-post') {
     const seo = {
-      title: 'Article not found | BlockWaveLab',
-      description: 'The requested BlockWaveLab editorial article could not be found.',
+      title: 'Article not found | ControlKept',
+      description: 'The requested ControlKept editorial article could not be found.',
       path: '/blog',
       keywords: TARGET_KEYWORDS,
       noIndex: true,
@@ -186,8 +186,8 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'blog-tag' && route.slug) {
     const seo = {
-      title: `${route.slug} — BlockWaveLab Blog`,
-      description: `Articles and insights about ${route.slug} from BlockWaveLab focused on Web3 delivery, automation, and operations.`,
+      title: `${route.slug} — ControlKept Blog`,
+      description: `Articles and insights about ${route.slug} from ControlKept focused on Web3 delivery, automation, and operations.`,
       path: `/blog/tag/${encodeURIComponent(route.slug)}`,
       keywords: TARGET_KEYWORDS,
     };
@@ -202,7 +202,7 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
   if (route.page === 'case-study' && route.slug) {
     if (currentCaseStudy) {
       const seo = {
-        title: `${currentCaseStudy.client} — ${currentCaseStudy.title} | BlockWaveLab Case Study`,
+        title: `${currentCaseStudy.client} — ${currentCaseStudy.title} | ControlKept Case Study`,
         description: currentCaseStudy.summary ?? currentCaseStudy.title,
         path: `/case-studies/${currentCaseStudy.slug}`,
         keywords: TARGET_KEYWORDS,
@@ -218,8 +218,8 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
     }
 
     const seo = {
-      title: `${route.slug} | BlockWaveLab Case Study`,
-      description: `Case study details for ${route.slug} from BlockWaveLab.`,
+      title: `${route.slug} | ControlKept Case Study`,
+      description: `Case study details for ${route.slug} from ControlKept.`,
       path: `/case-studies/${route.slug}`,
       keywords: TARGET_KEYWORDS,
       ogType: 'article' as const,
@@ -244,7 +244,7 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'not-found' || route.page === 'payment-success' || route.page === 'payment-cancel') {
     const seo = {
-      title: route.page === 'not-found' ? 'Page not found | BlockWaveLab' : 'Payment | BlockWaveLab',
+      title: route.page === 'not-found' ? 'Page not found | ControlKept' : 'Payment | ControlKept',
       description: route.page === 'not-found' ? 'This page does not exist.' : 'The result of your payment.',
       path: route.path,
       keywords: TARGET_KEYWORDS,

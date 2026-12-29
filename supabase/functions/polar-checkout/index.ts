@@ -138,7 +138,7 @@ async function handler(request: Request): Promise<Response> {
   // The customer must see the agreed price. Stop here, before anyone pays, if the Polar product has another one.
   if (String(responseBody?.net_amount) !== String(obligation.amount_minor) || String(responseBody?.currency).toUpperCase() !== String(obligation.currency).toUpperCase()) {
     console.error('Polar checkout price does not match the payment obligation.');
-    return jsonError(409, 'The checkout price does not match your agreement. Contact BlockWaveLab before you pay.');
+    return jsonError(409, 'The checkout price does not match your agreement. Contact ControlKept before you pay.');
   }
 
   return Response.json({

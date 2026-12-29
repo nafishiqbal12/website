@@ -167,7 +167,7 @@ begin
     raise exception using errcode = 'P0002', message = 'Proposal was not found.';
   end if;
   if not private.commercial_staff(target_proposal.organization_id) then
-    raise exception using errcode = '42501', message = 'Only BlockWaveLab staff can withdraw proposals.';
+    raise exception using errcode = '42501', message = 'Only ControlKept staff can withdraw proposals.';
   end if;
   if target_proposal.status not in ('SENT', 'VIEWED') then
     raise exception using errcode = '22023', message = 'Only a sent proposal can be withdrawn.';

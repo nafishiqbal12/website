@@ -575,7 +575,7 @@ export const DOC_PAGES: DocPage[] = [
 
 export const DOCS_HOME = {
   path: '/docs',
-  title: 'BlockWaveLab documentation',
+  title: 'ControlKept documentation',
   summary: ACCOUNTS_OPEN ? 'Learn how to work with us, use your workspace and check a smart contract.' : 'Learn how to work with us and check a smart contract.',
 };
 

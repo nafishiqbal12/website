@@ -10,7 +10,7 @@ export function Film({ videoRef }: { videoRef: RefObject<HTMLVideoElement> }) {
   const [started, setStarted] = useState(false);
   return (
     <div className="hx-film" data-started={started}>
-      <video ref={videoRef} src={`${FILES}blockwavelab.mp4`} poster={`${FILES}poster.jpg`} preload="none" controls={started} playsInline onPlay={() => setStarted(true)} width="1920" height="1080">
+      <video ref={videoRef} src={`${FILES}controlkept.mp4`} poster={`${FILES}poster.jpg`} preload="none" controls={started} playsInline onPlay={() => setStarted(true)} width="1920" height="1080">
         <track kind="captions" src={`${FILES}captions.vtt`} srcLang="en" label="English" />
       </video>
       {started ? null : (

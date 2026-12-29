@@ -22,7 +22,7 @@ export default function CaseStudyPage({ caseStudy, onNavigate }: Props) {
         type="article"
         publishedTime={caseStudy.publishedAt}
         modifiedTime={caseStudy.updatedAt}
-        author="BlockWaveLab Team"
+        author="ControlKept Team"
         tags={caseStudy.tags}
         jsonLd={generateCaseStudySchema(caseStudy)}
       />
@@ -74,7 +74,7 @@ export default function CaseStudyPage({ caseStudy, onNavigate }: Props) {
         </section>
 
         <div className="mt-12 p-6 bg-gradient-to-r from-cyan-800 to-purple-800 rounded text-center">
-          <h3 className="text-xl font-bold">Review the right BlockWaveLab category</h3>
+          <h3 className="text-xl font-bold">Review the right ControlKept category</h3>
           <p className="text-slate-200 mt-2">Use the active service pages to understand the current implementation and operations model.</p>
           <div className="mt-4">
             <button onClick={() => onNavigate('/operate')} className="px-6 py-3 bg-white text-black rounded font-semibold">Explore OPERATE</button>

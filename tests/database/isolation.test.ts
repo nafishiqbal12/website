@@ -138,7 +138,7 @@ describe('seller actions', () => {
 
     // Staff prepare the proposal. The customer cannot, and does not see the draft.
     const newProposal = `select id from public.create_proposal($1, $2, now() + interval '9 days')`;
-    await expect(one(ALICE, newProposal, [aliceOrg, aliceProject])).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(one(ALICE, newProposal, [aliceOrg, aliceProject])).rejects.toThrow(/ControlKept staff/);
     const proposal = (await one(STAFF, newProposal, [aliceOrg, aliceProject])).id;
     const addVersion = async (price: unknown, total: unknown) => (await one(STAFF,
       `select id from public.create_proposal_version($1, '{}'::jsonb, $2::jsonb, 'placeholder', $3::jsonb, now() + interval '9 days')`,
@@ -150,7 +150,7 @@ describe('seller actions', () => {
     await addVersion(null, 250_000);
     await expect(one(STAFF, 'select public.issue_proposal($1, 2)', [proposal])).rejects.toThrow(/needs a price/);
     const version = await addVersion(250_000, 250_000);
-    await expect(one(ALICE, 'select public.issue_proposal($1, 3)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(one(ALICE, 'select public.issue_proposal($1, 3)', [proposal])).rejects.toThrow(/ControlKept staff/);
     await one(STAFF, 'select public.issue_proposal($1, 3)', [proposal]);
 
     // The customer sees the price and accepts it. Nobody can accept for them.
@@ -168,7 +168,7 @@ describe('seller actions', () => {
       [aliceOrg, proposal, version, amount, key, aliceProject, withAgreement ? agreement : null, withAgreement ? terms : null]);
     await expect(charge(STAFF, 100_000, 'too-early-key')).rejects.toThrow();
     await one(ALICE, `select id from public.accept_agreement($1, $2, 'accept-key-01')`, [agreement, terms]);
-    await expect(charge(ALICE, 1, 'customer-price')).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(charge(ALICE, 1, 'customer-price')).rejects.toThrow(/ControlKept staff/);
     await expect(charge(STAFF, 100_000, 'no-agreement-key', false)).rejects.toThrow(/accept the agreement/);
     const deposit = (await charge(STAFF, 150_000, 'deposit-key-01')).id;
     await expect(charge(STAFF, 100_001, 'too-much-key-1')).rejects.toThrow(/higher than the accepted total/);
@@ -190,7 +190,7 @@ describe('seller actions', () => {
     const proposal = (await as<{ id: string }>('authenticated', STAFF, `select id from public.create_proposal($1, $2, now() + interval '9 days')`, [aliceOrg, aliceProject])).rows[0].id;
     await as('authenticated', STAFF, `select public.create_proposal_version($1, '{}'::jsonb, '{"total_minor": 500}'::jsonb, 'placeholder', $2::jsonb)`, [proposal, JSON.stringify([{ project_service_id: service, commercial_snapshot: { price_minor: 500 } }])]);
     await as('authenticated', STAFF, 'select public.issue_proposal($1, 1)', [proposal]);
-    await expect(as('authenticated', ALICE, 'select public.withdraw_proposal($1)', [proposal])).rejects.toThrow(/BlockWaveLab staff/);
+    await expect(as('authenticated', ALICE, 'select public.withdraw_proposal($1)', [proposal])).rejects.toThrow(/ControlKept staff/);
     await as('authenticated', STAFF, 'select public.withdraw_proposal($1)', [proposal]);
     await expect(as('authenticated', ALICE, 'select public.accept_proposal($1, 1)', [proposal])).rejects.toThrow(/current issued proposal/);
   });

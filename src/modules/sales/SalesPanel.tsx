@@ -219,7 +219,7 @@ export function SalesPanel({ project, isStaff, isOwner, onPaymentCreated }: Sale
                   </div>
                   {termsText ? (
                     <div tabIndex={0} role="region" aria-label="Agreement terms" className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-md border border-line bg-sheet p-4 leading-7 [overflow-wrap:anywhere]">{termsText}</div>
-                  ) : <Alert className="mt-3" tone="warning" title="This agreement has no terms">Do not accept it. Ask BlockWaveLab for a new one.</Alert>}
+                  ) : <Alert className="mt-3" tone="warning" title="This agreement has no terms">Do not accept it. Ask ControlKept for a new one.</Alert>}
                   {agreement?.status !== 'ACTIVE' && isOwner && termsText ? (
                     <Button className="mt-5" disabled={saving} onClick={() => run('You accepted the agreement. Your payment will appear below when it is ready.', async () => { must(await acceptAgreement({ agreementId: agreement!.id, agreementVersionId: terms.id, idempotencyKey: `accept-${terms.id}` })); })}>
                       <CheckCircle2 size={16} aria-hidden="true" /> Accept agreement

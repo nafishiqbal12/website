@@ -170,9 +170,9 @@ describe('form limit', () => {
 describe('CORS', () => {
   it('answers the preflight for allowed origins only', async () => {
     const preflight = (origin: string) => withCors(new Request('http://x', { method: 'OPTIONS', headers: { origin } }), parseAllowedOrigins(undefined), async () => new Response());
-    const allowed = await preflight('https://blockwavelab.pages.dev');
+    const allowed = await preflight('https://controlkept.com');
     expect(allowed.status).toBe(204);
-    expect(allowed.headers.get('access-control-allow-origin')).toBe('https://blockwavelab.pages.dev');
+    expect(allowed.headers.get('access-control-allow-origin')).toBe('https://controlkept.com');
     expect((await preflight('https://evil.example')).headers.get('access-control-allow-origin')).toBeNull();
   });
 });

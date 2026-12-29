@@ -33,8 +33,8 @@ function renderSvg({ title, subtitle = '' }) {
   <rect y="510" width="1200" height="120" fill="#b8f04a"/>
   ${textBlock({ y: 72 + size * 0.86, lines: titleLines, size, gap, font: 'OGHeading', fill: '#ffffff', spacing: -2 })}
   ${subtitle ? textBlock({ y: bodyY, lines: toLines(subtitle, 68, 2), size: 30, gap: 42, font: 'OGText', fill: '#bcd1c5', spacing: 0 }) : ''}
-  <g transform="translate(72 543) scale(1.7)"><rect width="32" height="32" rx="7" fill="#0d2a20"/><path d="M6 12q5-5 10 0t10 0M6 20q5-5 10 0t10 0" fill="none" stroke="#b8f04a" stroke-width="3" stroke-linecap="round"/></g>
-  <text x="146" y="582" font-family="OGHeading, Archivo, Arial, sans-serif" font-size="34" letter-spacing="-0.5" fill="#0d2a20">BlockWaveLab</text>
+  <g transform="translate(72 543) scale(1.7)"><rect width="32" height="32" rx="7" fill="#0d2a20"/><path d="M22.9 9.6a9.4 9.4 0 1 0 0 12.8" fill="none" stroke="#b8f04a" stroke-width="3.2" stroke-linecap="round"/><path d="M14.8 16.75a3 3 0 1 1 2.4 0l1.2 4.65h-4.8z" fill="#b8f04a"/></g>
+  <text x="146" y="582" font-family="OGHeading, Archivo, Arial, sans-serif" font-size="34" letter-spacing="-0.5" fill="#0d2a20">ControlKept</text>
 </svg>`;
 }
 

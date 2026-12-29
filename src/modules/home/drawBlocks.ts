@@ -76,7 +76,7 @@ export function keyIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
 }
 
 /** Draws one frame. The same options always give the same picture. */
-export function drawBlockWave(ctx: CanvasRenderingContext2D, options: WaveOptions) {
+export function drawBlocks(ctx: CanvasRenderingContext2D, options: WaveOptions) {
   const { x: cx, y: cy, size, reach, time, pointer, plain } = options;
   const shared = smooth(options.shared);
   const crestColor = mix(LIME, RED, options.alarm ?? 0);
