@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
 import { normalizeAddress } from '../watch/scanner';
 import { getAllPosts } from '../../lib/blog';
 import { CONTROL_CHECK, fullPrice, offersFor, priceText } from '../offers/offers';
@@ -7,7 +7,7 @@ import { SERVICE_KEYS, SERVICES } from '../services/services';
 import { Closing } from '../site/Closing';
 import { Go, type Navigate } from '../site/Go';
 import photo from '../site/nafish-iqbal.jpg';
-import { Film } from './Film';
+import { Film, FILM_LENGTH } from './Film';
 import { RealScan, USDC } from './RealScan';
 
 const TOOLS = ['Base', 'AWS', 'Terraform', 'GitHub Actions', 'Docker'];
@@ -22,6 +22,14 @@ const RELEASE_STEPS = [
 
 export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
   const guides = getAllPosts().slice(0, 3);
+  const filmRef = useRef<HTMLVideoElement>(null);
+  const watchFilm = () => {
+    const film = filmRef.current;
+    if (!film) return;
+    void film.play();
+    film.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    film.focus({ preventScroll: true });
+  };
   return (
     <div className="hx">
         <div className="hx-top">
@@ -30,6 +38,9 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
               <p className="hx-eyebrow">Free contract scanner + DevOps for Web3 teams</p>
               <h1>Know who can take over your smart contract</h1>
               <p className="hx-lead">Paste a contract address on Base. We show who owns it and whether its code can change. Then we help you fix it.</p>
+              <button type="button" className="hx-watch" onClick={watchFilm}>
+                <span><Play size={16} fill="currentColor" aria-hidden="true" /></span>Watch how it works <small>{FILM_LENGTH}</small>
+              </button>
               <ScanForm onNavigate={onNavigate} />
             </div>
             <RealScan onNavigate={onNavigate} />
@@ -48,7 +59,7 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
             <h2 id="hx-film">Understand it in one short film</h2>
             <p>For founders and managers. No technical words: the risk, our four services, what you get from each one and how you get your money back.</p>
           </div>
-          <Film />
+          <Film videoRef={filmRef} />
         </section>
 
         <section className="hx-wrap hx-section hx-check" aria-labelledby="hx-check">
