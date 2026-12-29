@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { fullPrice, money, offersFor, PLANS } from '../modules/offers/offers';
+import { fullPrice, money, offersFor, PLANS, UNUSED_HOURS } from '../modules/offers/offers';
 import { SERVICE_KEYS, SERVICES } from '../modules/services/services';
 import { Closing } from '../modules/site/Closing';
 import { Go, type Navigate } from '../modules/site/Go';
@@ -20,6 +20,7 @@ const QUESTIONS = [
   { question: 'Can I get my money back for one-time work?', answer: 'Yes. For a project, you pay 30% in advance. If you do not like the work of the first 7 days, we refund that advance. For a Contract Control Check, we refund the full $150 if the report does not show who controls your contract.' },
   { question: 'Can I cancel a plan?', answer: 'Yes, at any time. You do not pay for the next month.' },
   { question: 'What can I use the hours for?', answer: 'Any of our work: releases, fixes, automation, records, or content and community. You choose the task, and we tell you how many hours it needs before we start.' },
+  { question: 'What happens to hours I do not use?', answer: `${UNUSED_HOURS} If you often have hours left, move to a smaller plan.` },
   { question: 'Why do some one-time prices say "from"?', answer: 'They cover the scope in the list, for one app. A larger scope costs more, and you see the final price in the proposal.' },
   { question: 'How do you set your prices?', answer: 'We compare the published prices of small DevOps, automation and Web3 content providers with the rates in Bangladesh, where we work. Our price is about the middle. We checked it in December 2026.' },
   { question: 'Why should I trust a new team?', answer: 'You do not have to. We are new to client DevOps work and have few public references. That is why every service starts with a $150 check, and why the first month of a plan has a money-back guarantee.' },
@@ -59,7 +60,7 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
             </li>
           ))}
         </ul>
-        <p className="hx-plan-note">You pay nothing on this page. We answer your request, agree on the first task and send an invoice. <Go to="/docs/payments" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">How payments work</Go></p>
+        <p className="hx-plan-note">{UNUSED_HOURS} You pay nothing on this page. We answer your request, agree on the first task and send an invoice. <Go to="/docs/payments" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">How payments work</Go></p>
 
         <div className="hx-intro mt-24"><h2>One-time work</h2><p>One job with one price. Every service starts with a $150 check, and you do not need a monthly plan.</p></div>
         <div className="hx-groups">

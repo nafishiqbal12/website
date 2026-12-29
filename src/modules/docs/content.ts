@@ -1,5 +1,5 @@
 import { ACCOUNTS_OPEN, CONTACT_EMAIL } from '../../config/site.js';
-import { OFFERS, PLANS, priceText } from '../offers/offers';
+import { OFFERS, PLANS, priceText, UNUSED_HOURS } from '../offers/offers';
 
 export type DocBlock =
   | { type: 'text'; heading?: string; text: string }
@@ -21,7 +21,7 @@ const withoutAccounts = <T,>(...items: T[]): T[] => (ACCOUNTS_OPEN ? [] : items)
 
 const [STARTER, PRO, SCALE] = PLANS;
 
-/** The refund rules. The payments page and the terms show the same text. */
+/** The refund and plan rules. The payments page and the terms show the same text. */
 const REFUNDS: DocBlock[] = [
   {
     type: 'table',
@@ -34,6 +34,7 @@ const REFUNDS: DocBlock[] = [
     ],
   },
   { type: 'text', heading: 'Limits of the plan refund', text: `It covers the first month only, and each company can use it once. One hour is worth the plan price divided by its hours. For example, if we used 4 of the ${PRO.hours} hours on Pro, you get back ${PRO.hours - 4} hours, which is $${((PRO.price / PRO.hours) * (PRO.hours - 4)).toFixed(0)}.` },
+  { type: 'text', heading: 'Hours you do not use', text: UNUSED_HOURS },
   { type: 'text', heading: 'Cancel a plan', text: 'You can cancel at any time. You do not pay for the next month.' },
 ];
 
@@ -545,7 +546,7 @@ export const DOC_PAGES: DocPage[] = [
     path: '/docs/terms',
     title: 'Terms of use',
     navTitle: 'Terms',
-    summary: 'The rules for this website, the scanner and refunds. Last updated 28 December 2026.',
+    summary: 'The rules for this website, the scanner and refunds. Last updated 29 December 2026.',
     group: 'Help',
     blocks: [
       { type: 'note', title: 'Paid work has its own agreement', text: 'These terms cover the website and the scanner. If you buy a service, the agreement that you accept for it comes first where the two differ.' },

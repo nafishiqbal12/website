@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DOC_PAGES } from '../../src/modules/docs/content';
-import { money, OFFERS, offersFor, PLANS, planRequest } from '../../src/modules/offers/offers';
+import { money, OFFERS, offersFor, PLANS, planRequest, UNUSED_HOURS } from '../../src/modules/offers/offers';
 import { SERVICE_KEYS, SERVICES } from '../../src/modules/services/services';
 import { LOCAL_RATE, MARKET, MONTHLY_MARKET } from './market';
 
@@ -52,6 +52,10 @@ describe('offers', () => {
 
   it('refunds a plan only while a small part of its hours is used', () => {
     expect(PLANS.map(({ price, hours, refundHours }) => [price, hours, refundHours])).toEqual([[150, 3, 1], [500, 10, 3], [1100, 25, 6]]);
+  });
+
+  it('says in the payments page and the terms that unused hours do not carry over', () => {
+    for (const path of ['/docs/payments', '/docs/terms']) expect(JSON.stringify(DOC_PAGES.find((page) => page.path === path))).toContain(UNUSED_HOURS);
   });
 
   it('shows the same refund rules in the payments page and the terms', () => {

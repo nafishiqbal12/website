@@ -121,5 +121,8 @@ export const PLANS: Plan[] = [
   { id: 'scale', name: 'Scale', price: 1100, hours: 25, audience: 'For a large or busy team', reply: 'Reply on the same working day', refundHours: 6 },
 ];
 
+/** What happens to hours that a client does not use. The pricing page, the payments page and the terms show this text. */
+export const UNUSED_HOURS = 'Your hours start again each month. Hours that you do not use do not move to the next month.';
+
 /** The value that the contact form sends for a plan. */
 export const planRequest = (plan: Plan) => `${plan.name} plan, ${money(plan.price)} a month`;
