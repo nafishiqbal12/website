@@ -1,0 +1,73 @@
+---
+title: "Renounce ownership or use a multisig? How to choose"
+seoTitle: "Renounce Ownership of a Smart Contract or Use a Multisig?"
+description: "What renouncing ownership does, what it does not remove, and four questions that help you choose between it, a multisig and a timelock."
+publishedAt: "2026-12-29"
+tags:
+  - "BUILD"
+  - "Smart contracts"
+  - "Release process"
+author: "ControlKept Team"
+---
+
+Users often ask a team to renounce ownership, because then nobody can change the rules. That can be true. It can also remove your only way to fix a problem, and sometimes it does not remove the control at all.
+
+## What renouncing ownership means
+
+In a contract that uses the common OpenZeppelin Ownable code, the owner can call `renounceOwnership()`. The owner becomes the zero address, which nobody controls. After that, [no one can call the functions that only the owner may use](https://docs.openzeppelin.com/contracts/5.x/api/access).
+
+There is no undo. The settings stay as they were at that moment. If a fee was 5%, it stays 5%. If the contract was paused and only the owner could start it again, it stays paused.
+
+## What it does not remove
+
+This is where users and teams get a wrong picture. After the owner is gone, these can still have power:
+
+- **The proxy admin.** If the contract is upgradeable through a separate admin, that admin can still replace all the code. It can even bring an owner back.
+- **Other roles.** A minter, a pauser or an administrator is not the owner. Each one keeps its power.
+- **Other contracts.** If the contract gets prices or rules from a second contract, the owner of that contract still matters.
+
+So "ownership renounced" is only a full answer when you also know that [the code cannot be upgraded](/blog/check-if-smart-contract-is-upgradeable) and that no roles exist.
+
+## Four questions to choose
+
+**Will you ever need to fix or change something?** If yes, do not renounce. Few teams can be sure that version one has no bugs.
+
+**Does the contract need someone in an emergency?** If a pause protects your users, someone must be able to press it.
+
+**Can one person do harm today?** If yes, fix that first. A multisig solves it now and keeps your options open.
+
+**Do users need a promise that they can check?** Then a timelock is often better than a promise in a chat. They can see each change before it happens.
+
+## When to renounce
+
+It fits a simple contract that is finished: no upgrades, no fees to adjust, no pause and no list to maintain. A token with a fixed supply can be like this.
+
+Before you do it:
+
+1. Set every value to its final state, and check each one on the network.
+2. Make sure that the contract is not paused.
+3. Remove the other roles, or tell users who keeps them.
+4. Run the same steps on a test network and use the contract for a while.
+5. Tell your users before and after, with the transaction.
+
+## When a multisig is better
+
+It fits most products that are still growing. Several people must agree, one stolen key is not enough, and you can still fix a bug. The cost is some discipline: you need signers who are different people, on different devices, and who answer.
+
+Our step-by-step guide shows [how to transfer ownership to a multisig](/blog/transfer-smart-contract-ownership-to-multisig).
+
+## The middle way: add a delay
+
+A timelock holds each change for a fixed time, for example 48 hours. Use a multisig as the only account that can propose a change, and let the timelock own the contract. Users can see what is coming and leave if they do not like it.
+
+Keep the emergency pause outside the delay, because a pause that starts in 48 hours helps nobody. Give that account the power to pause, and nothing more.
+
+You can also move in stages. Start with a multisig, add the timelock when the contract holds real value, and renounce later, if the product is truly finished.
+
+## How to check a claim
+
+If another team says that it renounced ownership, you can check it in a minute. Read `owner()` in the block explorer. The answer must be the zero address. Then look for a proxy and for roles.
+
+For a contract on Base, our [free scanner](/scan) shows the owner and the common proxy types together. It also tells you when a contract uses roles, but it does not list who holds them.
+
+None of this says that the code is safe. A renounced contract with a bug keeps that bug forever.

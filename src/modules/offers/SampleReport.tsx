@@ -75,6 +75,7 @@ export default function SampleReport({ onNavigate }: { onNavigate: Navigate }) {
           <div>
             <p>It does not look for bugs in the code, so it does not replace a security audit. It uses public data only, and it is not advice to buy or avoid a token. We do not work for Circle, and Circle did not ask for this report.</p>
             <p className="mt-4">The meaning of each role comes from <a href="https://github.com/circlefin/stablecoin-evm/blob/master/doc/tokendesign.md" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Circle’s own token design document</a>.</p>
+            <p className="mt-4">You can do a large part of this yourself. Read <Go to="/blog/who-controls-your-smart-contract" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">how to check who owns a smart contract</Go>.</p>
             <Go to="/scan" onNavigate={onNavigate} className="hx-more">Try the free scanner first <ArrowRight size={18} aria-hidden="true" /></Go>
           </div>
         </div>

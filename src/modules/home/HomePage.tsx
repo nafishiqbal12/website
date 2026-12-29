@@ -80,8 +80,8 @@ export default function HomePage({ onNavigate }: { onNavigate: Navigate }) {
 
         <section className="hx-wrap hx-section" aria-labelledby="hx-services">
           <div className="hx-intro">
-            <h2 id="hx-services">Then we help you fix it</h2>
-            <p>Four services, with the same care. Each one starts with a {priceText(CONTROL_CHECK)} check, so you can test us before a larger job.</p>
+            <h2 id="hx-services">DevOps services for Web3 teams</h2>
+            <p>We check, and then we help you fix it. Four services, with the same care. Each one starts with a {priceText(CONTROL_CHECK)} check, so you can test us before a larger job.</p>
           </div>
           <ul className="hx-four">
             {SERVICE_KEYS.map((key) => {

@@ -16,10 +16,10 @@ const PAGES = {
   'static/scan': ['See who controls any contract on Base', 'Paste an address. See the owner and whether the code can change. Free, no wallet connection.'],
   'static/blog-index': ['Practical guides for Web3 teams', 'Safe releases, contract ownership, front-end security, automation and community support.'],
   'static/case-studies': ['Case studies', 'We publish one only when a client agrees and the numbers can be checked.'],
-  'services/build': ['Releases that anyone on your team can run', 'We set up your cloud, access and release pipeline.'],
-  'services/automate': ['Automate the routine, keep the decisions', 'We automate one repeated task, with written limits.'],
-  'services/operate': ['Every release has a plan, a record and an owner', 'We coordinate releases and incidents with your team.'],
-  'services/grow': ['Say only what your product can prove', 'We connect your content and community to the real product.'],
+  'services/build': ['Web3 releases that anyone on your team can run', 'We set up your cloud, access and release pipeline.'],
+  'services/automate': ['Web3 workflow automation that leaves the decisions to you', 'We automate one repeated task, with written limits.'],
+  'services/operate': ['Web3 release management with a plan, a record and an owner', 'We coordinate releases and incidents with your team.'],
+  'services/grow': ['Web3 content that says only what your product can prove', 'We connect your content and community to the real product.'],
 };
 
 function frontMatter(folder) {

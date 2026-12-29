@@ -14,7 +14,7 @@ describe('site security settings', () => {
   it('sends real addresses to files and does not turn unknown ones into the home page', () => {
     const redirects = fs.readFileSync('public/_redirects', 'utf8');
     expect(redirects).not.toMatch(/^\/\* /m);
-    for (const path of ['/login', '/dashboard', '/projects/*']) expect(redirects).toContain(`${path} / 200`);
+    for (const path of ['/login', '/dashboard', '/projects/*']) expect(redirects).toContain(`${path} /app 200`);
   });
   it('does not import server payment code into the browser', () => {
     expect(fs.readFileSync('src/lib/payments/service.ts', 'utf8')).not.toContain("from './stripe");

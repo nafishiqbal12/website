@@ -1,13 +1,12 @@
 import { getOgImageAltText, resolveOgImageUrl } from '../assets/og/routes';
 import type { Post } from '../lib/blog';
 import { resolveDoc } from '../modules/docs/content';
-import { SITE_URL, TARGET_KEYWORDS, type AuthPage, type RouteState, type StaticPage } from './routeConfig';
+import { SITE_URL, type AuthPage, type RouteState, type StaticPage } from './routeConfig';
 
 export type SeoConfig = {
   title: string;
   description: string;
   path: string;
-  keywords: string;
   ogType?: 'website' | 'article' | 'service';
   noIndex?: boolean;
 };
@@ -21,68 +20,58 @@ export type SeoResolution = {
 
 const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   home: {
-    title: 'ControlKept | Know who can take over your smart contract',
-    description: 'Free contract scanner for Base, and a small team that builds, automates, operates and explains Web3 products.',
+    title: 'Web3 DevOps and Smart Contract Control Checks | ControlKept',
+    description: 'DevOps for small Web3 teams, and a free scanner that shows who controls a contract on Base. Every service starts with a $150 check.',
     path: '/',
-    keywords: TARGET_KEYWORDS,
   },
   build: {
-    title: 'Build: cloud and release pipelines | ControlKept',
-    description: 'We set up your cloud, access and release pipeline, so any teammate can release and roll back.',
+    title: 'Web3 CI/CD Pipeline and AWS Setup | ControlKept',
+    description: 'We set up a tested release pipeline, AWS cloud and access for your Web3 team, so any teammate can release and roll back.',
     path: '/build',
-    keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   automate: {
-    title: 'Automate: routine work with limits | ControlKept',
-    description: 'We automate one repeated task for your Web3 team. You decide what it can touch and when a person must approve.',
+    title: 'Web3 Workflow Automation With Human Approval | ControlKept',
+    description: 'We automate one repeated task for your Web3 team. You decide what it can touch and when a person must approve. It never holds a private key.',
     path: '/automate',
-    keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   operate: {
-    title: 'Operate: releases and incidents | ControlKept',
-    description: 'We coordinate releases and incidents with your team. Every change has a plan, a record and an owner.',
+    title: 'Web3 Release Management and Incident Support | ControlKept',
+    description: 'We plan and run Web3 releases and incidents with your team. Every change has a plan, a way back, a record and an owner.',
     path: '/operate',
-    keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   grow: {
-    title: 'Grow: content your product can prove | ControlKept',
-    description: 'We connect content and community work to the real state of your product. No token promotion.',
+    title: 'Web3 Technical Content and Community Support | ControlKept',
+    description: 'Technical guides and community answers for Web3 products, tested against the real product. No token promotion and no price talk.',
     path: '/grow',
-    keywords: TARGET_KEYWORDS,
     ogType: 'service',
   },
   docs: {
-    title: 'Documentation | ControlKept',
-    description: 'How to work with us and check a smart contract.',
+    title: 'Docs: How We Work and How to Use the Scanner | ControlKept',
+    description: 'How a project with ControlKept runs, what we need from you, how payments and refunds work, and how to read a contract scan.',
     path: '/docs',
-    keywords: TARGET_KEYWORDS,
   },
   pricing: {
-    title: 'Pricing | ControlKept',
-    description: 'Four services that each start with a $150 check. Monthly plans from $150 with a 7-day money-back guarantee.',
+    title: 'Web3 DevOps Pricing: Plans From $150 a Month | ControlKept',
+    description: 'Clear Web3 DevOps prices: monthly plans at $150, $500 and $1,100, one-time work from $150, and a 7-day money-back guarantee.',
     path: '/pricing',
-    keywords: TARGET_KEYWORDS,
   },
   contact: {
-    title: 'Contact | ControlKept',
-    description: 'Tell us what you are building. We reply with questions or a proposal.',
+    title: 'Contact ControlKept: Discuss Your Web3 Project',
+    description: 'Tell us what you are building in a few lines. We reply with questions or a proposal. A request costs nothing.',
     path: '/contact',
-    keywords: TARGET_KEYWORDS,
   },
   'sample-report': {
-    title: 'Sample report: who controls USDC on Base? | ControlKept',
-    description: 'A real Contract Control Check of a public contract: who can change it, what each role can do, and what to fix first.',
+    title: 'Who Controls USDC on Base? Sample Report | ControlKept',
+    description: 'Five roles control USDC on Base. See each address, what it can do and what we would check next, in a real sample report.',
     path: '/sample-report',
-    keywords: TARGET_KEYWORDS,
   },
   scan: {
-    title: 'Free Base Contract Scanner | ControlKept',
-    description: 'Check who controls a smart contract on Base: owner, upgrade proxy and paused state. Read-only, with no wallet connection.',
+    title: 'Base Smart Contract Scanner: Check Owner and Proxy | ControlKept',
+    description: 'Free Base contract scanner. Paste an address to see the owner, the upgrade proxy and the paused state. No wallet and no account.',
     path: '/scan',
-    keywords: TARGET_KEYWORDS,
   },
 };
 
@@ -91,23 +80,23 @@ const SEO_BY_DYNAMIC_PAGE: Record<'cases' | 'blog', SeoConfig> = {
     title: 'Case studies | ControlKept',
     description: 'We publish a case study only when a client agrees and the numbers can be checked.',
     path: '/case-studies',
-    keywords: TARGET_KEYWORDS,
+    // There is no case study yet. Remove this line with the first one.
+    noIndex: true,
   },
   blog: {
-    title: 'Blog: Practical Guides for Web3 Teams | ControlKept',
+    title: 'Web3 DevOps and Contract Ownership Guides | ControlKept',
     description:
       'Guides on safe releases, contract ownership, front-end security, workflow automation and community support for Web3 teams.',
     path: '/blog',
-    keywords: TARGET_KEYWORDS,
   },
 };
 
 const SEO_BY_AUTH_PAGE: Record<AuthPage, SeoConfig> = {
-  login: { title: 'Log in | ControlKept', description: 'Log in to your ControlKept workspace.', path: '/login', keywords: TARGET_KEYWORDS, noIndex: true },
-  signup: { title: 'Create Account | ControlKept', description: 'Create a ControlKept account.', path: '/signup', keywords: TARGET_KEYWORDS, noIndex: true },
-  'forgot-password': { title: 'Reset Password | ControlKept', description: 'Request a secure ControlKept password reset link.', path: '/forgot-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  'reset-password': { title: 'Set New Password | ControlKept', description: 'Set a new password for your ControlKept profile.', path: '/reset-password', keywords: TARGET_KEYWORDS, noIndex: true },
-  profile: { title: 'Profile | ControlKept', description: 'Manage your ControlKept profile.', path: '/profile', keywords: TARGET_KEYWORDS, noIndex: true },
+  login: { title: 'Log in | ControlKept', description: 'Log in to your ControlKept workspace.', path: '/login', noIndex: true },
+  signup: { title: 'Create Account | ControlKept', description: 'Create a ControlKept account.', path: '/signup', noIndex: true },
+  'forgot-password': { title: 'Reset Password | ControlKept', description: 'Request a secure ControlKept password reset link.', path: '/forgot-password', noIndex: true },
+  'reset-password': { title: 'Set New Password | ControlKept', description: 'Set a new password for your ControlKept profile.', path: '/reset-password', noIndex: true },
+  profile: { title: 'Profile | ControlKept', description: 'Manage your ControlKept profile.', path: '/profile', noIndex: true },
 };
 
 function buildSeoResolution(seo: SeoConfig, ogInput: { canonical: string; type?: 'website' | 'article' | 'service'; title?: string; tags?: string[] }): SeoResolution {
@@ -127,10 +116,9 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
   if (route.page === 'docs') {
     const doc = resolveDoc(route.path);
     const seo = {
-      title: doc.kind === 'home' ? 'Documentation | ControlKept' : `${doc.title} | ControlKept Docs`,
-      description: doc.summary,
+      title: doc.kind === 'home' ? SEO_BY_PAGE.docs.title : `${doc.title} | ControlKept Docs`,
+      description: doc.kind === 'home' ? SEO_BY_PAGE.docs.description : doc.summary,
       path: doc.path,
-      keywords: TARGET_KEYWORDS,
       noIndex: doc.kind === 'missing',
     };
     return buildSeoResolution(seo, { canonical: `${SITE_URL}${seo.path}`, type: 'website', title: seo.title });
@@ -141,7 +129,6 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
       title: 'Workspace | ControlKept',
       description: 'Your ControlKept workspace.',
       path: route.path,
-      keywords: TARGET_KEYWORDS,
       noIndex: true,
     };
 
@@ -154,10 +141,9 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'blog-post' && currentBlogPost) {
     const seo = {
-      title: `${currentBlogPost.title} | ControlKept Blog`,
+      title: `${currentBlogPost.seoTitle ?? currentBlogPost.title} | ControlKept`,
       description: currentBlogPost.description ?? currentBlogPost.title,
       path: `/blog/${currentBlogPost.slug}`,
-      keywords: TARGET_KEYWORDS,
       ogType: 'article' as const,
     };
 
@@ -174,7 +160,6 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
       title: 'Article not found | ControlKept',
       description: 'The requested ControlKept editorial article could not be found.',
       path: '/blog',
-      keywords: TARGET_KEYWORDS,
       noIndex: true,
     };
 
@@ -186,10 +171,11 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
 
   if (route.page === 'blog-tag' && route.slug) {
     const seo = {
-      title: `${route.slug} — ControlKept Blog`,
+      title: `Guides about ${route.slug} | ControlKept`,
       description: `Articles and insights about ${route.slug} from ControlKept focused on Web3 delivery, automation, and operations.`,
       path: `/blog/tag/${encodeURIComponent(route.slug)}`,
-      keywords: TARGET_KEYWORDS,
+      // A short list of links. The guides themselves are the pages that people should find.
+      noIndex: true,
     };
 
     return buildSeoResolution(seo, {
@@ -205,7 +191,6 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
         title: `${currentCaseStudy.client} — ${currentCaseStudy.title} | ControlKept Case Study`,
         description: currentCaseStudy.summary ?? currentCaseStudy.title,
         path: `/case-studies/${currentCaseStudy.slug}`,
-        keywords: TARGET_KEYWORDS,
         ogType: 'article' as const,
       };
 
@@ -221,7 +206,6 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
       title: `${route.slug} | ControlKept Case Study`,
       description: `Case study details for ${route.slug} from ControlKept.`,
       path: `/case-studies/${route.slug}`,
-      keywords: TARGET_KEYWORDS,
       ogType: 'article' as const,
     };
 
@@ -247,7 +231,6 @@ export function getSeoForRoute(route: RouteState, currentBlogPost?: Post, curren
       title: route.page === 'not-found' ? 'Page not found | ControlKept' : 'Payment | ControlKept',
       description: route.page === 'not-found' ? 'This page does not exist.' : 'The result of your payment.',
       path: route.path,
-      keywords: TARGET_KEYWORDS,
       noIndex: true,
     };
     return buildSeoResolution(seo, { canonical: `${SITE_URL}${seo.path}`, type: 'website', title: seo.title });

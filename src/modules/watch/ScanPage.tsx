@@ -10,7 +10,22 @@ import {
   type ScanReport,
 } from './scanner';
 import { ControlDemo } from '../home/ControlDemo';
+import { Go } from '../site/Go';
 import { requestScan, type ScanOutcome } from './scanClient';
+
+const CHECKS = [
+  ['The owner', 'We read who owns the contract, and if that is one wallet, a multisig, another contract or nobody.'],
+  ['The proxy', 'We look for five common proxy types. A proxy means that the code can probably be changed.'],
+  ['The proxy admin', 'If the proxy stores an admin, we show what kind of account can upgrade the code.'],
+  ['Roles and pause', 'We tell you if the contract uses roles, and if it reports that it is paused.'],
+];
+
+const GUIDES = [
+  ['How to check who owns a smart contract', '/blog/who-controls-your-smart-contract'],
+  ['How to check if a smart contract is upgradeable', '/blog/check-if-smart-contract-is-upgradeable'],
+  ['How to transfer ownership to a multisig', '/blog/transfer-smart-contract-ownership-to-multisig'],
+  ['A real report: who controls USDC on Base', '/sample-report'],
+];
 
 type ScanPageProps = { search: string; onNavigate: (target: string) => void };
 
@@ -80,7 +95,7 @@ export default function ScanPage({ search, onNavigate }: ScanPageProps) {
         <section aria-labelledby="scan-title">
           <Badge tone="info">Free tool · Base network</Badge>
           <h1 id="scan-title" className="mt-4 text-4xl font-bold sm:text-5xl">
-            See who controls a smart contract
+            See who controls a smart contract on Base
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8">
             Paste a contract address. We check who owns it, whether its code can change, and whether it is paused.
@@ -116,6 +131,17 @@ export default function ScanPage({ search, onNavigate }: ScanPageProps) {
         <section className="hx mt-16" aria-labelledby="scan-demo">
           <h2 id="scan-demo" className="mb-6">Why the owner matters</h2>
           <ControlDemo />
+        </section>
+
+        <section className="hx mt-16" aria-labelledby="scan-checks">
+          <h2 id="scan-checks" className="mb-6">What the scanner checks</h2>
+          <ul className="hx-next">{CHECKS.map(([title, text]) => <li key={title}><strong>{title}</strong>{text}</li>)}</ul>
+          <p className="mt-6">It does not look for bugs, scams or prices, and it is not a security audit. <Go to="/docs/scanner" onNavigate={onNavigate} className="font-semibold underline underline-offset-4">What each result means</Go></p>
+        </section>
+
+        <section className="hx mt-16" aria-labelledby="scan-guides">
+          <h2 id="scan-guides" className="mb-6">What to do with the result</h2>
+          <ul className="hx-list">{GUIDES.map(([title, path]) => <li key={path}><Go to={path} onNavigate={onNavigate} className="underline underline-offset-4">{title}</Go></li>)}</ul>
         </section>
       </Container>
     </PageShell>

@@ -10,6 +10,8 @@ type ArticleProps = {
 /** Each article keeps its own details in the front matter of its .mdx file. */
 type FrontMatter = {
   title: string;
+  /** The title in search results, when the title on the page is not clear alone. */
+  seoTitle?: string;
   description: string;
   publishedAt: string;
   updatedAt?: string;

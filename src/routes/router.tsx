@@ -5,11 +5,11 @@ import Home from '../modules/home/HomePage';
 import PricingPage from '../pages/PricingPage';
 import InquiryPage from '../pages/InquiryPage';
 import { ACCOUNTS_OPEN } from '../config/site.js';
+import { getPageSchema } from '../lib/seo/pageSchema';
 import { getPostBySlug, type Post } from '../lib/blog';
 import BlogPostNotFound from '../pages/BlogPostNotFound';
 import { getSeoForRoute } from './seoConfig';
 import {
-  SITE_URL,
   type PageKey,
   type RouteState,
   resolveNavigationTarget,
@@ -68,26 +68,26 @@ function upsertCanonical(url: string) {
   canonical.setAttribute('href', url);
 }
 
-function upsertJsonLd(id: string, data: object) {
-  let script = document.head.querySelector<HTMLScriptElement>(`script[data-schema="${id}"]`);
+/** The build writes this script into the HTML. A change of page replaces its content. */
+function updateSchema(data: object) {
+  let script = document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
   if (!script) {
     script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.setAttribute('data-schema', id);
     document.head.appendChild(script);
   }
   script.textContent = JSON.stringify(data);
 }
 
-function removeJsonLd(id: string) {
-  const script = document.head.querySelector(`script[data-schema="${id}"]`);
-  if (script) {
-    script.remove();
-  }
-}
+const readAddress = (): RouteState => ({ ...getRouteFromPath(window.location.pathname), search: window.location.search.slice(1) });
 
-export default function AppRouter() {
-  const [route, setRoute] = useState<RouteState>(() => getRouteFromPath(window.location.pathname));
+export default function AppRouter({ initialPath, initialSearch }: { initialPath: string; initialSearch?: string }) {
+  const [route, setRoute] = useState<RouteState>(() => ({ ...getRouteFromPath(initialPath), search: initialSearch }));
+
+  // The ready HTML does not know the query of the address, so it is added after the first render.
+  useEffect(() => {
+    if (window.location.search && initialSearch === undefined) setRoute(readAddress());
+  }, [initialSearch]);
 
   const currentBlogPost: Post | undefined = useMemo(() => {
     if (route.page !== 'blog-post' || !route.slug) {
@@ -110,7 +110,7 @@ export default function AppRouter() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(getRouteFromPath(window.location.pathname));
+      setRoute(readAddress());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -128,12 +128,12 @@ export default function AppRouter() {
   };
 
   useEffect(() => {
-    const { seo, pageUrl, ogImage } = getSeoForRoute(route, currentBlogPost, currentCaseStudy as any);
+    const resolution = getSeoForRoute(route, currentBlogPost, currentCaseStudy as any);
+    const { seo, pageUrl, ogImage } = resolution;
 
     document.title = seo.title;
     upsertMeta('meta[name="description"]', 'name', 'description', seo.description);
-    upsertMeta('meta[name="keywords"]', 'name', 'keywords', seo.keywords);
-    upsertMeta('meta[name="robots"]', 'name', 'robots', seo.noIndex ? 'noindex, nofollow' : 'index, follow');
+    upsertMeta('meta[name="robots"]', 'name', 'robots', seo.noIndex ? 'noindex, follow' : 'index, follow');
 
     upsertMeta('meta[property="og:title"]', 'property', 'og:title', seo.title);
     upsertMeta('meta[property="og:description"]', 'property', 'og:description', seo.description);
@@ -153,7 +153,8 @@ export default function AppRouter() {
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
     upsertMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', seo.title);
 
-    upsertCanonical(pageUrl);
+    if (seo.noIndex) document.head.querySelector('link[rel="canonical"]')?.remove();
+    else upsertCanonical(pageUrl);
 
     if (route.page === 'blog-post' && currentBlogPost) {
       upsertMeta('meta[property="article:published_time"]', 'property', 'article:published_time', currentBlogPost.publishedAt);
@@ -163,153 +164,7 @@ export default function AppRouter() {
       removeMeta('meta[property="article:author"]');
     }
 
-    if (route.page === 'blog') {
-      upsertJsonLd('blog', {
-        '@context': 'https://schema.org',
-        '@type': 'Blog',
-        name: 'ControlKept Blog',
-        url: `${SITE_URL}/blog`,
-        description: seo.description,
-        publisher: {
-          '@type': 'Organization',
-          name: 'ControlKept',
-          url: SITE_URL,
-        },
-      });
-      removeJsonLd('article');
-    } else if (route.page === 'blog-post' && currentBlogPost) {
-      upsertJsonLd('article', {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: currentBlogPost.title,
-        description: currentBlogPost.description,
-        datePublished: currentBlogPost.publishedAt,
-        dateModified: currentBlogPost.updatedAt ?? currentBlogPost.publishedAt,
-        author: {
-          '@type': 'Organization',
-          name: currentBlogPost.author,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'ControlKept',
-          url: SITE_URL,
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': `${SITE_URL}/blog/${currentBlogPost.slug}`,
-        },
-      });
-      removeJsonLd('blog');
-    } else if (route.page === 'case-study' && route.slug) {
-      upsertJsonLd('case-study', {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: seo.title,
-        description: seo.description,
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': pageUrl,
-        },
-      });
-    } else {
-      removeJsonLd('blog');
-      removeJsonLd('article');
-      removeJsonLd('case-study');
-    }
-
-    upsertJsonLd('organization', {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'ControlKept',
-      url: SITE_URL,
-      logo: `${SITE_URL}/favicon.svg`,
-      sameAs: ['https://x.com/controlkept', 'https://www.linkedin.com/company/controlkept/', 'https://t.me/Alex_TNH'],
-      description:
-        'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
-    });
-
-    upsertJsonLd('website', {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: 'ControlKept',
-      url: SITE_URL,
-      description: 'DevOps for Web3 teams: safe releases, cloud setup on AWS, and contract control checks.',
-    });
-
-    if (route.page === 'home') {
-      upsertJsonLd('home-page', {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: 'ControlKept Homepage',
-        url: SITE_URL,
-        description: seo.description,
-        about: [
-          'DevOps and cloud infrastructure',
-          'AI agents and workflow automation',
-          'Managed DevOps and AI operations',
-          'Growth, content and community',
-        ],
-      });
-    } else {
-      removeJsonLd('home-page');
-    }
-
-    if (seo.ogType === 'service' || route.page === 'build' || route.page === 'automate' || route.page === 'operate' || route.page === 'grow') {
-      const serviceTypeByPage: Record<string, string[]> = {
-        build: [
-          'DevOps and cloud infrastructure',
-          'CI/CD pipeline design and hardening',
-          'Containerization and deployment workflows',
-          'Infrastructure reliability baselines',
-          'Security and access baseline setup',
-        ],
-        automate: [
-          'AI-assisted workflow design for delivery and operations',
-          'Internal agent task orchestration',
-          'Automation for reporting, triage, and routine operational flows',
-          'Human-in-the-loop checkpoints for high-impact actions',
-          'Prompt and policy versioning for controlled automation',
-        ],
-        operate: [
-          'Managed deployment and release operations',
-          'Incident response coordination and runbook execution',
-          'Performance and reliability operations',
-          'Change-management and operational governance',
-          'Ongoing AI operations support for deployed automations',
-        ],
-        grow: [
-          'Technical growth systems tied to product and operations readiness',
-          'Content operations for authority and trust',
-          'Community operations and enablement workflows',
-          'Demand support integrated with delivery lifecycle',
-          'Cross-functional feedback loops between growth and operations',
-        ],
-      };
-
-      const activeServiceTypes = serviceTypeByPage[route.page] ?? [
-        'DevOps and cloud infrastructure',
-        'AI agents and workflow automation',
-        'Managed DevOps and AI operations',
-        'Growth, content and community',
-      ];
-
-      upsertJsonLd('service', {
-        '@context': 'https://schema.org',
-        '@type': 'Service',
-        name: seo.title,
-        provider: {
-          '@type': 'Organization',
-          name: 'ControlKept',
-          url: SITE_URL,
-        },
-        serviceType: activeServiceTypes,
-        areaServed: 'Global',
-        url: `${SITE_URL}${seo.path}`,
-        description: seo.description,
-      });
-    } else {
-      removeJsonLd('service');
-    }
+    updateSchema(getPageSchema(route, resolution, currentBlogPost));
   }, [route, currentBlogPost, currentCaseStudy]);
 
   const renderPage = () => {
@@ -327,13 +182,13 @@ export default function AppRouter() {
       case 'pricing':
         return <PricingPage onNavigate={navigate} />;
       case 'contact':
-        return <InquiryPage key={route.search} search={route.search ?? window.location.search} onNavigate={navigate} />;
+        return <InquiryPage key={route.search} search={route.search ?? ''} onNavigate={navigate} />;
       case 'not-found':
         return <NotFound onNavigate={navigate} />;
       case 'sample-report':
         return <SampleReport onNavigate={navigate} />;
       case 'scan':
-        return <ScanPage search={route.search ?? window.location.search} onNavigate={navigate} />;
+        return <ScanPage key={route.search} search={route.search ?? ''} onNavigate={navigate} />;
       case 'login':
         return <LoginPage onNavigate={navigate} />;
       case 'signup':

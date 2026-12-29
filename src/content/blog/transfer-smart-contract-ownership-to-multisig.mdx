@@ -1,0 +1,108 @@
+---
+title: "How to transfer smart contract ownership to a multisig"
+seoTitle: "Transfer Smart Contract Ownership to a Safe Multisig"
+description: "Move a contract from the deployer wallet to a Safe, step by step: what to list first, how to test, and how to check the result."
+publishedAt: "2026-12-29"
+tags:
+  - "BUILD"
+  - "Smart contracts"
+  - "Security"
+author: "ControlKept Team"
+---
+
+After a deployment, one wallet often controls everything: the wallet that ran the script. If its key is stolen, the contract is gone. A multisig fixes this, because several people must sign.
+
+The transfer itself is one or two transactions. The hard part is to do it without a mistake, because a wrong transfer can lock you out for good. This guide uses Safe, a common multisig, and Base. The steps are the same on other EVM networks.
+
+## 1. List every power first
+
+"The owner" is often not the only control. Write down each of these before you move anything:
+
+- the address that `owner()` returns
+- the proxy admin, if [the contract is upgradeable](/blog/check-if-smart-contract-is-upgradeable)
+- every account with a role, such as admin, minter or pauser
+
+Many teams move the owner and forget the proxy admin. Then the old wallet can still replace all the code.
+
+## 2. Create the Safe on the right network
+
+Create a Safe on the same network as the contract. A Safe on Ethereum does not automatically exist on Base. If you send ownership to an address with no Safe behind it on that network, nobody may be able to use it.
+
+Choose the signers and the threshold:
+
+- For a small team, 2 of 3 is a good start.
+- Use a different person and a different device for each key.
+- Do not choose 1 of 3. Any single stolen key would then be enough.
+- Do not choose 3 of 3. One lost key would lock everyone out.
+
+## 3. Prove that the Safe works
+
+Before it owns anything important, send a small amount to the Safe and send it back. This proves that enough signers have their keys and know how to approve.
+
+Then run the whole transfer once on a test network, with the same contract code.
+
+## 4. Transfer the ownership
+
+First, find out which kind of ownership your contract has. The two common ones are both from OpenZeppelin, and [their documentation](https://docs.openzeppelin.com/contracts/5.x/api/access) describes them.
+
+**Ownable** changes the owner at once. If the address is wrong, there is no way back.
+
+**Ownable2Step** only proposes the new owner. The change happens when the new owner accepts it, so a typing mistake does no harm.
+
+```bash
+export RPC=https://mainnet.base.org
+export CONTRACT=0xYourContract
+export SAFE=0xYourSafe
+
+# Read the owner before you start
+cast call $CONTRACT "owner()(address)" --rpc-url $RPC
+
+# Check that a contract exists at the Safe address on this network
+cast code $SAFE --rpc-url $RPC
+
+# Send the transfer from the current owner
+cast send $CONTRACT "transferOwnership(address)" $SAFE --account deployer --rpc-url $RPC
+```
+
+If the second command returns only `0x`, stop. There is no Safe at that address on this network.
+
+The name `deployer` is a key in Foundry's encrypted keystore. Do not paste a private key into the command, because your terminal can save it in its history.
+
+With Ownable2Step, open the Safe, create a contract call to `acceptOwnership()` and let the signers approve it. Until then, the old wallet is still the owner.
+
+## 5. Move the roles
+
+A contract with roles has no single owner to transfer. The order matters here:
+
+1. Give the admin role to the Safe with `grantRole`.
+2. Check with `hasRole` that the Safe has it.
+3. Use the Safe to do one harmless admin action.
+4. Only then, remove the role from the old wallet with `renounceRole`.
+
+Repeat this for each role on your list. If you remove the old admin first, nobody can add the new one.
+
+## 6. Move the upgrade control
+
+For a transparent proxy, the admin is often a ProxyAdmin contract. Transfer the ownership of that contract to the Safe, in the same way as in step 4.
+
+For a UUPS proxy, read `_authorizeUpgrade` in the source code. If it checks the owner, step 4 already moved the upgrade control. If it checks a role, step 5 did.
+
+## 7. Check the result as a stranger
+
+Do not trust the script output. Read the contract again from the network, for the owner, the proxy admin and each role.
+
+On Base, you can paste the address into our [free scanner](/scan). After a good transfer, it says that the owner is a multisig and shows how many signatures it needs. It does not list role holders, so check the roles yourself.
+
+Finally, do one small owner action through the Safe. Now you know that the new setup works, before you need it in an emergency.
+
+## Five mistakes to avoid
+
+- The Safe is on another network.
+- One person holds two of the keys.
+- The owner moved, but the proxy admin did not.
+- The deployer still has the minter role.
+- Nobody wrote down who signs, and how to reach them at night.
+
+A multisig stops one stolen key. It does not give your users time to react. For contracts that hold a lot of value, add a timelock in front of upgrades, so everyone can see a change before it takes effect.
+
+If you do not want to do this alone, our [Build service](/build) starts with a check that lists every address with power over your contract. We never ask for a private key.

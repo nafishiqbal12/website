@@ -34,7 +34,7 @@ export default function PricingPage({ onNavigate }: { onNavigate: Navigate }) {
       <div className="hx-wrap">
         <div className="hx-page-head">
           <h1><span className="block">Try us for 7&nbsp;days.</span> Not happy? Get your money back.</h1>
-          <p className="hx-lead">Pick a plan and we start on your first task. If it is not right for you, tell us within 7 days.</p>
+          <p className="hx-lead">Pick a DevOps plan for your Web3 team and we start on your first task. If it is not right for you, tell us within 7 days.</p>
         </div>
         <h2 className="sr-only">Monthly plans</h2>
         <ul className="hx-plans">

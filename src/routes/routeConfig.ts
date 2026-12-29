@@ -1,12 +1,5 @@
 export { SITE_URL } from '../config/site.js';
 
-export const TARGET_KEYWORDS = [
-  'ai automation for web3',
-  'devops partner for web3 projects',
-  'web3 cloud infrastructure',
-  'managed devops and ai operations',
-].join(', ');
-
 export type StaticPage = 'home' | 'build' | 'automate' | 'operate' | 'grow' | 'docs' | 'pricing' | 'contact' | 'scan' | 'sample-report';
 
 export type DynamicPage =

@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { ArticleList } from '../components/blog/ArticleList';
 import { PageShell } from '../components/shells';
 import { Button, Container, Link } from '../components/ui';
+import { SERVICE_KEYS, SERVICES } from '../modules/services/services';
 import { formatPostDate, getRelatedPosts, type Post } from '../lib/blog';
 
 type BlogPostPageProps = { post: Post; onNavigate: (target: string) => void };
@@ -14,6 +15,7 @@ export default function BlogPostPage({ post, onNavigate }: BlogPostPageProps) {
         ? <Link href={href} targetPath={href} onNavigate={onNavigate}>{children}</Link>
         : <Link href={href} target="_blank" rel="noopener noreferrer">{children}</Link>,
   }), [onNavigate]);
+  const service = SERVICE_KEYS.find((key) => key.toUpperCase() === post.tags[0]);
   const wasUpdated = post.updatedAt && post.updatedAt !== post.publishedAt;
 
   return (
@@ -42,7 +44,7 @@ export default function BlogPostPage({ post, onNavigate }: BlogPostPageProps) {
 
         <aside className="mx-auto mt-12 max-w-2xl rounded-lg bg-calm p-6 sm:p-8">
           <h2 className="text-xl font-semibold">Need help with this in your project?</h2>
-          <p className="mt-2 leading-7">Tell us what you are building. We will reply with questions or a proposal.</p>
+          <p className="mt-2 leading-7">Tell us what you are building. We will reply with questions or a proposal.{service ? <> You can also read <Link href={`/${service}`} targetPath={`/${service}`} onNavigate={onNavigate} className="underline">what our {SERVICES[service].name} service includes</Link>.</> : null}</p>
           <Button className="mt-5" onClick={() => onNavigate('/contact')}>Discuss your project</Button>
         </aside>
 

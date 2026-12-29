@@ -31,7 +31,7 @@ export default function Footer({ onNavigate }: { onNavigate: Navigate }) {
           <a href="https://x.com/controlkept" target="_blank" rel="noopener noreferrer">X</a>
           <a href="https://t.me/Alex_TNH" target="_blank" rel="noopener noreferrer">Telegram</a>
         </nav>
-        <p>© {new Date().getFullYear()} ControlKept</p>
+        <p suppressHydrationWarning>{`© ${new Date().getFullYear()} ControlKept`}</p>
       </div>
     </footer>
   );

@@ -16,7 +16,7 @@ describe('blog articles', () => {
     expect(data.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(['BUILD', 'AUTOMATE', 'OPERATE', 'GROW']).toContain(data.tags[0]);
     expect(content.split(/\s+/).length).toBeGreaterThan(350);
-    expect(content).not.toMatch(/^# /m);
+    expect(content.replace(/```[\s\S]*?```/g, '')).not.toMatch(/^# /m);
   });
 
   it('links only to pages that exist', () => {
@@ -26,7 +26,7 @@ describe('blog articles', () => {
         const label = `${slug} -> ${target}`;
         if (target.startsWith('/blog/')) expect(slugs.has(target.slice(6)), label).toBe(true);
         else if (target.startsWith('/docs')) expect(resolveDoc(target).kind, label).not.toBe('missing');
-        else expect(getRouteFromPath(target).path, label).toBe(target);
+        else expect(getRouteFromPath(target.split('?')[0]).path, label).toBe(target.split('?')[0]);
       }
     }
   });

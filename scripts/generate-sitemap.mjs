@@ -1,6 +1,7 @@
 import { ACCOUNTS_OPEN, SITE_URL } from '../src/config/site.js';
 import fs from 'node:fs';
 import path from 'node:path';
+import matter from 'gray-matter';
 
 const siteUrl = SITE_URL;
 const workspaceRoot = process.cwd();
@@ -41,18 +42,23 @@ const requiredPaths = [
 ];
 
 // Every article in the content folder is listed without a manual step.
+const articleDates = new Map();
 for (const file of fs.readdirSync(path.join(workspaceRoot, 'src', 'content', 'blog')).sort()) {
-  if (file.endsWith('.mdx')) requiredPaths.push(`/blog/${file.replace(/\.mdx$/, '')}`);
+  if (!file.endsWith('.mdx')) continue;
+  const { data } = matter(fs.readFileSync(path.join(workspaceRoot, 'src', 'content', 'blog', file), 'utf8'));
+  const articlePath = `/blog/${file.replace(/\.mdx$/, '')}`;
+  requiredPaths.push(articlePath);
+  articleDates.set(articlePath, data.updatedAt ?? data.publishedAt);
 }
+articleDates.set('/blog', [...articleDates.values()].sort().at(-1));
 
-function buildSitemapXml(entries) {
-  const urls = entries
-    .map(({ loc, lastmod, priority = '0.8' }) => {
-      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
-    })
-    .join('\n');
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+// Search engines ignore a date that changes with every build. Only a page with a known date gets one.
+function buildSitemapXml(paths) {
+  const urls = paths.map((page) => {
+    const date = articleDates.get(page);
+    return `  <url>\n    <loc>${siteUrl}${page}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ''}\n  </url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
 }
 
 function writeFile(targetPath, content) {
@@ -61,12 +67,7 @@ function writeFile(targetPath, content) {
 }
 
 function main() {
-  const requiredEntries = requiredPaths.map((p) => ({ loc: `${siteUrl}${p === '/' ? '' : p}`, lastmod: new Date().toISOString().split('T')[0], priority: p === '/' ? '1.0' : '0.8' }));
-
-  const map = new Map();
-  requiredEntries.forEach((entry) => map.set(entry.loc, entry));
-  const all = Array.from(map.values()).sort((a, b) => a.loc.localeCompare(b.loc));
-
+  const all = [...new Set(requiredPaths)].sort();
   const sitemapXml = buildSitemapXml(all);
   const publicSitemapPath = path.join(workspaceRoot, 'public', 'sitemap.xml');
   writeFile(publicSitemapPath, sitemapXml);

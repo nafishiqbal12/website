@@ -1,0 +1,86 @@
+---
+title: "How to check if a smart contract is upgradeable"
+seoTitle: "How to Check if a Smart Contract Is Upgradeable"
+description: "Three ways to see if the code of a contract can change, who can change it, and what a result of “no proxy found” does not prove."
+publishedAt: "2026-12-29"
+tags:
+  - "BUILD"
+  - "Smart contracts"
+  - "Security"
+author: "ControlKept Team"
+---
+
+A contract is upgradeable when someone can replace the code behind its address. The address stays the same, so your users may not notice.
+
+To check it, look for a proxy. Most upgradeable contracts use one, and most proxies leave a mark that anyone can read. You do not need the source code or a wallet.
+
+## The quick way: scan the address
+
+If the contract is on Base, paste its address into our [free contract scanner](/scan). It looks for five common proxy types and shows the address of the current code. If the network shows a proxy admin, you see that too.
+
+For another network, use one of the two methods below.
+
+## In a block explorer
+
+Open the contract on BaseScan, Etherscan or the explorer of your network, and go to the contract tab. When the explorer recognizes a proxy, it offers separate options to read and write the contract "as proxy". It also links to the implementation, which is the contract that holds the real code.
+
+If you see none of this, do not stop here. The explorer may not know the proxy type.
+
+## From the command line
+
+A standard called [EIP-1967](https://eips.ethereum.org/EIPS/eip-1967) gives proxies three fixed storage places: one for the implementation, one for the admin and one for a beacon. [Foundry](https://www.getfoundry.sh/reference/cast) can read them:
+
+```bash
+export RPC=https://mainnet.base.org
+export CONTRACT=0xYourContract
+
+# The address of the current code
+cast implementation $CONTRACT --rpc-url $RPC
+
+# The address that can upgrade it, if the proxy stores one
+cast admin $CONTRACT --rpc-url $RPC
+
+# The beacon, if the proxy uses one
+cast storage $CONTRACT 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50 --rpc-url $RPC
+```
+
+An answer that is all zeros means that this place is empty. It does not mean that the contract is fixed. Check all three.
+
+## Who can press the button?
+
+"Upgradeable" is only half of the answer. The other half is who controls the upgrade, and that depends on the type of proxy.
+
+- **Transparent proxy.** An admin address controls the upgrade. In current OpenZeppelin versions, this admin is a small contract called ProxyAdmin, and the owner of that contract decides. So check the owner of the ProxyAdmin too.
+- **UUPS proxy.** The upgrade function is inside the implementation. The admin place is usually empty. Read the function `_authorizeUpgrade` in the source code to see who may call it. Often it is the owner.
+- **Beacon proxy.** Many proxies ask one beacon for their code. The owner of the beacon can change all of them in one transaction.
+- **Minimal proxy, or clone.** It always sends calls to the same address, so the clone itself cannot be upgraded. Check that address too, because it can be a proxy.
+
+The [OpenZeppelin proxy documentation](https://docs.openzeppelin.com/contracts/5.x/api/proxy) describes the first three in detail.
+
+Now look at the account that you found. One wallet, a multisig and a timelock are three very different answers. Our guide on [who controls a smart contract](/blog/who-controls-your-smart-contract) explains how to read each one.
+
+## What "no proxy found" does not prove
+
+A tool can only find the patterns it knows. The code may still change in effect when:
+
+- the proxy is older than EIP-1967, or it uses its own storage place
+- the contract is a diamond, which sends each function to a different contract
+- the contract calls another contract, and an owner can replace that address
+
+USDC on Base is a good example of the first case. On 29 December 2026, the standard EIP-1967 places for its code and its beacon were empty. A tool that reads only those would say "no proxy". But the contract is a proxy: it uses an older OpenZeppelin design with a different storage place, and one address can replace its code. You can see it in [our scan of USDC](/scan?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913).
+
+The last case in the list is easy to miss. A vault with fixed code can still use a new price source tomorrow, if its owner may change the address. Search the source code for `delegatecall`, and for functions with names such as `setImplementation`, `setOracle` or `setStrategy`.
+
+## See if it was upgraded before
+
+An EIP-1967 proxy sends an event called `Upgraded` each time its code changes. Open the events tab of the explorer and look for it. The first one is normally the deployment. Every later one is a real change, with a date and a transaction that you can open.
+
+A history of upgrades is not a bad sign. Upgrades that nobody announced are.
+
+## Is an upgradeable contract dangerous?
+
+Not by itself. Upgrades let a team fix a bug that would otherwise stay forever. The risk is an upgrade that one stolen key can start, with no warning for the users.
+
+If the contract is yours, two steps reduce that risk the most: [move the control to a multisig](/blog/transfer-smart-contract-ownership-to-multisig), and put a delay in front of each upgrade. If the contract belongs to someone else, ask the team who can sign, how many people must agree and how much notice you get.
+
+This check tells you about control. It does not find bugs, so it does not replace a security audit.

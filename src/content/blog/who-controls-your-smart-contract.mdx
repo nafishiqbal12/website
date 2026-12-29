@@ -1,7 +1,9 @@
 ---
 title: "Who controls your smart contract?"
+seoTitle: "How to Check Who Owns a Smart Contract"
 description: "How to check the owner, the proxy and the special roles of a contract, and what to change before launch."
 publishedAt: "2026-12-25"
+updatedAt: "2026-12-29"
 tags:
   - "BUILD"
   - "Security"
@@ -13,7 +15,23 @@ An audit looks for bugs in the code. It may not tell your users who can change t
 
 You can answer the control question yourself in a few minutes, because the data is public.
 
-## Start with the owner
+## How to find the owner
+
+There are three ways, and none of them needs a wallet.
+
+- **With a scanner.** Paste the address into our [free contract scanner](/scan). It works for contracts on Base, and it shows the owner and the kind of account behind it.
+- **In a block explorer.** Open the contract on BaseScan or Etherscan. In the contract tab, choose to read the contract and look for `owner`. If the source code is not verified, this list may be missing.
+- **From the command line.** With [Foundry](https://www.getfoundry.sh/reference/cast), one line is enough:
+
+```bash
+cast call 0xYourContract "owner()(address)" --rpc-url https://mainnet.base.org
+```
+
+If the call fails, the contract has no `owner()` function. That does not mean that nobody controls it. Go on to the roles below.
+
+The wallet that deployed a contract is not always its owner. Ownership can move, so read the current value and do not trust the first transaction.
+
+## What the owner can do
 
 Many contracts have an `owner()` function. The owner can often pause the contract, change fees or mint tokens. What it can do depends on the code, so read each function that only the owner can call.
 
@@ -30,17 +48,27 @@ Many projects use a proxy. Users call one address, and that address runs code st
 
 Most modern proxies store the implementation address in a fixed place defined by a standard called EIP-1967. That makes it easy to detect. Some older and custom designs do not follow the standard, so "no proxy found" is not proof that the code is fixed.
 
+Our guide shows [how to check if a contract is upgradeable](/blog/check-if-smart-contract-is-upgradeable), step by step.
+
 An upgradeable contract is not bad. You need a way to fix bugs. The question is who can press the button, and how much warning users get.
 
 ## Look for other roles
 
 Some contracts do not have one owner. They give separate roles to separate accounts, such as a minter, a pauser and an administrator. The administrator matters most, because it can usually grant the other roles.
 
+To find the holders, open the events of the contract and look for `RoleGranted` and `RoleRevoked`. An account that got a role and never lost it still has it. You can confirm each one with the `hasRole` function.
+
 List every account that holds a role. Remove the ones that belong to old deployment scripts and people who have left.
+
+## An example: USDC on Base
+
+USDC has five separate roles at five addresses. One can replace the code, one can give out the other roles, and the rest can choose who mints, pause the token or block an account. If you look only at the owner, you miss the address that can change the code.
+
+We wrote down each address and what it can do in a [sample report about USDC](/sample-report). You can check every line yourself.
 
 ## What to fix before launch
 
-1. Move ownership from the deployer wallet to a multisig.
+1. [Move ownership from the deployer wallet to a multisig](/blog/transfer-smart-contract-ownership-to-multisig).
 2. Use at least 2 signers, on separate devices. Do not keep two keys with one person.
 3. Put a timelock in front of upgrades, so that users can see a change before it takes effect.
 4. Keep emergency pause separate. It must be fast, so it needs fewer signatures and less power.
@@ -48,8 +76,10 @@ List every account that holds a role. Remove the ones that belong to old deploym
 
 Test the new setup on a test network first. A transfer to a wrong address can lock you out for good.
 
+Some teams give up the ownership completely. Read [when to renounce ownership and when to use a multisig](/blog/renounce-ownership-or-multisig) before you do that, because there is no way back.
+
 ## Keep watching after launch
 
 Control can change after you check it. An ownership transfer, a new admin or an upgrade is a normal event when you planned it and an emergency when you did not. Someone on your team should hear about each one within minutes.
 
-You can check any contract on Base with our [free contract scanner](/scan). It reads public data and never asks for a wallet. The [scanner guide](/docs/scanner) explains each finding.
+The [scanner guide](/docs/scanner) explains each finding that our tool can show. If you want a person to check every address with power over your contract, that is the first step of our [Build service](/build). It is not a security audit, because it does not look for bugs in the code.

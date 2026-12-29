@@ -1,8 +1,9 @@
 ---
-title: "Is your Web3 project ready to deploy?"
-description: "Check these five areas before a production release: the target, the tests, the rollback, the keys and the first day."
+title: "Smart contract deployment checklist: is your Web3 project ready?"
+seoTitle: "Smart Contract Deployment Checklist for Web3 Teams"
+description: "Check the target, the tests, the contract itself, the rollback, the keys and the first day before you deploy."
 publishedAt: "2026-03-11"
-updatedAt: "2026-12-25"
+updatedAt: "2026-12-29"
 tags:
   - "BUILD"
   - "Deployment"
@@ -12,7 +13,7 @@ author: "ControlKept Team"
 
 A green build tells you that the code compiles. It does not tell you that the release is safe. In Web3 the difference matters more, because part of your system cannot be rolled back.
 
-Go through these five areas before you deploy.
+Go through these six areas before you deploy.
 
 ## 1. Know exactly what you are changing
 
@@ -33,7 +34,28 @@ Agree on the checks before the release, not after a failure. A useful minimum is
 
 For contracts, also run the deployment script against a fork of the real network. The script is code, and it can have bugs too.
 
-## 3. Separate what can go back from what cannot
+A simulation is an easy first step. With Foundry, a deployment script that runs without the `--broadcast` option only simulates the transactions:
+
+```bash
+forge script script/Deploy.s.sol --rpc-url https://mainnet.base.org
+```
+
+## 3. Go through the contract line by line
+
+You cannot repair these after the deployment, or only with a new address:
+
+- **Network.** The chain ID is the one you want. Base is 8453, and its test network Base Sepolia is 84532.
+- **Constructor values.** Every address, name, limit and number of decimals is correct. Read them aloud with a second person.
+- **Compiler settings.** The compiler version and the optimizer settings are written down. You need the same values to verify the source code.
+- **Initializer.** If the contract uses a proxy, the setup function runs in the same transaction as the deployment. If it runs later, a stranger can call it first.
+- **Implementation.** Nobody can initialize the implementation contract directly. OpenZeppelin has `_disableInitializers` for this.
+- **First owner.** You know which address becomes the owner, and when it changes to the multisig.
+
+Right after the deployment, verify the source code in the block explorer. Save the address, the commit and the transaction in one place that the whole team can find.
+
+If the contract holds money of other people, a security audit of the code comes before all of this. A checklist does not replace one.
+
+## 4. Separate what can go back from what cannot
 
 A website can return to its last version in minutes. A database change is harder. A contract deployment is permanent, and an upgrade is only reversible if you planned for it.
 
@@ -41,14 +63,14 @@ Release in that order of risk. Make the permanent change first, on its own, and 
 
 Write the rollback steps down and run them once on staging. A rollback that nobody has tried is only a hope.
 
-## 4. Check keys and access
+## 5. Check keys and access
 
 - Who can deploy? Remove people and tokens that no longer need it.
-- Is the deployer wallet still the contract owner? Plan the transfer to a multisig.
+- Is the deployer wallet still the contract owner? Plan the [transfer to a multisig](/blog/transfer-smart-contract-ownership-to-multisig).
 - Are secrets in a secret store, and not in the repository or a chat?
 - Can a second person finish the release if the first one is offline?
 
-## 5. Plan the first day
+## 6. Plan the first day
 
 Choose a time when the right people are awake. Avoid the last hour before a weekend.
 
@@ -61,9 +83,10 @@ After the release, write down what surprised you. Two lines are enough. They wil
 ```text
 Change:      what, where, which version
 Checks:      tests, review, staging run, fork run
+Contract:    chain ID, constructor, initializer, source verified
 Rollback:    steps, tested on, who decides
 Access:      deployer, owner, backup person
 First day:   signals, limits, contact list
 ```
 
-If your releases still depend on one person and one laptop, our [CI/CD service](/docs/services/build/cicd-hardening-release-workflow) starts with that problem.
+If your releases still depend on one person and one laptop, our [release pipeline service](/build) starts with that problem. For one important release, we can also [plan it and stay with your team](/operate) while it goes live.

@@ -1,17 +1,18 @@
 # Each public page is a file, made by scripts/generate-pages.mjs. Other addresses get 404.html.
+# /app is an empty page for the client area. It is not for search engines.
 /cases /case-studies 301
-/login / 200
-/signup / 200
-/forgot-password / 200
-/reset-password / 200
-/profile / 200
-/dashboard / 200
-/organizations/* / 200
-/organizations / 200
-/projects/* / 200
-/projects / 200
-/proposals/* / 200
-/proposals / 200
-/agreements/* / 200
-/agreements / 200
-/payment/* / 200
+/login /app 200
+/signup /app 200
+/forgot-password /app 200
+/reset-password /app 200
+/profile /app 200
+/dashboard /app 200
+/organizations/* /app 200
+/organizations /app 200
+/projects/* /app 200
+/projects /app 200
+/proposals/* /app 200
+/proposals /app 200
+/agreements/* /app 200
+/agreements /app 200
+/payment/* /app 200
