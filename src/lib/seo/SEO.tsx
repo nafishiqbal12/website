@@ -78,8 +78,8 @@ export default function SEO({
       <meta property="og:image:height" content="630" />
 
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:site" content="@Blockwavelab" />
-      <meta name="twitter:creator" content="@Blockwavelab" />
+      <meta name="twitter:site" content="@controlkept" />
+      <meta name="twitter:creator" content="@controlkept" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
       {defaultImage && <meta name="twitter:image" content={defaultImage} />}

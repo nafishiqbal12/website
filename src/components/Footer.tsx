@@ -27,7 +27,7 @@ export default function Footer({ onNavigate }: { onNavigate: Navigate }) {
         <nav aria-label="Footer">
           {LINKS.map(([label, path]) => <Go key={path} to={path} onNavigate={onNavigate}>{label}</Go>)}
           {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : null}
-          <a href="https://twitter.com/Blockwavelab" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="https://x.com/controlkept" target="_blank" rel="noopener noreferrer">X</a>
           <a href="https://t.me/Alex_TNH" target="_blank" rel="noopener noreferrer">Telegram</a>
         </nav>
         <p>© {new Date().getFullYear()} ControlKept</p>

@@ -146,8 +146,8 @@ export default function AppRouter() {
     upsertMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '630');
 
     upsertMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
-    upsertMeta('meta[name="twitter:site"]', 'name', 'twitter:site', '@Blockwavelab');
-    upsertMeta('meta[name="twitter:creator"]', 'name', 'twitter:creator', '@Blockwavelab');
+    upsertMeta('meta[name="twitter:site"]', 'name', 'twitter:site', '@controlkept');
+    upsertMeta('meta[name="twitter:creator"]', 'name', 'twitter:creator', '@controlkept');
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
     upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
@@ -223,7 +223,7 @@ export default function AppRouter() {
       name: 'ControlKept',
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
-      sameAs: ['https://twitter.com/Blockwavelab', 'https://t.me/Alex_TNH'],
+      sameAs: ['https://x.com/controlkept', 'https://t.me/Alex_TNH'],
       description:
         'Free contract scanner for Base, and a small engineering team that sets up safe releases, automation and operations for Web3 projects.',
     });
