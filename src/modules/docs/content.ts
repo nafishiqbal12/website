@@ -506,7 +506,7 @@ export const DOC_PAGES: DocPage[] = [
     path: '/docs/privacy',
     title: 'Privacy policy',
     navTitle: 'Privacy',
-    summary: 'What we store, why we need it, and how to have it deleted. Last updated 26 December 2026.',
+    summary: 'What we store, why we need it, and how to have it deleted. Last updated 29 December 2026.',
     group: 'Help',
     blocks: [
       {
@@ -531,6 +531,7 @@ export const DOC_PAGES: DocPage[] = [
           ...withAccounts('Supabase runs our database and login.'),
           ...withAccounts('Polar handles payments. We never see or store your full card number.'),
           'Cloudflare delivers the website. It can see your IP address in its logs.',
+          ...(CONTACT_EMAIL ? ['Cloudflare forwards the emails you send us, and Google (Gmail) stores them.'] : []),
           'Telegram delivers your request, and any crash report, to our team chat.',
           'When you scan a contract, a public Base node receives the contract address and your IP address. The nodes are run by Base, PublicNode and 1RPC.',
         ],

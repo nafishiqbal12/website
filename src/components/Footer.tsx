@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../config/site.js';
 import { Go, type Navigate } from '../modules/site/Go';
 import { Logo } from '../modules/site/Logo';
 
@@ -25,6 +26,7 @@ export default function Footer({ onNavigate }: { onNavigate: Navigate }) {
         <Logo />
         <nav aria-label="Footer">
           {LINKS.map(([label, path]) => <Go key={path} to={path} onNavigate={onNavigate}>{label}</Go>)}
+          {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : null}
           <a href="https://twitter.com/Blockwavelab" target="_blank" rel="noopener noreferrer">X</a>
           <a href="https://t.me/Alex_TNH" target="_blank" rel="noopener noreferrer">Telegram</a>
         </nav>
