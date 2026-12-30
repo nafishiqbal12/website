@@ -1,0 +1,114 @@
+---
+title: "Multisig or timelock: which one does your contract need?"
+seoTitle: "Multisig vs Timelock for Smart Contracts: Which to Use"
+description: "A multisig decides who can change a contract. A timelock decides when. See what each one stops, how to combine them, and how to check the setup."
+publishedAt: "2026-12-31"
+tags:
+  - "BUILD"
+  - "Smart contracts"
+  - "Security"
+author: "ControlKept Team"
+---
+
+A multisig and a timelock answer two different questions. A multisig decides **who** can change a contract: several people must sign. A timelock decides **when**: each change must wait before it takes effect.
+
+If one wallet controls your contract today, start with a multisig. Add a timelock when other people's money depends on the contract. Most teams that need a timelock need both.
+
+## What each one stops
+
+**One key is stolen.** A multisig stops this, because one signature is not enough. A timelock alone does not. The thief can still schedule a change, and you only have the waiting time to react.
+
+**Enough signers are tricked at the same time.** A multisig does not stop this. The signatures are real, so the change goes through at once. With a timelock behind it, everyone can see the change before it happens.
+
+**The team makes a change that users do not want.** A multisig gives no warning. A timelock gives users time to leave.
+
+**There is a bug and you must act now.** A multisig can act as soon as enough people sign. A timelock makes you wait. This is the real price of a timelock, so plan for it.
+
+## How they work together
+
+The common setup has three parts in a row:
+
+1. The multisig proposes a change.
+2. The timelock holds the change for a fixed time.
+3. After that time, the timelock makes the change in your contract.
+
+So the timelock is the owner of your contract, and the multisig is the only account that can propose. This is also the use that OpenZeppelin describes for its [TimelockController](https://docs.openzeppelin.com/contracts/5.x/api/governance), a ready contract that many teams use.
+
+## How long should the delay be?
+
+It must be long enough for a person to notice a change, understand it and act. One hour is too short if your users are asleep. The documentation of Hyperlane, a protocol that connects blockchains, [recommends at least one day](https://docs.hyperlane.xyz/docs/guides/production/warp-route-deployment/govern-with-timelocks) for contracts in production.
+
+We use 48 hours in our examples. It covers every time zone and leaves time to read the change and ask questions.
+
+A delay only helps if somebody is watching. The contract writes a `CallScheduled` event for each new change. Send that event to a channel that your team reads, and tell your users where they can see it.
+
+## Set it up step by step
+
+These steps use version 5 of the OpenZeppelin contract. Do all of them on a test network first.
+
+**1. Deploy the timelock.** It needs four values:
+
+```text
+minDelay:   172800  (48 hours, in seconds)
+proposers:  [your multisig]
+executors:  [your multisig]
+admin:      0x0000000000000000000000000000000000000000
+```
+
+The last value matters. An admin address can change the roles without any delay. With the zero address, the timelock manages itself, and every change to its roles must wait too.
+
+**2. Transfer the ownership to the timelock.** With `Ownable`, the change is immediate. With `Ownable2Step`, the new owner must accept, and the new owner is now a contract. So the multisig must schedule a call to `acceptOwnership()`, wait for the full delay, and then execute it. Until then, the old owner is still in control.
+
+**3. Move the upgrade control as well.** If a proxy admin exists, the timelock must own that too. If you forget it, the old wallet can still replace all the code. Our guide on [moving ownership to a multisig](/blog/transfer-smart-contract-ownership-to-multisig) shows how to list every power first.
+
+**4. Make one small change through the whole path.** Schedule it, wait and execute it. Now your team knows how it works before it matters.
+
+## Keep the pause outside
+
+Many contracts let the owner pause them. If you give such a contract to a timelock, the pause waits 48 hours too. In an attack, that is the same as no pause.
+
+The fix belongs in the code: give the pause its own role, and give that role to a small multisig that can act fast. It should be able to pause, and nothing more. If your contract is already live and only the owner can pause it, solve this before you move the ownership.
+
+## Decide who can cancel
+
+A change that is waiting can be cancelled. In the OpenZeppelin contract, each proposer also gets the right to cancel. If your multisig is the only proposer, it is the only one that can cancel.
+
+Think about the bad day. If attackers control the multisig, you need someone else to stop the change. You can give the cancel right to a second, separate multisig. It cannot propose anything, so it cannot take the contract. But it can block every change, including its own removal, so choose those people with care.
+
+## Check any timelock yourself
+
+You can read the setup from the network. With [Foundry](https://www.getfoundry.sh/reference/cast):
+
+```bash
+export RPC=https://mainnet.base.org
+export TIMELOCK=0xTheTimelock
+export SAFE=0xTheMultisig
+
+# The delay, in seconds
+cast call $TIMELOCK "getMinDelay()(uint256)" --rpc-url $RPC
+
+# Can the multisig propose?
+cast call $TIMELOCK "hasRole(bytes32,address)(bool)" $(cast keccak "PROPOSER_ROLE") $SAFE --rpc-url $RPC
+```
+
+A delay of 0 means that there is no protection, whatever the project says. Also look at the `RoleGranted` events of the timelock. If one ordinary wallet can propose, a single stolen key can start a change. If a wallet has the admin role, it can skip the wait for role changes.
+
+For a contract on Base, our [free scanner](/scan) shows what kind of account the owner is. For a timelock, it says that another contract is the owner. Then use the commands above on that address.
+
+## Five mistakes to avoid
+
+- The timelock is there, but the delay is a few minutes.
+- The deployer still has the admin role of the timelock.
+- The timelock owns the contract, but one wallet still controls the upgrades.
+- The pause has to wait for the delay.
+- Nobody watches the scheduled changes.
+
+## Which one do you need?
+
+- **You are still building, with no user funds:** a multisig is enough.
+- **Users keep money in the contract:** use both.
+- **The contract is finished and nothing needs to change:** read [when to renounce ownership](/blog/renounce-ownership-or-multisig) first, because there is no way back.
+
+A timelock does not make the code safe. It gives people time to see what is about to happen.
+
+If you want a second pair of eyes, our [Build service](/build) starts with a check that lists every address with power over your contract. We never ask for a private key.

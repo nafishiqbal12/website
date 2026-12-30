@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://controlkept.com/blog</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://controlkept.com/blog/check-if-smart-contract-is-upgradeable</loc>
@@ -29,6 +29,10 @@
   <url>
     <loc>https://controlkept.com/blog/governed-workflow-automation-for-web3-teams</loc>
     <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://controlkept.com/blog/multisig-vs-timelock</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://controlkept.com/blog/renounce-ownership-or-multisig</loc>
