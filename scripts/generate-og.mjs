@@ -11,7 +11,7 @@ const root = process.cwd();
 const output = path.join(root, 'public', 'og');
 
 const PAGES = {
-  'static/home': ['Know who can take over your smart contract', 'A free contract scanner for Base, and a small engineering team that helps you fix what it finds.'],
+  'static/home': ['One small team for the work behind your Web3 product', 'We set up releases, automate repeated tasks, run launches and write for your users.'],
   'static/default': ['Safer releases for Web3 projects', 'Release pipelines, automation with limits, and a free contract scanner for Base.'],
   'static/scan': ['See who controls any contract on Base', 'Paste an address. See the owner and whether the code can change. Free, no wallet connection.'],
   'static/blog-index': ['Practical guides for Web3 teams', 'Safe releases, contract ownership, front-end security, automation and community support.'],

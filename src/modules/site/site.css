@@ -56,6 +56,17 @@
 .hx-real li span[data-level='Medium'] { background: theme('colors.amber.200'); }
 .hx-real > p { margin-top: 1.1rem; font-size: 0.9375rem; color: var(--hx-soft); }
 .hx-real > a { display: inline-block; margin-top: 0.6rem; padding-block: 0.35rem; font-weight: 600; border-bottom: 2px solid var(--hx-accent-ink); }
+.hx-start { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
+.hx-top .hx-start .hx-button { background: var(--hx-accent); color: var(--hx-on-accent); }
+.hx-top .hx-start .hx-button:hover { background: #fff; }
+.hx .hx-start .hx-watch { margin-top: 0; }
+.hx-pick ul { margin-top: 1.1rem; border-top: 1px solid var(--hx-line); }
+.hx-pick li { display: block; padding-block: 0; }
+.hx-pick li a { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; align-items: center; padding-block: 1rem; }
+.hx-pick li strong { font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.01em; }
+.hx-pick li a span { grid-row: 2; padding: 0; color: var(--hx-soft); font-weight: 500; }
+.hx-pick li svg { grid-column: 2; grid-row: 1 / span 2; transition: transform 0.15s; }
+.hx-pick li a:hover svg { transform: translateX(4px); }
 .hx-tools { background: var(--hx-panel); }
 .hx-tools .hx-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2.75rem; padding-block: 1.5rem; }
 .hx .hx-tools h2 { font-size: 1.0625rem; font-weight: 500; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; color: var(--hx-soft); }
@@ -138,6 +149,7 @@
 .hx-guides h3 { font-size: 1.5rem; }
 .hx-guides li a:hover h3 { text-decoration: underline; text-decoration-color: var(--hx-accent); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .hx-guides li p { margin-top: 0.7rem; color: var(--hx-soft); }
+.hx-guides small { display: block; margin-bottom: 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--hx-accent-ink); }
 
 .hx-cta { background: var(--hx-accent); color: var(--hx-on-accent); padding-block: clamp(4rem, 8vw, 7rem); }
 .hx-cta .hx-wrap { display: grid; gap: 2rem 4rem; }
@@ -199,6 +211,8 @@
 .hx-next strong { display: block; font-size: 1.125rem; }
 
 .hx-check { display: grid; gap: 2.5rem 4.5rem; padding-top: clamp(2rem, 4vw, 3rem); padding-bottom: 0; }
+/* A check block that does not follow the hero directly. */
+.hx-check-alone { padding-top: clamp(4.5rem, 9vw, 8rem); }
 .hx-check dl { border-top: 2px solid var(--hx-ink); }
 .hx-check dl div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; align-items: baseline; padding-block: 1.1rem; border-bottom: 1px solid var(--hx-line); }
 .hx-check dt { color: var(--hx-soft); }
@@ -270,6 +284,7 @@
   .hx-phases > div, .hx-phases .hx-phase-head { display: grid; grid-template-columns: 1fr 1.6fr 1.6fr; align-items: baseline; }
   .hx-phases .hx-phase-head { padding-block: 0.8rem; color: var(--hx-soft); }
   .hx-guides ul { grid-template-columns: repeat(3, 1fr); }
+  .hx-guides-four ul { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 64rem) {
   .hx-plans { grid-template-columns: repeat(4, 1fr); }
@@ -279,6 +294,8 @@
   .hx-hero { grid-template-columns: 1.12fr 1fr; align-items: center; }
   .hx-intro, .hx-cta .hx-wrap { grid-template-columns: 1.35fr 1fr; align-items: end; }
   .hx-check { grid-template-columns: 1.35fr 1fr; align-items: end; }
+  .hx-guides-four ul { grid-template-columns: repeat(4, 1fr); }
+  .hx-guides-four h3 { font-size: 1.3125rem; }
   .hx-two { grid-template-columns: 1fr 1fr; }
   .hx-form-grid { grid-template-columns: 1.35fr 1fr; }
   .hx-release ol { grid-template-columns: repeat(5, 1fr); }

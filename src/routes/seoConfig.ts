@@ -20,8 +20,8 @@ export type SeoResolution = {
 
 const SEO_BY_PAGE: Record<StaticPage, SeoConfig> = {
   home: {
-    title: 'Web3 DevOps and Smart Contract Control Checks | ControlKept',
-    description: 'DevOps for small Web3 teams, and a free scanner that shows who controls a contract on Base. Every service starts with a $150 check.',
+    title: 'DevOps, Automation and Content for Web3 Teams | ControlKept',
+    description: 'We set up releases, automate tasks, run launches and write for Web3 teams. Four services, each one starts with a $150 check. Free contract scanner for Base.',
     path: '/',
   },
   build: {
