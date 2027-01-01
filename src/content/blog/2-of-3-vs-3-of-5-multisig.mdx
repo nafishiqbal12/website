@@ -1,0 +1,106 @@
+---
+title: "2-of-3 or 3-of-5 multisig: how many signers do you need?"
+seoTitle: "2-of-3 vs 3-of-5 Multisig: How Many Signers to Use"
+description: "What 2-of-3 and 3-of-5 mean, how many keys you can lose in each, and how to choose signers for a multisig that controls a smart contract."
+publishedAt: "2027-01-01"
+tags:
+  - "BUILD"
+  - "Smart contracts"
+  - "Security"
+author: "ControlKept Team"
+---
+
+In a 2-of-3 multisig there are three signers, and any two of them must approve. In a 3-of-5 multisig there are five signers, and any three must approve.
+
+For a small team, start with 2-of-3. Move to 3-of-5 when other people's money depends on the contract and you have five people who can really sign. The number matters less than one simple question: are the keys really separate?
+
+## The two numbers that matter
+
+Every multisig protects you from two different problems. You can work out both from the setup:
+
+- **Stolen keys.** An attacker needs as many keys as the threshold. That is 2 in a 2-of-3, and 3 in a 3-of-5.
+- **Lost keys.** You can lose the signers minus the threshold, and still work. That is 1 in a 2-of-3, and 2 in a 3-of-5.
+
+So 3-of-5 is stronger on both sides. The cost is time. Three people must be awake, have their device with them and check the change. In an emergency, that can be slow.
+
+## Two setups to avoid
+
+**1-of-3.** Any single key is enough. Three keys now give a thief three chances instead of one.
+
+**3-of-3.** One lost key locks the multisig forever. We tried this with the Safe 1.4.1 contracts on a local test network. In a 2-of-3 and a 3-of-5, the other signers replaced a lost key without a problem. In a 3-of-3, the two people who were left could not replace it. They could not change anything at all.
+
+[Safe gives the same advice](https://help.safe.global/articles/1038062742-what-safe-setup-should-i-use): keep the threshold above 1 and below the number of signers.
+
+## Your real number can be smaller
+
+A 3-of-5 on paper can be much weaker in practice. Count how many separate things an attacker must break:
+
+- **One person holds two keys.** In a 3-of-5, that person and one other are now enough.
+- **Two keys come from the same seed phrase.** They are one key. Whoever finds the phrase has both.
+- **Backups are in one place.** If all the seed phrases are in the same shared folder, one leak is enough.
+- **Everyone signs what one person sends.** If nobody reads the change, you have one real signer.
+
+Write down who holds each key, on what device, and where the backup is. Do not write the phrase itself. If one line appears twice, fix that before you add more signers.
+
+## How to choose for a contract
+
+Most advice about multisigs is for a treasury. A multisig that owns a contract has a different job. It signs rarely, but one approved change can replace the code for every user.
+
+**You are two or three people, before launch.** Use 2-of-3. If there are only two of you, give the third key to somebody you trust outside the project, such as an adviser. Do not keep it as a second key for one founder.
+
+**Users keep money in the contract.** Use 3-of-5 and put a [timelock](/blog/multisig-vs-timelock) in front of upgrades. A higher threshold does not help if the signers are tricked. A delay does.
+
+**The value is large.** The Security Alliance, a non-profit group of security experts, [asks for at least 3 signers, a threshold of at least half, and 7 or more signers](https://frameworks.securityalliance.org/wallet-security/secure-multisig-best-practices) when a multisig holds more than one million dollars. It also asks for a hardware wallet for every signer.
+
+**You need to pause quickly.** Use a second, smaller multisig that can only pause. Then the main one can be slow and careful.
+
+## Change it later without risk
+
+You do not have to choose forever. The signers of a Safe can add a person, replace a key or change the threshold. Each change needs the current threshold.
+
+The order matters when you grow from 2-of-3 to 3-of-5:
+
+1. Add the two new signers, and keep the threshold at 2.
+2. Ask each new signer to sign something harmless, so you know that the key works.
+3. Raise the threshold to 3.
+
+If you raise the threshold first and a new key does not work, you have less room for a mistake.
+
+When somebody leaves the team, replace the key the same day. An old key is still a valid key.
+
+## Check a multisig yourself
+
+You can read the setup of any Safe from the network. With [Foundry](https://www.getfoundry.sh/reference/cast):
+
+```bash
+export RPC=https://mainnet.base.org
+export SAFE=0xTheMultisig
+
+# How many signatures are needed?
+cast call $SAFE "getThreshold()(uint256)" --rpc-url $RPC
+
+# Who can sign?
+cast call $SAFE "getOwners()(address[])" --rpc-url $RPC
+
+# Which modules are active?
+cast call $SAFE "getModulesPaginated(address,uint256)(address[],address)" \
+  0x0000000000000000000000000000000000000001 10 --rpc-url $RPC
+```
+
+Do not skip the last one. A module is an extra contract or address that can act for the Safe **without any signature from the signers**. In our test, a 2-of-3 Safe with one active module changed a setting in a contract with zero signatures. An empty list is the normal answer. If there is a module, find out what it does and who controls it.
+
+The network shows addresses, not people. It cannot tell you if two keys belong to one person. Only the team can answer that.
+
+If you do not know who owns your contract, start with our [free scanner](/scan) for Base. It shows if the owner is one wallet, a multisig or another contract.
+
+## Before you move a contract
+
+- Every signer has signed at least one test transaction.
+- No person holds two keys.
+- No two keys come from one seed phrase.
+- The team knows how to reach each signer in an emergency.
+- There are no modules that you cannot explain.
+
+Then follow our guide on [moving ownership to a multisig](/blog/transfer-smart-contract-ownership-to-multisig), step by step.
+
+If you want help, our [Build service](/build) starts with a check of every address that has power over your contract. We never ask for a private key.
